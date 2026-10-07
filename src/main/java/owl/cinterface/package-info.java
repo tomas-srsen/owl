@@ -17,6 +17,17 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the interface that exposes the library to foreign code.
+ *
+ * <p>The classes here are prepared for the GraalVM native-image tool and hand out handles into the
+ * managed heap through {@link owl.cinterface.UnmanagedMemory}, so that C and C++ code may construct
+ * formulas, run translations, and traverse the resulting automaton. {@link
+ * owl.cinterface.CInterface} holds the exported functions, {@link owl.cinterface.CAutomaton} and
+ * {@link owl.cinterface.CLabelledFormula} are the objects passed across the boundary, and {@link
+ * owl.cinterface.CIntVector} together with {@link owl.cinterface.CDoubleVector} provide the memory
+ * layout expected by the C headers.
+ */
 @EverythingIsNonnullByDefault
 package owl.cinterface;
 

@@ -17,6 +17,17 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains general-purpose collections and utility classes that extend the Java standard library
+ * and are independent of the rest of the library.
+ *
+ * <p>Most notably, {@link owl.collections.Numbering} establishes a bijection between objects and
+ * consecutive integers, {@link owl.collections.Pair} and {@link owl.collections.Either} provide
+ * simple product and sum types, and {@link owl.collections.ImmutableBitSet} is a hashable,
+ * immutable alternative to {@link java.util.BitSet}. The prefix trees {@link
+ * owl.collections.HashTrieMap} and {@link owl.collections.HashTrieSet} map lists of keys to values
+ * and are used to share states between automata during a construction.
+ */
 @EverythingIsNonnullByDefault
 package owl.collections;
 

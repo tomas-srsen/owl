@@ -17,6 +17,16 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the determinization of omega-automata by breakpoint constructions.
+ *
+ * <p>{@link owl.automaton.determinization.Determinization} turns a nondeterministic automaton into
+ * a deterministic one whose states track the runs that are still alive. The subset construction
+ * handles an automaton that accepts every run, while the breakpoint construction of {@link
+ * owl.automaton.determinization.Determinization.BreakpointState} handles a co-Büchi automaton. The
+ * construction is used on its own and as the first step of the determinization pipeline in {@link
+ * owl.translations.nbadet}.
+ */
 @EverythingIsNonnullByDefault
 package owl.automaton.determinization;
 

@@ -17,6 +17,16 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the representation of parity games and their transformation into other games and into
+ * circuits.
+ *
+ * <p>A {@link owl.game.Game} is an {@link owl.automaton.Automaton} with an Emerson-Lei acceptance
+ * condition together with an assignment of each state to one of the two players. Games can be
+ * written out in the pgsolver format, exported as an and-inverter graph through {@link
+ * owl.game.output}, and solved by one of the solvers in {@link owl.game.algorithms}. {@link
+ * owl.game.GameViews} provides the transformations that turn a game into another game.
+ */
 @EverythingIsNonnullByDefault
 package owl.game;
 

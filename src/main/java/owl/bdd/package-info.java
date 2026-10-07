@@ -17,6 +17,17 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the interface to binary decision diagrams, used to represent sets of states and
+ * propositional formulas symbolically.
+ *
+ * <p>{@link owl.bdd.BddSet} is the symbolic representation of a {@code Set<BitSet>}, {@link
+ * owl.bdd.MtBdd} is a multi-terminal binary decision diagram over such sets, and {@link
+ * owl.bdd.EquivalenceClassFactory} creates the propositional equivalence classes that label the
+ * edges of a symbolic automaton. The concrete backend is selected through {@link
+ * owl.bdd.Factories}; an implementation on top of the bundled jbdd library lives in {@link
+ * owl.bdd.jbdd}.
+ */
 @EverythingIsNonnullByDefault
 package owl.bdd;
 

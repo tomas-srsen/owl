@@ -17,6 +17,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains algorithms that decide the language-theoretic properties of an LTL formula.
+ *
+ * <p>{@link owl.ltl.algorithms.LanguageAnalysis} decides satisfiability, unsatisfiability,
+ * universality, and the equivalence of two formulas. Each of these reduces to the emptiness or the
+ * inclusion problem for the automata obtained from the formula.
+ */
 @EverythingIsNonnullByDefault
 package owl.ltl.algorithms;
 

@@ -17,6 +17,18 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the translation from linear temporal logic to deterministic omega-automata that derives
+ * the acceptance condition from the alternating cycle decomposition, originally implemented here
+ * and presented in {@value owl.Bibliography#GANDALF_17_CITEKEY} ({@link
+ * owl.Bibliography#GANDALF_17}).
+ *
+ * <p>The construction runs a delay-automaton over the formula, keeps a history of the recently
+ * visited states in {@link owl.translations.delag.History}, and reads the Emerson-Lei acceptance
+ * condition off the alternating cycles of the resulting graph. Subformulas outside the supported
+ * fragment are handed to the fallback translation passed to {@link
+ * owl.translations.delag.DelagBuilder}.
+ */
 @EverythingIsNonnullByDefault
 package owl.translations.delag;
 

@@ -17,6 +17,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the implementation of the binary-decision-diagram interfaces in {@link owl.bdd} on top
+ * of the bundled jbdd library. The factories here manage the memory of the underlying imperative
+ * library and must be closed once they are no longer needed.
+ */
 @EverythingIsNonnullByDefault
 package owl.bdd.jbdd;
 

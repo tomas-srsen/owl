@@ -17,6 +17,17 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the portfolio constructions that search for the smallest automaton for a given formula.
+ *
+ * <p>A portfolio runs several translations concurrently and returns the automaton with the fewest
+ * states as soon as every remaining candidate is known to be larger. {@link
+ * owl.translations.canonical.DeterministicConstructionsPortfolio} collects the deterministic
+ * constructions and {@link owl.translations.canonical.NonDeterministicConstructionsPortfolio} the
+ * nondeterministic ones; the individual constructions are exposed by {@link
+ * owl.translations.canonical.DeterministicConstructions} and {@link
+ * owl.translations.canonical.NonDeterministicConstructions}.
+ */
 @EverythingIsNonnullByDefault
 package owl.translations.canonical;
 

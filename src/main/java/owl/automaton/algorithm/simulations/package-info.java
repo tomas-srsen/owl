@@ -17,6 +17,16 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains simulation and bisimulation relations for omega-automata.
+ *
+ * <p>The relations differ in the direction the game is played in and in how much of the acceptance
+ * condition it takes into account: forward and backward direct simulation, forward delayed and
+ * forward direct lookahead simulation, and Büchi and fair simulation. Each is computed as a game
+ * over pairs of states, represented by {@link
+ * owl.automaton.algorithm.simulations.SimulationStates}, and yields a relation that implies
+ * language inclusion.
+ */
 @EverythingIsNonnullByDefault
 package owl.automaton.algorithm.simulations;
 

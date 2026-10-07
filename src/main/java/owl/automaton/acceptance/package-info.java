@@ -17,6 +17,22 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the acceptance conditions for omega-automata.
+ *
+ * <p>Every condition is an Emerson-Lei condition, i.e., a positive Boolean combination of {@code
+ * inf} and {@code fin} constraints over a finite set of colors. {@link
+ * owl.automaton.acceptance.BuchiAcceptance}, {@link owl.automaton.acceptance.CoBuchiAcceptance},
+ * {@link owl.automaton.acceptance.GeneralizedBuchiAcceptance}, {@link
+ * owl.automaton.acceptance.GeneralizedCoBuchiAcceptance}, {@link
+ * owl.automaton.acceptance.RabinAcceptance}, {@link
+ * owl.automaton.acceptance.GeneralizedRabinAcceptance}, and {@link
+ * owl.automaton.acceptance.ParityAcceptance} are each represented as a {@link
+ * owl.automaton.acceptance.EmersonLeiAcceptance} in a fixed normal form; {@link
+ * owl.automaton.acceptance.AllAcceptance} accepts every run. The conditions are immutable, so
+ * several automata may share one, and {@link owl.automaton.acceptance.OmegaAcceptanceCast} casts an
+ * automaton to a more general acceptance condition.
+ */
 @EverythingIsNonnullByDefault
 package owl.automaton.acceptance;
 

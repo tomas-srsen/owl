@@ -17,6 +17,15 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the encoding of parity games and automata as and-inverter graphs (AIGs) and their export
+ * in the AIGER format.
+ *
+ * <p>{@link owl.game.output.Aig} is the in-memory representation of such a circuit, {@link
+ * owl.game.output.AigFactory} builds one from a game, and {@link owl.game.output.AigerPrinter}
+ * writes it out. The resulting files can be handed to external tools, in particular to hardware
+ * model checkers, for solving the game.
+ */
 @EverythingIsNonnullByDefault
 package owl.game.output;
 

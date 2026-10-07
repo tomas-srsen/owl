@@ -18,7 +18,16 @@
  */
 
 /**
- * This package and its subpackages contains various things.
+ * Contains the owl library: an implementation of the translation from linear temporal logic to
+ * omega-automata together with the supporting infrastructure for omega-words, omega-automata,
+ * propositional logic, and parity games.
+ *
+ * <p>The library is described in {@value owl.Bibliography#ATVA_18_CITEKEY} ({@link
+ * owl.Bibliography#ATVA_18}). The two entry points are {@link owl.ltl.LabelledFormula} on the input
+ * side and {@link owl.automaton.Automaton} on the output side; {@link
+ * owl.translations.LtlTranslationRepository} collects the translations between them. The command-
+ * line interface in {@link owl.command} is built directly on top of this API, as is the foreign
+ * function interface in {@link owl.cinterface}.
  */
 @EverythingIsNonnullByDefault
 package owl;

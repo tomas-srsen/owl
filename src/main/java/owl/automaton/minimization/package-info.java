@@ -17,6 +17,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the minimization of automata for a fixed acceptance condition.
+ *
+ * <p>{@link owl.automaton.minimization.GfgCoBuchiMinimization} computes the minimal good-for-games
+ * co-Büchi automaton for a given language, following {@value owl.Bibliography#ICALP_19_2_CITEKEY}
+ * ({@link owl.Bibliography#ICALP_19_2}).
+ */
 @EverythingIsNonnullByDefault
 package owl.automaton.minimization;
 

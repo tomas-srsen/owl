@@ -17,6 +17,16 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains optimizations that reduce the number of colors an acceptance condition uses without
+ * changing the accepted language.
+ *
+ * <p>{@link owl.automaton.acceptance.optimization.ParityAcceptanceOptimizations} lowers the highest
+ * appearing priority, {@link
+ * owl.automaton.acceptance.optimization.GeneralizedRabinAcceptanceOptimizations} removes redundant
+ * pairs, and {@link owl.automaton.acceptance.optimization.AcceptanceOptimizations} provides the
+ * shared machinery, including the removal of colors that no transition uses.
+ */
 @EverythingIsNonnullByDefault
 package owl.automaton.acceptance.optimization;
 

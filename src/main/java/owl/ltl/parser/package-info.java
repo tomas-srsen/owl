@@ -17,6 +17,14 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the parsers for the textual representations of LTL formulas.
+ *
+ * <p>{@link owl.ltl.parser.LtlParser} accepts the notation used by owl itself and {@link
+ * owl.ltl.parser.LtlfParser} the ltlf inputs accepted by the LTL Syntax Competition. Both are
+ * generated from an ANTLR grammar and translate the resulting parse tree into a {@link
+ * owl.ltl.LabelledFormula}.
+ */
 @EverythingIsNonnullByDefault
 package owl.ltl.parser;
 

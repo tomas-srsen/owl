@@ -17,6 +17,14 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the reader and the writer for the HOA format, the exchange format for omega-automata and
+ * omega-words used by the Hardware Model Checking Competition.
+ *
+ * <p>{@link owl.automaton.hoa.HoaReader} is built on the bundled jhoafparser library and accepts
+ * the automata produced by the tools participating in the format's competition. {@link
+ * owl.automaton.hoa.HoaWriter} produces a subset of the format that these tools understand.
+ */
 @EverythingIsNonnullByDefault
 package owl.automaton.hoa;
 

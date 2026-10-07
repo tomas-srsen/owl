@@ -17,6 +17,15 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the interface to satisfiability solvers used for enumerating the models of a
+ * propositional formula.
+ *
+ * <p>{@link owl.logic.propositional.sat.Solver} lists the available solvers - ranging from an
+ * internal binary-decision-diagram based procedure to external SAT solvers invoked as a subprocess
+ * - and offers {@link owl.logic.propositional.sat.Solver#model} for obtaining a single model of a
+ * formula.
+ */
 @EverythingIsNonnullByDefault
 package owl.logic.propositional.sat;
 

@@ -17,6 +17,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the annotations used throughout the library. Every package carries {@link
+ * owl.util.annotation.EverythingIsNonnullByDefault}, so all fields, methods, and parameters are
+ * assumed to be non-null unless they are annotated with {@code @Nullable}.
+ */
 @EverythingIsNonnullByDefault
 package owl.util.annotation;
 

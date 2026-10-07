@@ -17,6 +17,15 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the representation of a single transition of an automaton.
+ *
+ * <p>An {@link owl.automaton.edge.Edge} combines a successor state with the label of the
+ * transition, which is either a set of colors or a propositional formula, and - for symbolic
+ * automata - a {@link owl.bdd.BddSet}. {@link owl.automaton.edge.Edges} provides the corresponding
+ * transformations, in particular for lifting a transformation of the label or of the successor to a
+ * whole edge.
+ */
 @EverythingIsNonnullByDefault
 package owl.automaton.edge;
 

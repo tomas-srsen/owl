@@ -18,7 +18,17 @@
  */
 
 /**
- * This package and its subpackages contain the infrastructure for omega automata.
+ * Contains the infrastructure for omega-automata.
+ *
+ * <p>An {@link owl.automaton.Automaton} is a transition system over an alphabet of labels together
+ * with an acceptance condition on infinite runs; it is immutable and its states need only support
+ * equality. {@link owl.automaton.HashMapAutomaton} is the explicit implementation backed by a hash
+ * map, {@link owl.automaton.MutableAutomaton} the builder used during a construction, and {@link
+ * owl.automaton.AbstractMemoizingAutomaton} the base class for automata that compute their
+ * transitions on demand. {@link owl.automaton.Views} collects the transformations that turn an
+ * automaton into another one - by renaming states, restricting labels, or changing the acceptance
+ * condition - and {@link owl.automaton.BooleanOperations} the union, intersection, and complement
+ * of two automata.
  */
 @EverythingIsNonnullByDefault
 package owl.automaton;

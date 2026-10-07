@@ -17,6 +17,12 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains utility algorithms for LTL formulas.
+ *
+ * <p>{@link owl.ltl.util.FormulaIsomorphism} decides whether two formulas are equal up to a
+ * renaming of their atomic propositions and returns such a renaming whenever it exists.
+ */
 @EverythingIsNonnullByDefault
 package owl.ltl.util;
 

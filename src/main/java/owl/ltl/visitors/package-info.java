@@ -17,6 +17,15 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the visitor interfaces for LTL formulas and their implementations.
+ *
+ * <p>{@link owl.ltl.visitors.Visitor} and {@link owl.ltl.visitors.BinaryVisitor} dispatch on the
+ * operator of a formula, {@link owl.ltl.visitors.IntVisitor} computes an integer measure such as
+ * the size of a formula or its X-depth, and {@link owl.ltl.visitors.Converter} rewrites a formula
+ * into an equisatisfiable one over a smaller signature. The remaining classes print a formula in
+ * the infix and in the LaTeX notation.
+ */
 @EverythingIsNonnullByDefault
 package owl.ltl.visitors;
 

@@ -17,6 +17,16 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the representation of propositional formulas used as edge labels of symbolic automata
+ * and as the propositional backbone of an LTL formula.
+ *
+ * <p>{@link owl.logic.propositional.PropositionalFormula} represents a formula over an arbitrary
+ * alphabet of variables in negation normal form, and {@link
+ * owl.logic.propositional.ConjunctiveNormalForm} represents the same formula in conjunctive normal
+ * form so that its models can be enumerated. Model enumeration is delegated to the solvers in
+ * {@link owl.logic.propositional.sat}.
+ */
 @EverythingIsNonnullByDefault
 package owl.logic.propositional;
 

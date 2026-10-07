@@ -17,6 +17,16 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains algorithms that operate on an explicit automaton.
+ *
+ * <p>This covers the decision of language emptiness, membership, and inclusion, and the
+ * decomposition of an automaton into its strongly connected components. Language inclusion between
+ * a nondeterministic automaton and a deterministic one is decided by complementing the second
+ * automaton, intersecting, and testing the result for emptiness; the emptiness check looks for an
+ * accepting lasso or an accepting strongly connected component, whichever the acceptance condition
+ * admits.
+ */
 @EverythingIsNonnullByDefault
 package owl.automaton.algorithm;
 

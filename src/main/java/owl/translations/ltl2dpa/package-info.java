@@ -17,6 +17,18 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the translations from linear temporal logic to deterministic parity automata.
+ *
+ * <p>The symmetric and asymmetric ranking-state constructions, {@link
+ * owl.translations.ltl2dpa.SymmetricDPAConstruction} and {@link
+ * owl.translations.ltl2dpa.AsymmetricDPAConstruction}, determinize the symmetric and asymmetric
+ * limit-deterministic Büchi automata of {@link owl.translations.ltl2ldba} via a ranking, as
+ * described in {@value owl.Bibliography#TACAS_17_1_CITEKEY} ({@link owl.Bibliography#TACAS_17_1}).
+ * {@link owl.translations.ltl2dpa.NormalformDPAConstruction} instead rewrites the formula into a
+ * normal form first, and a symbolic variant keeps the states under a binary-decision-diagram
+ * encoding.
+ */
 @EverythingIsNonnullByDefault
 package owl.translations.ltl2dpa;
 

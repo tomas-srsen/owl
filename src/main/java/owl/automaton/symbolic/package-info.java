@@ -18,7 +18,18 @@
  */
 
 /**
- * This package and its subpackages contain the infrastructure for omega automata.
+ * Contains the representation of automata whose states and transitions are stored symbolically as
+ * binary decision diagrams, together with the transformations that turn such an automaton into a
+ * deterministic parity automaton.
+ *
+ * <p>A {@link owl.automaton.symbolic.SymbolicAutomaton} labels its states with symbols and its
+ * edges with {@link owl.bdd.BddSet}s, so a single state may stand for exponentially many explicit
+ * ones. {@link owl.automaton.symbolic.SymbolicDPASolver} solves the games appearing in a
+ * determinization directly on this representation, and {@link
+ * owl.automaton.symbolic.SymbolicDRA2DPAConstruction} transforms a symbolic deterministic Rabin
+ * automaton into a symbolic deterministic parity automaton using index appearance records,
+ * following {@value owl.Bibliography#TACAS_17_2_CITEKEY} ({@link owl.Bibliography#TACAS_17_2}). The
+ * remaining classes allocate binary variables to the symbols and their attributes.
  */
 @EverythingIsNonnullByDefault
 package owl.automaton.symbolic;

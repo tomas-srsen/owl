@@ -17,6 +17,16 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the degeneralization of an automaton with a generalized acceptance condition into one
+ * with a weaker condition.
+ *
+ * <p>{@link owl.automaton.acceptance.degeneralization.BuchiDegeneralization} turns a generalized
+ * Büchi condition into a Büchi condition and {@link
+ * owl.automaton.acceptance.degeneralization.RabinDegeneralization} turns a generalized Rabin
+ * condition into a Rabin condition. Both work by guessing the order in which the constraints of the
+ * condition are satisfied and tracking that order in the state.
+ */
 @EverythingIsNonnullByDefault
 package owl.automaton.acceptance.degeneralization;
 

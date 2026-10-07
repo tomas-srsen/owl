@@ -17,4 +17,15 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains the command-line interface of owl, built with the bundled picocli library.
+ *
+ * <p>{@link owl.command.OwlCommand} is the entry point and registers the subcommands: {@link
+ * owl.command.LtlTranslationCommands} translates a formula into an automaton, {@link
+ * owl.command.AutomatonConversionCommands} transforms and analyses a given automaton, {@link
+ * owl.command.LtlConversionCommands} rewrites and prints a formula, and {@link
+ * owl.command.MiscCommands} provides the remaining utilities. Every subcommand derives from {@link
+ * owl.command.AbstractOwlSubcommand}, which handles reading the input files, running several
+ * constructions in parallel, and choosing the output format.
+ */
 package owl.command;

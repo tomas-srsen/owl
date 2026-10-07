@@ -17,6 +17,15 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * Contains algorithms for solving parity games.
+ *
+ * <p>{@link owl.game.algorithms.ParityGameSolver} is the interface every solver implements and
+ * yields the winning region of a game, which is used for deciding language inclusion and for
+ * transforming acceptance conditions. {@link owl.game.algorithms.ZielonkaGameSolver} implements the
+ * recursive divide-and-conquer algorithm of Zielonka and {@link owl.game.algorithms.OinkGameSolver}
+ * delegates to the external oink solver.
+ */
 @EverythingIsNonnullByDefault
 package owl.game.algorithms;
 
