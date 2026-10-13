@@ -28,7 +28,21 @@ import owl.ltl.Conjunction;
 import owl.ltl.Disjunction;
 import owl.ltl.Formula;
 
+/**
+ * The five truth values of robust linear temporal logic, ordered from the least to the greatest
+ * value.
+ *
+ * <p>The declaration order of the constants is the ascending order of the values, from {@link
+ * #NEVER}, which the code calls the bottom element, to {@link #ALWAYS}, which the code calls the
+ * top element; the successor relations are given by the package-private methods {@code stronger}
+ * and {@code weaker}. A level corresponds to one component of a {@link Split}, which is the LTL
+ * formula expressing that an rLTL formula attains at least that level, see {@link Split#get}.
+ */
 public enum Robustness {
+  /**
+   * The least truth value, expressing that the formula does not even hold eventually; the
+   * corresponding requirement is the refutation of the least component of a {@link Split}.
+   */
   NEVER {
     @Override
     Robustness stronger() {
@@ -40,6 +54,10 @@ public enum Robustness {
       throw new IllegalStateException(this + " is the bot element");
     }
   },
+  /**
+   * The truth value of the weakest requirement, corresponding to the {@code F} component of a
+   * {@link Split}.
+   */
   EVENTUALLY {
     @Override
     Robustness stronger() {
@@ -51,6 +69,9 @@ public enum Robustness {
       return NEVER;
     }
   },
+  /**
+   * The third greatest truth value, corresponding to the {@code GF} component of a {@link Split}.
+   */
   INFINITELY_OFTEN {
     @Override
     Robustness stronger() {
@@ -62,6 +83,9 @@ public enum Robustness {
       return EVENTUALLY;
     }
   },
+  /**
+   * The second greatest truth value, corresponding to the {@code FG} component of a {@link Split}.
+   */
   EVENTUALLY_ALWAYS {
     @Override
     Robustness stronger() {
@@ -73,6 +97,9 @@ public enum Robustness {
       return INFINITELY_OFTEN;
     }
   },
+  /**
+   * The greatest truth value, corresponding to the {@code G} component of a {@link Split}.
+   */
   ALWAYS {
     @Override
     Robustness stronger() {
@@ -85,6 +112,21 @@ public enum Robustness {
     }
   };
 
+  /**
+   * Constructs the LTL formula that expresses that the given split attains at least one of the
+   * given robustness levels.
+   *
+   * <p>Since the levels are linearly ordered and the elements of an {@code EnumSet} are visited in
+   * ascending order, the set of levels decomposes into intervals, and it suffices to require the
+   * component of the lower bound of an interval and the refutation of the component of its
+   * exclusive upper bound. The conjunction of the requirements of an interval is disjoined over all
+   * intervals.
+   *
+   * @param split
+   * @param robustness
+   * @return the constant {@code false} if no level is required, the constant {@code true} if all
+   *     levels are required, and the disjunction over the intervals of required levels otherwise
+   */
   public static Formula buildFormula(Split split, EnumSet<Robustness> robustness) {
     // One of the five cases is always true, hence short circuit for trivial cases.
     if (robustness.isEmpty()) {

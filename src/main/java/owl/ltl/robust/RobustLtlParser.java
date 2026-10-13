@@ -28,10 +28,36 @@ import owl.grammar.LTLLexer;
 import owl.grammar.LTLParser;
 import owl.ltl.parser.TokenErrorListener;
 
+/**
+ * Parses a string containing a formula of robust linear temporal logic into a {@link
+ * LabelledSplit}.
+ *
+ * <p>The input is lexed and parsed by the same ANTLR grammars that {@link owl.ltl.parser.LtlParser}
+ * uses, so the operators are written as in the ordinary LTL notation and the robust interpretation
+ * of the {@code G} operator is the one of robust LTL; see {@code doc/FORMATS.md} for the notation
+ * and {@link owl.ltl.robust} for the semantics. The parse tree is translated immediately by {@link
+ * RobustLtlVisitor}, which represents the four truth values of rLTL by a {@link Split} of four LTL
+ * formulas.
+ *
+ * <p>Only the operators with a implemented translation are accepted, i.e., the constants, the
+ * atomic propositions, the negation, the conjunction, the disjunction, the implication and the
+ * operators {@code X}, {@code F} and the robust {@code G}. Every other operator of the grammar, in
+ * particular the until and the release operators, the equivalence and the exclusive disjunction, is
+ * rejected; the equivalence is not even present in the grammar.
+ */
 public final class RobustLtlParser {
 
   private RobustLtlParser() {}
 
+  /**
+   * Parses the given string as an rLTL formula and translates it into a split of four LTL formulas.
+   *
+   * @param input
+   * @return the split together with the names of the propositions occurring in the formula, ordered
+   *     by their first appearance from left to right
+   * @throws org.antlr.v4.runtime.RecognitionException
+   * @throws org.antlr.v4.runtime.misc.ParseCancellationException
+   */
   public static LabelledSplit parse(String input) {
     return parse(CharStreams.fromString(input));
   }

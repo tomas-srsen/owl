@@ -37,19 +37,30 @@ import owl.ltl.XOperator;
 
 
 /**
- * Visitor for translating rLTL expressions (which are represented as classical LTL expressions)
- * to LTL expressions using some optimizations.
+ * Visitor that translates a parse tree of robust linear temporal logic into a {@link Split} of four
+ * LTL formulas, using some optimizations.
  *
- * <p>This visitor implements an optimized translation. The underlying observation is that
- * subformulas without the robust globally and release operator correspond to classical LTL formulas
- * and, hence, all four LTL formulas obtained during the translation are identical. This fact can
- * be used to improve the translation of implications and negations since one does not need to recur
- * to all four subformulas in these cases.
+ * <p>The visitor implements an optimized translation. The underlying observation is that a
+ * subformula without an occurrence of the robust {@code G} operator coincides with its classical
+ * LTL reading and, hence, all four formulas obtained during the translation are identical, which is
+ * recorded by the flag of the split. This fact is used to improve the translation of the negation
+ * and of the implication, since these cases do not have to recur to all four components of the
+ * operand.
+ *
+ * <p>Of the operators that the grammar accepts, only the constants, the atomic propositions, the
+ * negation, the conjunction, the disjunction, the implication, and the operators {@code X}, {@code
+ * F} and the robust {@code G} are translated; any other operator leads to a {@link
+ * org.antlr.v4.runtime.misc.ParseCancellationException}.
  */
 class RobustLtlVisitor extends LTLParserBaseVisitor<Split> {
   private final List<Split> literalCache = new ArrayList<>();
   private final List<String> variables = new ArrayList<>();
 
+  /**
+   * Returns the names of the atomic propositions that appeared in the visited parse tree.
+   *
+   * @return an immutable list of distinct names, ordered by the index of the corresponding literal
+   */
   public List<String> variables() {
     return List.copyOf(variables);
   }

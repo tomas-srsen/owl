@@ -26,20 +26,56 @@ import java.util.function.UnaryOperator;
 import owl.ltl.BooleanConstant;
 import owl.ltl.Formula;
 
+/**
+ * An immutable quadruple of LTL formulas that represents a formula of robust linear temporal logic.
+ *
+ * <p>An rLTL formula is evaluated in four truth values, and the split of a formula {@code phi}
+ * collects the four LTL formulas {@code G phi}, {@code FG phi}, {@code GF phi} and {@code F phi}
+ * that express that the value of {@code phi} is at least the corresponding value. The four
+ * components are obtained componentwise for the propositional operators and by the classical rules
+ * for the temporal operators, e.g., the components of the robust {@code G phi} are {@code G G phi},
+ * {@code F G FG phi}, {@code G F GF phi} and {@code F F phi}.
+ *
+ * <p>Apart from the four components, a split carries a package-private flag that records whether
+ * the split was obtained without an occurrence of the robust {@code G} operator, in which case all
+ * four components coincide and the classical LTL translation rules can be used. Equality and hash
+ * code of two splits take the flag into account, whereas {@link #all()} and {@link #toString()}
+ * report the components only.
+ */
 @AutoValue
 public abstract class Split {
 
+  /**
+   * The split of the rLTL constant that is true in every truth value, i.e., all four components are
+   * {@code true}.
+   */
   public static final Split TRUE = of(BooleanConstant.TRUE, true);
 
+  /**
+   * The split of the rLTL constant that is false in every truth value, i.e., all four components
+   * are {@code false}.
+   */
   public static final Split FALSE = of(BooleanConstant.FALSE, true);
 
 
+  /**
+   * Returns the component of the greatest truth value, printed as {@code G}.
+   */
   public abstract Formula always();
 
+  /**
+   * Returns the component of the second greatest truth value, printed as {@code FG}.
+   */
   public abstract Formula eventuallyAlways();
 
+  /**
+   * Returns the component of the third greatest truth value, printed as {@code GF}.
+   */
   public abstract Formula infinitelyOften();
 
+  /**
+   * Returns the component of the least truth value, printed as {@code F}.
+   */
   public abstract Formula eventually();
 
   abstract boolean grFree();
@@ -53,6 +89,16 @@ public abstract class Split {
     return new AutoValue_Split(first, second, third, fourth, grFree);
   }
 
+  /**
+   * Creates a binary operator that applies the given formula constructor to the components of two
+   * splits that have the same position.
+   *
+   * <p>The flag of the result records whether both operands were obtained without an occurrence of
+   * the robust {@code G} operator.
+   *
+   * @param formulaCombiner
+   * @return the pointwise combination of two splits
+   */
   public static BinaryOperator<Split> combiner(BinaryOperator<Formula> formulaCombiner) {
     return (one, other) -> of(formulaCombiner.apply(one.always(), other.always()),
       formulaCombiner.apply(one.eventuallyAlways(), other.eventuallyAlways()),
@@ -62,20 +108,50 @@ public abstract class Split {
   }
 
 
+  /**
+   * Applies the given function to every one of the four components.
+   *
+   * @param map
+   * @return the split over the mapped components, carrying the flag of this split
+   */
   public Split map(UnaryOperator<Formula> map) {
     return map(map, grFree());
   }
 
+  /**
+   * Applies the given function to every one of the four components and replaces the flag of the
+   * result.
+   *
+   * @param map
+   * @param grFree
+   * @return the split over the mapped components, carrying the given flag
+   */
   public Split map(UnaryOperator<Formula> map, boolean grFree) {
     return of(map.apply(always()), map.apply(eventuallyAlways()), map.apply(infinitelyOften()),
       map.apply(eventually()), grFree);
   }
 
 
+  /**
+   * Returns the four components of this split, ordered from the greatest truth value to the least
+   * one.
+   *
+   * @return the immutable list consisting of {@link #always()}, {@link #eventuallyAlways()}, {@link
+   *     #infinitelyOften()} and {@link #eventually()}
+   */
   public List<Formula> all() {
     return List.of(always(), eventuallyAlways(), infinitelyOften(), eventually());
   }
 
+  /**
+   * Returns the LTL formula expressing that this split attains at least the given robustness level.
+   *
+   * <p>The four strongest levels are witnessed by their component, the level {@link
+   * Robustness#NEVER} by the negation of the component of the least truth value.
+   *
+   * @param level
+   * @return the requirement of the given level
+   */
   public Formula get(Robustness level) {
     switch (level) {
       case ALWAYS:

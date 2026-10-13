@@ -37,10 +37,37 @@ import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 import owl.ltl.visitors.Visitor;
 
+/**
+ * Rewrites a formula read over finite words into a formula over infinite words.
+ *
+ * <p>The translation is driven by a fresh proposition {@code tail} that marks the positions of the
+ * finite run: the result is the conjunction of the translated formula with the axiom {@code tail &&
+ * (tail W G !tail) && F !tail}, which requires {@code tail} to hold on a finite prefix of the word
+ * that contains the first position. Every temporal operator of the input is relativized to that
+ * prefix, e.g., {@code F phi} becomes {@code F (phi && tail)}, {@code G phi} becomes {@code phi U
+ * !tail}, {@code X phi} becomes {@code X (phi && tail)} and dually for the until and release
+ * operators, so that the positions outside of the prefix satisfy the formula irrespective of their
+ * valuation.
+ *
+ * <p>Where the shape of a subformula allows it, the visitor uses further rewritings: adjacent
+ * occurrences of the same unary operator are contracted, a subformula of the shape {@code F G phi}
+ * or {@code G F phi} is shifted to the last position of the run as {@code F (tail && X !tail &&
+ * phi)}, {@code G X phi} becomes unsatisfiable and {@code F !X phi} becomes valid, and a negated
+ * {@code X} is read as a weak next by adding {@code !tail} to the operand.
+ */
 public final class LtlfToLtlTranslator {
 
   private LtlfToLtlTranslator() {}
 
+  /**
+   * Rewrites the given formula over finite words into a formula over infinite words in which the
+   * proposition with the given index plays the role of the marker of the finite run.
+   *
+   * @param in
+   * @param tailAtomicProposition
+   * @return the conjunction of the axiom on the tail proposition and the translated formula
+   * @throws UnsupportedOperationException
+   */
   public static Formula translate(Formula in, int tailAtomicProposition) {
     Literal tail = Literal.of(tailAtomicProposition);
     LtlfToLtlVisitor bou = new LtlfToLtlVisitor(tail);
@@ -58,10 +85,25 @@ public final class LtlfToLtlTranslator {
           bou.apply(p.apply(in)))));
   }
 
+  /**
+   * Recursively rewrites every subformula of a formula over finite words into a formula over
+   * infinite words that relativizes its temporal operators to the finite prefix marked by the tail
+   * proposition.
+   *
+   * <p>The cases of the rewritings are given in the documentation of the {@code visit} methods of
+   * this class. The propositional operators are translated componentwise; the biconditional is
+   * expected to have been eliminated beforehand by {@link PreprocessorVisitor}, since a subformula
+   * below a temporal operator must not be evaluated outside of the finite run.
+   */
   public static class LtlfToLtlVisitor implements Visitor<Formula> {
 
     private final Literal tail;
 
+    /**
+     * Creates the visitor that uses the given literal as the marker of the finite run.
+     *
+     * @param tail
+     */
     public LtlfToLtlVisitor(Literal tail) {
       this.tail = tail;
     }
@@ -187,6 +229,14 @@ public final class LtlfToLtlTranslator {
         Disjunction.of(tail.not(), wOperator.rightOperand().accept(this)));
     }
 
+    /**
+     * Translates {@code X phi} into {@code X (phi && tail)}, which requires the successor position
+     * to lie inside the finite run as well.
+     *
+     * <p>In a tower of {@code X} operators, only the innermost one adds the conjunct {@code tail}.
+     *
+     * @return the translated formula
+     */
     @Override
     public Formula visit(XOperator xOperator) {
       if (xOperator.operand() instanceof XOperator) { // optimization for X towers
@@ -219,6 +269,15 @@ public final class LtlfToLtlTranslator {
       return n.apply(negation.operand()).accept(this);
     }
 
+    /**
+     * Pushes a single negation one step through the top-most operator of a formula by applying De
+     * Morgan's rules, without recursing further.
+     *
+     * <p>The rules are the classical ones, where {@code F} and {@code G}, and {@code U} and {@code
+     * R}, and {@code W} and {@code M} are dual to each other, and where a double negation is
+     * eliminated. The visitor is applied to the operand of a {@link owl.ltl.Negation} before the
+     * translation pushes the resulting negation further down.
+     */
     public static class PushNegOneDownVisitor implements Visitor<Formula> {
 
       @Override

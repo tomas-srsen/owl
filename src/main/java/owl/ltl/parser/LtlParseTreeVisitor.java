@@ -54,6 +54,10 @@ import owl.ltl.UOperator;
 import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 
+/**
+ * Builds the {@link owl.ltl.Formula} of a parse tree of the LTL grammar, resolving identifiers into
+ * {@link owl.ltl.Literal}s over the collected list of atomic propositions.
+ */
 final class LtlParseTreeVisitor extends LTLParserBaseVisitor<Formula> {
 
   private final List<String> atomicPropositions;

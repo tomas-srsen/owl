@@ -29,6 +29,33 @@ import owl.grammar.LTLLexer;
 import owl.grammar.LTLParser;
 import owl.ltl.LabelledFormula;
 
+/**
+ * Parses a string into a {@link owl.ltl.LabelledFormula} read with the usual semantics over
+ * infinite words.
+ *
+ * <p>The accepted input is described by the ANTLR grammars {@code LTLLexer} and {@code LTLParser}
+ * and aims at the Spot-style notation documented in {@code doc/FORMATS.md}. The constants are
+ * {@code tt}, {@code true}, {@code 1} and {@code ff}, {@code false}, {@code 0}; negation is {@code
+ * !} or {@code NOT}; implication is written {@code ->}, {@code -->}, {@code =>}, {@code ==>} or
+ * {@code IMP}; equivalence is written {@code <->}, {@code <=>} or {@code BIIMP}; exclusive
+ * disjunction is {@code ^}, {@code XOR} or {@code xor}; conjunction and disjunction are {@code &&},
+ * {@code &}, {@code AND} and {@code ||}, {@code |}, {@code OR}. The temporal operators are the
+ * unary {@code X}, {@code F} and {@code G} and the binary {@code U}, {@code W}, {@code R} and
+ * {@code M}, where {@code R} is weak release and {@code M} is strong release.
+ *
+ * <p>An atomic proposition is an identifier that starts with a lower-case letter, the capital
+ * {@code L} or an underscore and continues with letters, digits and underscores, as in {@code p},
+ * {@code my_var} or {@code Lab}; an identifier that starts with another capital letter is lexed as
+ * an operator. Any other name has to be written single-quoted or double-quoted, as in {@code 'my
+ * var'} or {@code "p[0]"}.
+ *
+ * <p>The operators bind as {@code OR} &lt; {@code AND} &lt; binary operators &lt; unary operators
+ * &lt; atoms, and a chain of binary operators without parentheses associates to the right, so that
+ * {@code a -> b U c} is read as {@code a -> (b U c)}. The implication, the equivalence and the
+ * exclusive disjunction are not operators of {@link owl.ltl.Formula} and are expanded while
+ * parsing; the remaining operators are built through the factories of the operator classes, so the
+ * obtained syntax tree may be simpler than the written formula.
+ */
 public final class LtlParser {
   private LtlParser() {}
 

@@ -35,8 +35,23 @@ import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 import owl.ltl.visitors.Visitor;
 
+/**
+ * Rewrites a formula over finite words into a formula that {@link LtlfToLtlTranslator} translates
+ * well.
+ *
+ * <p>The visitor eliminates the biconditional, in which a subformula below a temporal operator
+ * would otherwise be evaluated differently on the finite run and outside of it, and it contracts
+ * adjacent occurrences of the same unary temporal operator, which is required for the optimization
+ * of the last position performed by the translation.
+ */
 public class PreprocessorVisitor implements Visitor<Formula> {
 
+  /**
+   * Rewrites the biconditional into the conjunction of the two implications in both directions, so
+   * that the translation never sees a biconditional.
+   *
+   * @return the formula {@code (!left || right) && (left || !right)} over the translated operands
+   */
   @Override
   public Formula visit(Biconditional biconditional) {
     return new Conjunction(
@@ -116,6 +131,12 @@ public class PreprocessorVisitor implements Visitor<Formula> {
       wOperator.rightOperand().accept(this));
   }
 
+  /**
+   * Rebuilds the {@code X} operator around the preprocessed operand, leaving towers of {@code X}
+   * untouched.
+   *
+   * @return {@code X phi} for the preprocessed operand {@code phi}
+   */
   @Override
   public Formula visit(XOperator xOperator) {
     return new XOperator(xOperator.operand().accept(this));

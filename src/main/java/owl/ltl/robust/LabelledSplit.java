@@ -26,36 +26,95 @@ import java.util.function.UnaryOperator;
 import owl.ltl.Formula;
 import owl.ltl.LabelledFormula;
 
+/**
+ * A {@link Split} together with the names of the atomic propositions occurring in its four
+ * components.
+ *
+ * <p>Instances are immutable value objects and are created by {@link #of} or obtained from {@link
+ * RobustLtlParser#parse(String)}. The accessors package a component and the names into a {@link
+ * owl.ltl.LabelledFormula}, dropping trailing names that the component does not use.
+ */
 @AutoValue
 public abstract class LabelledSplit {
   abstract Split split();
 
+  /**
+   * Returns the names of the atomic propositions of the components of the underlying split, ordered
+   * by index.
+   *
+   * @return an immutable list of distinct names
+   */
   public abstract List<String> variables();
 
+  /**
+   * Returns the component of the greatest truth value of the underlying split as a labelled
+   * formula.
+   *
+   * @return the {@code G} component
+   */
   public LabelledFormula always() {
     return LabelledFormula.of(split().always(), variables());
   }
 
+  /**
+   * Returns the component of the second greatest truth value of the underlying split as a labelled
+   * formula.
+   *
+   * @return the {@code FG} component
+   */
   public LabelledFormula eventuallyAlways() {
     return LabelledFormula.of(split().eventuallyAlways(), variables());
   }
 
+  /**
+   * Returns the component of the third greatest truth value of the underlying split as a labelled
+   * formula.
+   *
+   * @return the {@code GF} component
+   */
   public LabelledFormula infinitelyOften() {
     return LabelledFormula.of(split().infinitelyOften(), variables());
   }
 
+  /**
+   * Returns the component of the least truth value of the underlying split as a labelled formula.
+   *
+   * @return the {@code F} component
+   */
   public LabelledFormula eventually() {
     return LabelledFormula.of(split().eventually(), variables());
   }
 
+  /**
+   * Combines a split with the names of the atomic propositions of its components.
+   *
+   * @param split
+   * @param variables
+   * @return an immutable labelled split over a copy of the given names
+   */
   public static LabelledSplit of(Split split, List<String> variables) {
     return new AutoValue_LabelledSplit(split, List.copyOf(variables));
   }
 
+  /**
+   * Constructs the LTL formula that is satisfied exactly by the runs on which the underlying split
+   * attains at least one of the given robustness levels.
+   *
+   * @param robustness
+   * @return the disjunction of the requirements of the given levels, as built by {@link
+   *     Robustness#buildFormula}
+   */
   public LabelledFormula toLtl(EnumSet<Robustness> robustness) {
     return LabelledFormula.of(Robustness.buildFormula(split(), robustness), variables());
   }
 
+  /**
+   * Applies the given function to every component of the underlying split, keeping the names of the
+   * atomic propositions.
+   *
+   * @param map
+   * @return a labelled split over the mapped components
+   */
   public LabelledSplit map(UnaryOperator<Formula> map) {
     return of(split().map(map), variables());
   }

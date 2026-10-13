@@ -31,6 +31,21 @@ import owl.grammar.LTLLexer;
 import owl.grammar.LTLParser;
 import owl.ltl.LabelledFormula;
 
+/**
+ * Parses a string into a formula read with the semantics over finite words and, optionally,
+ * translates the result into a formula over infinite words.
+ *
+ * <p>The accepted input is the Spot-style notation of {@link LtlParser}, which is the notation used
+ * for the LTL fragment of the SYNTCOMP syntax competition; see {@link LtlParser} for the operators,
+ * the literals and the precedence rules. The obtained syntax tree is an ordinary {@link
+ * owl.ltl.Formula} whose operators have to be read over finite words, i.e., a trace has to end in a
+ * last position.
+ *
+ * <p>In contrast to {@link LtlParser}, the syntax tree is built with the syntactic constructors of
+ * the operator classes, so no operator is simplified away and the shape of the tree follows the
+ * written formula. The rewriting into formulas that are meaningful over infinite words is performed
+ * by {@link LtlfToLtlTranslator}.
+ */
 public final class LtlfParser {
 
   private LtlfParser() {}
@@ -77,10 +92,38 @@ public final class LtlfParser {
       treeVisitor.atomicPropositions());
   }
 
+  /**
+   * Parses the given string as a formula over finite words and translates it into a formula over
+   * infinite words.
+   *
+   * @return the translated formula together with its atomic propositions, which are the
+   *     propositions of the input followed by the freshly introduced tail proposition of the
+   *     translation and possibly by further fresh propositions of that name
+   * @throws org.antlr.v4.runtime.RecognitionException
+   * @throws org.antlr.v4.runtime.misc.ParseCancellationException
+   */
   public static LabelledFormula parseAndTranslateToLtl(String formula) {
     return parseAndTranslateToLtl(formula, null);
   }
 
+  /**
+   * Parses the given string as a formula over finite words and translates it into a formula over
+   * infinite words, interpreting the given list as the naming of the literal indices.
+   *
+   * <p>The translation introduces a tail proposition, see {@link LtlfToLtlTranslator#translate}.
+   * The name {@code tail} is used whenever the input does not already mention it, and a randomly
+   * suffixed name otherwise.
+   *
+   * @param formula
+   * @param atomicPropositions
+   * @return the translated formula together with its atomic propositions, which are the
+   *     propositions of the input followed by the freshly introduced tail proposition of the
+   *     translation and possibly by further fresh propositions of that name
+   * @throws IllegalArgumentException
+   * @throws IllegalStateException
+   * @throws org.antlr.v4.runtime.RecognitionException
+   * @throws org.antlr.v4.runtime.misc.ParseCancellationException
+   */
   public static LabelledFormula parseAndTranslateToLtl(
     String formula, @Nullable List<String> atomicPropositions) {
 

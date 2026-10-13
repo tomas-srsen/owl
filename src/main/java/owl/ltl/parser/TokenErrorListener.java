@@ -23,6 +23,13 @@ import org.antlr.v4.runtime.BaseErrorListener;
 import org.antlr.v4.runtime.RecognitionException;
 import org.antlr.v4.runtime.Recognizer;
 
+/**
+ * Error listener that turns a lexer error into an exception instead of a message on the console.
+ *
+ * <p>The listener is installed on the lexer of the parsers in this package. Errors reported without
+ * an accompanying exception are ignored, which is the case for the errors reported by the recovery
+ * of the parser.
+ */
 public final class TokenErrorListener extends BaseErrorListener {
   @Override
   public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol, int line,
