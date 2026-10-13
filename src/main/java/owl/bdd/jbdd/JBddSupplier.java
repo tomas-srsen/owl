@@ -24,6 +24,10 @@ import owl.bdd.BddSetFactory;
 import owl.bdd.EquivalenceClassFactory;
 import owl.bdd.FactorySupplier;
 
+/**
+ * The {@link owl.bdd.FactorySupplier} that hands out the jbdd implementations of the {@link
+ * owl.bdd.BddSetFactory} and of the {@link owl.bdd.EquivalenceClassFactory}.
+ */
 public enum JBddSupplier implements FactorySupplier {
   INSTANCE;
 

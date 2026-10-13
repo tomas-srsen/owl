@@ -57,11 +57,25 @@ import owl.thirdparty.jhoafparser.owl.extensions.HOAConsumerPrintFixed;
 import owl.thirdparty.jhoafparser.owl.extensions.ToStateAcceptanceFixed;
 import owl.thirdparty.jhoafparser.parser.generated.ParseException;
 
+/**
+ * The option groups that the subcommands of the owl command-line interface mix in.
+ *
+ * <p>They provide the input of automata and of formulas, the output of automata in the HOA format
+ * and of formulas as plain text, the switches for bypassing the acceptance and the formula
+ * simplifier, the hidden verification flag, and the diagnostics output with its time unit.
+ */
 @SuppressWarnings("PMD.ImmutableField")
 final class Mixins {
 
   private Mixins() {}
 
+  /**
+   * The input of one or more automata, read in the HOA format from the files given by {@code -i} or
+   * from the standard input.
+   *
+   * <p>Each parsed automaton is checked to have the acceptance condition the subcommand expects.
+   * Note that reading from the standard input blocks until the stream is exhausted.
+   */
   static final class AutomatonReader {
 
     @Option(
@@ -104,6 +118,14 @@ final class Mixins {
     }
   }
 
+  /**
+   * The output of the computed automata in the HOA format, written to the file given by {@code -o}
+   * or to the standard output.
+   *
+   * <p>The mixin offers to complete the transition relation, to push the acceptance marks onto the
+   * successor states, to label the states with their {@code toString()} representation, and to
+   * suppress the output entirely.
+   */
   static final class AutomatonWriter {
 
     @Option(
@@ -199,11 +221,28 @@ final class Mixins {
       }
     }
 
+    /**
+     * Opens a writer that annotates the output with the name and the arguments of the running
+     * subcommand.
+     *
+     * @param subcommand
+     *     the name of the running subcommand
+     * @param subcommandArgs
+     *     the arguments of the whole invocation
+     * @return the opened writer
+     * @throws IOException
+     *     if the output file cannot be opened
+     */
     Sink sink(String subcommand, List<String> subcommandArgs) throws IOException {
       return new Sink(subcommand, subcommandArgs);
     }
   }
 
+  /**
+   * The input of one or more LTL formulas, taken either from the repeated {@code -f} option or
+   * line-by-line from the files given by {@code -i}. The two options cannot be combined, and the
+   * standard input is used if neither is given. Empty lines are skipped.
+   */
   static final class FormulaReader {
 
     @ArgGroup
@@ -229,6 +268,13 @@ final class Mixins {
 
     }
 
+    /**
+     * Returns the input lines of the formulas, skipping the blank ones.
+     *
+     * @return a stream over the non-blank input lines
+     * @throws IOException
+     *     if an input file cannot be opened
+     */
     Stream<String> stringSource() throws IOException {
       // Default to stdin.
       if (source == null) {
@@ -267,6 +313,13 @@ final class Mixins {
       return stringStream.filter(Predicate.not(String::isBlank));
     }
 
+    /**
+     * Returns the parsed input formulas.
+     *
+     * @return a stream over the parsed input formulas
+     * @throws IllegalArgumentException
+     *     if a line cannot be parsed
+     */
     Stream<LabelledFormula> source() throws IOException {
       return stringSource().map((String line) -> {
         try {
@@ -278,6 +331,10 @@ final class Mixins {
     }
   }
 
+  /**
+   * The output of the computed formulas, printed one formula per line to the file given by {@code
+   * -o} or to the standard output.
+   */
   static final class FormulaWriter {
 
     @Option(
@@ -321,6 +378,10 @@ final class Mixins {
     }
   }
 
+  /**
+   * The switch {@code --skip-acceptance-simplifier} that bypasses the automatic simplification of
+   * the acceptance condition of an automaton.
+   */
   static final class AcceptanceSimplifier {
 
     @Option(
@@ -331,6 +392,10 @@ final class Mixins {
 
   }
 
+  /**
+   * The switch {@code --skip-formula-simplifier} that bypasses the automatic simplification of a
+   * formula.
+   */
   static final class FormulaSimplifier {
 
     @Option(
@@ -341,6 +406,10 @@ final class Mixins {
 
   }
 
+  /**
+   * The hidden flag {@code --verify} that makes a subcommand check its result and abort if the
+   * check fails.
+   */
   static final class Verifier {
 
     @Option(
@@ -353,6 +422,11 @@ final class Mixins {
 
   }
 
+  /**
+   * The flag {@code --diagnostics} that prints the size of the input and of the output automaton
+   * and the runtime of the construction alone to the standard error, and the option {@code
+   * --diagnostics-time-unit} that selects the unit of the reported runtime.
+   */
   @SuppressWarnings("PMD.SystemPrintln")
   static final class Diagnostics {
 

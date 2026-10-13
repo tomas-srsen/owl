@@ -77,6 +77,14 @@ import owl.thirdparty.picocli.CommandLine.Model.CommandSpec;
            AutomatonConversionCommands.AutUtilities.class,
            MiscCommands.Automaton2GameCommand.class,
          })
+/**
+ * The entry point of the owl command-line interface, registered under the command name {@code owl}.
+ *
+ * <p>The class carries no functionality of its own beyond the usage help and the version option; it
+ * only registers the subcommands of {@link LtlTranslationCommands}, {@link LtlConversionCommands},
+ * {@link AutomatonConversionCommands}, and {@link MiscCommands} and delegates to them. Invoking
+ * {@code owl} without a subcommand is reported as a missing required subcommand.
+ */
 @SuppressWarnings("PMD.SystemPrintln")
 public final class OwlCommand extends AbstractOwlCommand {
 
@@ -89,16 +97,35 @@ public final class OwlCommand extends AbstractOwlCommand {
     this.args = null;
   }
 
+  /**
+   * Creates the root command for the given command-line arguments. Null entries in the array are
+   * dropped, since the native image may pass them for missing arguments.
+   *
+   * @param args
+   *     the command-line arguments, used to reproduce the invocation in the output
+   */
   public OwlCommand(String[] args) {
     this.args = Arrays.stream(args).filter(Predicate.not(Objects::isNull)).toList();
   }
 
+  /**
+   * Runs the command-line interface on the given arguments and exits with the return code of the
+   * selected subcommand. Uncaught exceptions are reported by the bundled execution handler and
+   * yield the exit code {@code -1}.
+   */
   public static void main(String[] args) {
     System.exit(new CommandLine(new OwlCommand(args))
       .setExecutionExceptionHandler(new ExecutionExceptionHandler())
       .execute(args));
   }
 
+  /**
+   * Reports the missing subcommand as a parameter exception, since the root command has no
+   * functionality.
+   *
+   * @throws owl.thirdparty.picocli.CommandLine.ParameterException
+   *     always
+   */
   @Override
   public Integer call() {
     throw new ParameterException(spec.commandLine(), "Missing required subcommand.");

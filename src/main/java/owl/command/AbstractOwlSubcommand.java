@@ -28,6 +28,14 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import org.graalvm.nativeimage.ImageInfo;
 
+/**
+ * Base class of every subcommand of the owl command-line interface.
+ *
+ * <p>Before running the selected construction it checks whether Owl executes inside a native image
+ * and, if it does not, refuses to run unless {@code --run-in-non-native-mode} was given. Inside a
+ * native image, the actual work is performed on a thread with a larger stack as a workaround for a
+ * GraalVM issue.
+ */
 abstract class AbstractOwlSubcommand extends AbstractOwlCommand {
 
   private static final String NON_NATIVE_MODE_NAME = "--run-in-non-native-mode";
@@ -94,6 +102,11 @@ abstract class AbstractOwlSubcommand extends AbstractOwlCommand {
     return parentCommand.rawArgs();
   }
 
+  /**
+   * Runs the selected construction on the parsed input and writes the result.
+   *
+   * @return the exit code of the subcommand, zero on success
+   */
   @SuppressWarnings("PMD.SignatureDeclareThrowsException")
   protected abstract int run() throws Exception;
 }

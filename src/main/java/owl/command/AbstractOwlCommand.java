@@ -30,6 +30,10 @@ import owl.util.OwlVersion;
   usageHelpAutoWidth = true,
   versionProvider = OwlVersion.class
 )
+/**
+ * Base class of every command and subcommand of the owl command-line interface. It enables the
+ * standard help options, the automatic usage width, and the version provider {@link OwlVersion}.
+ */
 abstract class AbstractOwlCommand implements Callable<Integer> {
 
   protected abstract List<String> rawArgs();

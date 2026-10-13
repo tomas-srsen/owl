@@ -54,6 +54,16 @@ import owl.game.GameViews;
 import owl.game.PgSolverFormat;
 import owl.ltl.SyntacticFragments;
 
+/**
+ * The remaining subcommands of the owl command-line interface.
+ *
+ * <p>{@code bibliography} prints the bibliography of all implemented constructions, optionally
+ * restricted to the given cite keys, and {@code license} prints the license of Owl and of all
+ * linked libraries. The hidden {@code ltl-inspect} and {@code aut-inspect} commands print
+ * information about the input, {@code dpa2pg} writes a deterministic parity automaton as a parity
+ * game in the PG-solver format, and {@code delag} only points to the {@code ltl2dela} subcommand
+ * that replaced the old {@code delag} construction.
+ */
 @SuppressWarnings({"PMD.ImmutableField", "PMD.SystemPrintln"})
 final class MiscCommands {
 
@@ -65,6 +75,11 @@ final class MiscCommands {
       + "Single references can be looked up by listing them, e.g. 'owl bibliography SE20'. "
       + "If you want to cite Owl as a whole, it is recommended to use reference [KMS18]."
   )
+  /**
+   * The {@code bibliography} subcommand, which prints the bibliography of all implemented
+   * constructions in the order of the cite keys, or only for the references listed as positional
+   * parameters.
+   */
   static final class BibliographyCommand extends AbstractOwlSubcommand {
 
     static final String HOW_TO_USE = "To look up a reference, e.g. [SE20], used in this help "
@@ -104,6 +119,10 @@ final class MiscCommands {
     name = "license",
     description = "Print the license of Owl and the licenses of all linked (non-system) libraries."
   )
+  /**
+   * The {@code license} subcommand, which prints the license of Owl and the licenses of all linked
+   * non-system libraries.
+   */
   static final class LicenseCommand extends AbstractOwlSubcommand {
 
     private static final String ANTLR_4_LIBRARY =
@@ -1567,6 +1586,10 @@ final class MiscCommands {
     name = "ltl-inspect",
     hidden = true // Command is hidden, since it is not finished yet.
   )
+  /**
+   * The hidden {@code ltl-inspect} subcommand, which prints inspection information about every
+   * input formula and is not finished yet.
+   */
   static final class LtlInspectionCommand extends AbstractOwlSubcommand {
 
     @Mixin
@@ -1594,6 +1617,12 @@ final class MiscCommands {
     name = "aut-inspect",
     hidden = true // Command is hidden, since it is not finished yet.
   )
+  /**
+   * The hidden {@code aut-inspect} subcommand, which prints one line per input automaton by
+   * substituting the escapes {@code %A}, {@code %C}, {@code %D}, {@code %G}, {@code %S}, {@code
+   * %H}, {@code %M}, and {@code %X} of a reduced version of the spot format string given by the
+   * mandatory option {@code -f}.
+   */
   static final class AutInspectionCommand extends AbstractOwlSubcommand {
 
     @Nullable
@@ -1681,6 +1710,10 @@ final class MiscCommands {
     name = "delag",
     description = DelagMigrationCommand.DELAG_DESCRIPTION
   )
+  /**
+   * The {@code delag} subcommand, which only reports that the construction has moved to {@code owl
+   * ltl2dela -t=MS17} and succeeds without doing anything.
+   */
   static final class DelagMigrationCommand extends AbstractOwlSubcommand {
 
     private static final String DELAG_DESCRIPTION = "The functionality of the 'delag' subcommand "
@@ -1702,6 +1735,12 @@ final class MiscCommands {
         + "large.",
     hidden = true
   )
+  /**
+   * The hidden {@code dpa2pg} subcommand, which converts a deterministic parity automaton into a
+   * parity game by splitting the transitions and writes the game in the PG-solver format. The
+   * atomic propositions controlled by the environment are selected by one of {@code -e}, {@code
+   * -s}, {@code --environment-prefix}, or {@code --system-prefix}.
+   */
   static final class Automaton2GameCommand extends AbstractOwlSubcommand {
 
     @Mixin

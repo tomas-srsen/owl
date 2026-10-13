@@ -27,6 +27,18 @@ import java.util.HashMap;
 import java.util.Map;
 import javax.annotation.Nullable;
 
+/**
+ * Base class of the two jbdd factories that keeps the memory of the imperative jbdd library
+ * consistent with the Java garbage collector.
+ *
+ * <p>For every jbdd node the factory keeps a single canonical wrapper object. Wrapper objects are
+ * held weakly, and once the garbage collector collects a wrapper the corresponding jbdd node is
+ * dereferenced. Root nodes and variable nodes are exempt from this scheme and are held strongly,
+ * since the jbdd library keeps a reference count of {@code -1} for them.
+ *
+ * <p>Subclasses that disable the reference counting of jbdd, as {@link JBddEquivalenceClassFactory}
+ * does, must keep the nodes alive by other means; the assertions of this class are then skipped.
+ */
 sealed abstract class JBddGcManagedFactory<V extends JBddGcManagedFactory.JBddNode>
     permits JBddEquivalenceClassFactory, JBddSetFactory {
 
@@ -136,6 +148,10 @@ sealed abstract class JBddGcManagedFactory<V extends JBddGcManagedFactory.JBddNo
     }
   }
 
+  /**
+   * A wrapper around a node of the underlying jbdd library, used by {@link JBddGcManagedFactory} to
+   * identify the canonical wrapper of a node.
+   */
   interface JBddNode {
 
     int node();

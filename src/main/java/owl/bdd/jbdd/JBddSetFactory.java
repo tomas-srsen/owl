@@ -51,6 +51,16 @@ import owl.collections.BitSet2;
 import owl.collections.ImmutableBitSet;
 import owl.logic.propositional.PropositionalFormula;
 
+/**
+ * Implementation of {@link owl.bdd.BddSetFactory} on top of the bundled jbdd library.
+ *
+ * <p>Wrapper objects of this factory are unique per node and are therefore compared by identity;
+ * the factory keeps them weakly and releases the jbdd node once the wrapper is collected. The
+ * factory neither owns a fixed set of variables nor a fixed set of atomic propositions, variables
+ * are created on demand.
+ *
+ * <p>The class is not thread safe.
+ */
 final class JBddSetFactory extends JBddGcManagedFactory<JBddSet> implements BddSetFactory {
 
   private final int trueNode;
@@ -129,6 +139,11 @@ final class JBddSetFactory extends JBddGcManagedFactory<JBddSet> implements BddS
     return create(bdd.dereference(node));
   }
 
+  /**
+   * Not implemented in this factory.
+   *
+   * @return always {@code null}
+   */
   @Override
   public BddSet of(PropositionalFormula<Integer> expression) {
     return null;

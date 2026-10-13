@@ -26,6 +26,14 @@ import org.graalvm.nativeimage.hosted.RuntimeReflection;
 import owl.thirdparty.picocli.CommandLine.Command;
 import owl.util.OwlVersion;
 
+/**
+ * A native-image {@code Feature} that registers the command-line interface for reflection at image
+ * build time.
+ *
+ * <p>It registers the root command, every declared subcommand, their nested classes, and the mixins
+ * of {@link Mixins}, and it excludes the field backing {@code --run-in-non-native-mode} so that the
+ * flag does not appear in the help of the native executable.
+ */
 public class OwlCommandRuntimeReflectionRegistrationFeature implements Feature {
 
   @Override

@@ -62,6 +62,18 @@ import owl.ltl.Literal;
 import owl.ltl.visitors.PrintVisitor;
 import owl.ltl.visitors.PropositionalVisitor;
 
+/**
+ * Implementation of {@link owl.bdd.EquivalenceClassFactory} on top of the bundled jbdd library.
+ *
+ * <p>The set of atomic propositions is fixed at construction time; the temporal operators occurring
+ * below the converted formulas are registered as further variables on demand. The reference
+ * counting of jbdd is disabled for this factory, which instead keeps strong references to the
+ * classes created for literals and temporal operators and caches the results of {@link
+ * owl.ltl.EquivalenceClass#temporalStepTree()} and {@link owl.ltl.EquivalenceClass#unfold()}.
+ *
+ * <p>For this reason, implementations are advised to drop references to this factory and to all its
+ * nested classes as early as possible. The class is not thread safe.
+ */
 final class JBddEquivalenceClassFactory
     extends JBddGcManagedFactory<JBddEquivalenceClass>
     implements EquivalenceClassFactory {
@@ -198,11 +210,28 @@ final class JBddEquivalenceClassFactory
     return encoding;
   }
 
+  /**
+   * Clears the cache that maps a propositional formula to its equivalence class. All constructed
+   * equivalence classes and all other caches remain valid.
+   */
   @Override
   public void clearCaches() {
     lookupCache.clear();
   }
 
+  /**
+   * Returns a factory whose equivalence classes use the given encoding by default.
+   *
+   * <p>If the requested encoding equals the encoding of this factory, this factory is returned.
+   * Otherwise, a factory using {@link Encoding#AP_COMBINED} is returned, which shares the jbdd
+   * memory of this factory.
+   *
+   * @param encoding
+   *     the encoding the returned factory should use by default
+   * @return a factory using the given encoding
+   * @throws IllegalArgumentException
+   *     if the requested encoding is coarser than the encoding of this factory
+   */
   @Override
   public EquivalenceClassFactory withDefaultEncoding(Encoding encoding) {
     if (encoding == this.encoding) {
@@ -229,10 +258,25 @@ final class JBddEquivalenceClassFactory
     return value ? trueClass : falseClass;
   }
 
+  /**
+   * Returns the equivalence class of the given Boolean constant.
+   *
+   * @param booleanConstant
+   *     the constant to convert
+   * @return the equivalence class containing exactly that constant
+   */
   public JBddEquivalenceClass of(BooleanConstant booleanConstant) {
     return booleanConstant.value ? trueClass : falseClass;
   }
 
+  /**
+   * Returns the equivalence class of the given literal. The atom of the literal must index one of
+   * the atomic propositions of this factory.
+   *
+   * @param literal
+   *     the literal to convert
+   * @return the equivalence class containing exactly that literal
+   */
   public JBddEquivalenceClass of(Literal literal) {
     int i = 2 * literal.getAtom() + (literal.isNegated() ? 1 : 0);
     return literalMapping.get(i);
