@@ -24,7 +24,9 @@ import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.Visitor;
 
 /**
- * Strong Until.
+ * The strong until operator {@code U}: a word satisfies {@code (phi U psi)} if some suffix of the
+ * word satisfies {@code psi} and every earlier suffix satisfies {@code phi}. It is the dual of the
+ * release operator {@code R}.
  */
 public final class UOperator extends Formula.BinaryTemporalOperator
   implements Fixpoint.LeastFixpoint {
@@ -34,15 +36,15 @@ public final class UOperator extends Formula.BinaryTemporalOperator
   }
 
   /**
-   * Construct a LTL-equivalent formula for (leftOperand)U(rightOperand). The method examines the
-   * operands and might choose to construct a simpler formula. However, the size of the syntax tree
-   * is not increased. In order to syntactically construct (leftOperand)U(rightOperand) use the
-   * constructor.
+   * Constructs a formula equivalent to {@code (leftOperand U rightOperand)}. The method examines
+   * the operands and might choose to construct a simpler formula. However, the size of the syntax
+   * tree is not increased. In order to syntactically construct the formula use the constructor.
    *
-   * @param leftOperand The left operand of the U-operator
-   * @param rightOperand The right operand of the U-operator
-   *
-   * @return a formula equivalent to (leftOperand)U(rightOperand)
+   * @param leftOperand
+   *     the formula that has to hold until the right operand holds
+   * @param rightOperand
+   *     the formula that has to hold eventually
+   * @return a formula equivalent to {@code (leftOperand U rightOperand)}
    */
   public static Formula of(Formula leftOperand, Formula rightOperand) {
     if (rightOperand instanceof BooleanConstant

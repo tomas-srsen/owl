@@ -19,6 +19,15 @@
 
 package owl.ltl;
 
+/**
+ * An object whose language can be described by an LTL formula.
+ */
 public interface LtlLanguageExpressible {
+  /**
+   * Returns the propositional equivalence class of an LTL formula describing the language of this
+   * object.
+   *
+   * @return the language of this object as an equivalence class
+   */
   EquivalenceClass language();
 }

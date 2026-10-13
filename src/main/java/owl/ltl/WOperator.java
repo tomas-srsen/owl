@@ -24,7 +24,10 @@ import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.Visitor;
 
 /**
- * Weak Until.
+ * The weak until operator {@code W}: a word satisfies {@code (phi W psi)} if every suffix that does
+ * not satisfy {@code psi} satisfies {@code phi}. It relaxes the strong until operator {@code U} by
+ * dropping the requirement that the right operand eventually holds, and it is the dual of the
+ * release operator {@code M}.
  */
 public final class WOperator extends Formula.BinaryTemporalOperator
   implements Fixpoint.GreatestFixpoint {
@@ -34,15 +37,15 @@ public final class WOperator extends Formula.BinaryTemporalOperator
   }
 
   /**
-   * Construct a LTL-equivalent formula for (leftOperand)W(rightOperand). The method examines the
-   * operands and might choose to construct a simpler formula. However, the size of the syntax tree
-   * is not increased. In order to syntactically construct (leftOperand)W(rightOperand) use the
-   * constructor.
+   * Constructs a formula equivalent to {@code (leftOperand W rightOperand)}. The method examines
+   * the operands and might choose to construct a simpler formula. However, the size of the syntax
+   * tree is not increased. In order to syntactically construct the formula use the constructor.
    *
-   * @param leftOperand The left operand of the W-operator
-   * @param rightOperand The right operand of the W-operator
-   *
-   * @return a formula equivalent to (leftOperand)W(rightOperand)
+   * @param leftOperand
+   *     the formula that has to hold until the right operand holds
+   * @param rightOperand
+   *     the formula that may hold eventually
+   * @return a formula equivalent to {@code (leftOperand W rightOperand)}
    */
   public static Formula of(Formula leftOperand, Formula rightOperand) {
     if (leftOperand instanceof BooleanConstant

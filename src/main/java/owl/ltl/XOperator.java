@@ -25,7 +25,8 @@ import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.Visitor;
 
 /**
- * Next.
+ * The next-time operator {@code X}: a word satisfies {@code X phi} if the suffix of the word
+ * obtained by dropping its first position satisfies {@code phi}.
  */
 public final class XOperator extends Formula.UnaryTemporalOperator {
 
@@ -34,13 +35,13 @@ public final class XOperator extends Formula.UnaryTemporalOperator {
   }
 
   /**
-   * Construct a LTL-equivalent formula for X(operand). The method examines the operand and might
+   * Constructs a formula equivalent to {@code X operand}. The method examines the operand and might
    * choose to construct a simpler formula. However, the size of the syntax tree is not increased.
-   * In order to syntactically construct X(operand) use the constructor.
+   * In order to syntactically construct {@code X operand} use the constructor.
    *
-   * @param operand The operand of the X-operator
-   *
-   * @return a formula equivalent to X(operand)
+   * @param operand
+   *     the operand of the next-time operator
+   * @return a formula equivalent to {@code X operand}
    */
   public static Formula of(Formula operand) {
     return of(operand, 1);

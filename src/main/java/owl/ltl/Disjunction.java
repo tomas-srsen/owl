@@ -34,6 +34,12 @@ import owl.ltl.visitors.BinaryVisitor;
 import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.Visitor;
 
+/**
+ * A disjunction of arbitrarily many formulas. The operator is commutative, idempotent, and
+ * associative: the operands are stored in the canonical order induced by {@link Formula#compareTo},
+ * duplicate operands and the constant {@code false} are removed, nested disjunctions are flattened,
+ * and a disjunction containing the constant {@code true} collapses to {@link BooleanConstant#TRUE}.
+ */
 public final class Disjunction extends Formula.NaryPropositionalOperator {
 
   public Disjunction(Formula... disjuncts) {
@@ -50,6 +56,17 @@ public final class Disjunction extends Formula.NaryPropositionalOperator {
     super(Disjunction.class, List.copyOf(disjuncts));
   }
 
+  /**
+   * Constructs a formula equivalent to {@code (e1 || e2)}. The method examines the operands and
+   * might choose to construct a simpler formula. However, the size of the syntax tree is not
+   * increased. In order to syntactically construct {@code (e1 || e2)} use the constructor.
+   *
+   * @param e1
+   *     the first disjunct
+   * @param e2
+   *     the second disjunct
+   * @return a formula equivalent to {@code (e1 || e2)}
+   */
   public static Formula of(Formula e1, Formula e2) {
     ArrayList<Formula> list = new ArrayList<>();
     list.add(e1);
@@ -57,16 +74,43 @@ public final class Disjunction extends Formula.NaryPropositionalOperator {
     return ofInternal(list);
   }
 
+  /**
+   * Constructs a formula equivalent to the disjunction over the given formulas. The method examines
+   * the operands and might choose to construct a simpler formula. However, the size of the syntax
+   * tree is not increased. In order to syntactically construct the disjunction use the constructor.
+   *
+   * @param formulas
+   *     the disjuncts
+   * @return a formula equivalent to the disjunction over the given formulas
+   */
   public static Formula of(Formula... formulas) {
     ArrayList<Formula> list = new ArrayList<>(formulas.length);
     Collections.addAll(list, formulas);
     return ofInternal(list);
   }
 
+  /**
+   * Constructs a formula equivalent to the disjunction over the given formulas. The method examines
+   * the operands and might choose to construct a simpler formula. However, the size of the syntax
+   * tree is not increased. In order to syntactically construct the disjunction use the constructor.
+   *
+   * @param collection
+   *     the disjuncts
+   * @return a formula equivalent to the disjunction over the given formulas
+   */
   public static Formula of(Collection<? extends Formula> collection) {
     return ofInternal(new ArrayList<>(collection));
   }
 
+  /**
+   * Constructs a formula equivalent to the disjunction over the given formulas. The method examines
+   * the operands and might choose to construct a simpler formula. However, the size of the syntax
+   * tree is not increased. In order to syntactically construct the disjunction use the constructor.
+   *
+   * @param stream
+   *     the disjuncts
+   * @return a formula equivalent to the disjunction over the given formulas
+   */
   public static Formula of(Stream<? extends Formula> stream) {
     return ofInternal(stream.collect(Collectors.toCollection(ArrayList::new)));
   }

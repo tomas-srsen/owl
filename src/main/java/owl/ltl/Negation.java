@@ -26,8 +26,21 @@ import owl.ltl.visitors.BinaryVisitor;
 import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.Visitor;
 
+/**
+ * The negation of a formula. Negating a literal is represented by flipping the polarity of the
+ * literal itself, so this class only appears in formulas that are not in negation normal form.
+ */
 public final class Negation extends Formula.PropositionalOperator {
 
+  /**
+   * Creates the syntactic negation of the given formula.
+   *
+   * <p>Unlike the {@code of} factories of the other operators, the constructor does not simplify;
+   * use {@link Formula#not()} to obtain a simplified negation.
+   *
+   * @param operand
+   *     the formula to negate
+   */
   public Negation(Formula operand) {
     super(Negation.class, List.of(operand));
   }

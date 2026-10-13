@@ -24,7 +24,10 @@ import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.Visitor;
 
 /**
- * Strong Release.
+ * The strong release operator {@code M}, given by the fixpoint equation {@code (phi M psi) = psi &&
+ * (phi || X (phi M psi))}. It is the dual of the weak until operator {@code W}. Compared to the
+ * release operator {@link ROperator}, which shares the same recursion, the strong release
+ * additionally requires the left operand to hold at some position.
  */
 public final class MOperator extends Formula.BinaryTemporalOperator
   implements Fixpoint.LeastFixpoint {
@@ -34,15 +37,15 @@ public final class MOperator extends Formula.BinaryTemporalOperator
   }
 
   /**
-   * Construct a LTL-equivalent formula for (leftOperand)M(rightOperand). The method examines the
-   * operands and might choose to construct a simpler formula. However, the size of the syntax tree
-   * is not increased. In order to syntactically construct (leftOperand)M(rightOperand) use the
-   * constructor.
+   * Constructs a formula equivalent to {@code (leftOperand M rightOperand)}. The method examines
+   * the operands and might choose to construct a simpler formula. However, the size of the syntax
+   * tree is not increased. In order to syntactically construct the formula use the constructor.
    *
-   * @param leftOperand The left operand of the M-operator
-   * @param rightOperand The right operand of the M-operator
-   *
-   * @return a formula equivalent to (leftOperand)M(rightOperand)
+   * @param leftOperand
+   *     the formula releasing the obligation
+   * @param rightOperand
+   *     the formula that has to hold
+   * @return a formula equivalent to {@code (leftOperand M rightOperand)}
    */
   @SuppressWarnings({"PMD.CompareObjectsWithEquals", "ReferenceEquality", "ObjectEquality"})
   public static Formula of(Formula leftOperand, Formula rightOperand) {

@@ -19,12 +19,27 @@
 
 package owl.ltl;
 
+/**
+ * The marker interface distinguishing the temporal operators that are defined as a least fixpoint
+ * from the ones that are defined as a greatest fixpoint.
+ *
+ * <p>The operators {@code F}, {@code U}, and {@code M} are least fixpoints and the operators {@code
+ * G}, {@code R}, and {@code W} are the greatest fixpoints dual to them.
+ */
 public sealed interface Fixpoint {
 
   default Formula.TemporalOperator widen() {
     return (Formula.TemporalOperator) this;
   }
 
+  /**
+   * A temporal operator that is defined as a least fixpoint, i.e., {@code F}, {@code U}, or {@code
+   * M}.
+   */
   sealed interface LeastFixpoint extends Fixpoint permits FOperator, MOperator, UOperator {}
+  /**
+   * A temporal operator that is defined as a greatest fixpoint, i.e., {@code G}, {@code R}, or
+   * {@code W}.
+   */
   sealed interface GreatestFixpoint extends Fixpoint permits GOperator, ROperator, WOperator {}
 }

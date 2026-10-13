@@ -24,7 +24,12 @@ import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.Visitor;
 
 /**
- * Weak Release.
+ * The weak release operator {@code R}, given by the fixpoint equation {@code (phi R psi) = psi &&
+ * (phi || X (phi R psi))}: a word satisfies it if {@code psi} holds at every position up to and
+ * including the first position at which {@code phi} holds, and at every position if {@code phi}
+ * never holds. It is the dual of the strong until operator {@code U}, and it is implied by the
+ * strong release {@link MOperator}, which additionally requires {@code phi} to hold at some
+ * position.
  */
 public final class ROperator extends Formula.BinaryTemporalOperator
   implements Fixpoint.GreatestFixpoint {
@@ -34,15 +39,15 @@ public final class ROperator extends Formula.BinaryTemporalOperator
   }
 
   /**
-   * Construct a LTL-equivalent formula for (leftOperand)R(rightOperand). The method examines the
-   * operands and might choose to construct a simpler formula. However, the size of the syntax tree
-   * is not increased. In order to syntactically construct (leftOperand)R(rightOperand) use the
-   * constructor.
+   * Constructs a formula equivalent to {@code (leftOperand R rightOperand)}. The method examines
+   * the operands and might choose to construct a simpler formula. However, the size of the syntax
+   * tree is not increased. In order to syntactically construct the formula use the constructor.
    *
-   * @param leftOperand The left operand of the R-operator
-   * @param rightOperand The right operand of the R-operator
-   *
-   * @return a formula equivalent to (leftOperand)R(rightOperand)
+   * @param leftOperand
+   *     the formula releasing the obligation
+   * @param rightOperand
+   *     the formula that has to hold
+   * @return a formula equivalent to {@code (leftOperand R rightOperand)}
    */
   public static Formula of(Formula leftOperand, Formula rightOperand) {
     if (rightOperand instanceof BooleanConstant

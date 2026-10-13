@@ -27,8 +27,18 @@ import owl.ltl.visitors.BinaryVisitor;
 import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.Visitor;
 
+/**
+ * The constant {@code true} or {@code false}, used as a nullary operator of propositional logic.
+ * Both constants are singletons.
+ */
 public final class BooleanConstant extends Formula.PropositionalOperator {
+  /**
+   * The constant false.
+   */
   public static final BooleanConstant FALSE = new BooleanConstant(false);
+  /**
+   * The constant true.
+   */
   public static final BooleanConstant TRUE = new BooleanConstant(true);
   public final boolean value;
 
@@ -37,6 +47,13 @@ public final class BooleanConstant extends Formula.PropositionalOperator {
     this.value = value;
   }
 
+  /**
+   * Returns the singleton constant matching the given truth value.
+   *
+   * @param value
+   *     the truth value to represent
+   * @return {@link #TRUE} or {@link #FALSE}
+   */
   public static BooleanConstant of(boolean value) {
     return value ? TRUE : FALSE;
   }

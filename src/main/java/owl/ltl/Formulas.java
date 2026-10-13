@@ -23,9 +23,23 @@ import java.util.Collection;
 import java.util.Set;
 import owl.collections.Collections3;
 
+/**
+ * Provides helper functions for sets of formulas.
+ */
 public final class Formulas {
   private Formulas() {}
 
+  /**
+   * Compares two sets of formulas. Sets are ordered by size first, then by the maximum height of
+   * their elements, and finally element-wise with {@link Formula#compareTo}.
+   *
+   * @param set1
+   *     the first set
+   * @param set2
+   *     the second set
+   * @return a negative integer, zero, or a positive integer as the first set is smaller than, equal
+   *     to, or greater than the second set
+   */
   public static int compare(Set<? extends Formula> set1, Set<? extends Formula> set2) {
     int lengthComparison = Integer.compare(set1.size(), set2.size());
 
@@ -42,6 +56,13 @@ public final class Formulas {
     return Collections3.compare(set1, set2);
   }
 
+  /**
+   * Returns the maximum height of the given formulas.
+   *
+   * @param formulas
+   *     the formulas to measure
+   * @return the height of the tallest formula, or zero if none is given
+   */
   public static int height(Formula... formulas) {
     int height = 0;
 
@@ -52,6 +73,13 @@ public final class Formulas {
     return height;
   }
 
+  /**
+   * Returns the maximum height of the given formulas.
+   *
+   * @param collection
+   *     the formulas to measure
+   * @return the height of the tallest formula, or zero if none is given
+   */
   public static int height(Collection<? extends Formula> collection) {
     int height = 0;
 

@@ -32,6 +32,10 @@ import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.Visitor;
 
 // TODO: fix naming.
+/**
+ * A literal, i.e., an atomic proposition that may be negated. Literals are the leaves of a formula
+ * and are identified by the index of their atomic proposition together with a negation flag.
+ */
 public final class Literal extends Formula.PropositionalOperator {
 
   private static final List<Literal> CACHE = IntStream.range(0, 128)
@@ -62,10 +66,26 @@ public final class Literal extends Formula.PropositionalOperator {
   }
 
 
+  /**
+   * Returns the positive literal over the atomic proposition with the given index.
+   *
+   * @param atomicProposition
+   *     the index of the atomic proposition
+   * @return the unnegated literal for the atomic proposition
+   */
   public static Literal of(@Nonnegative int atomicProposition) {
     return of(atomicProposition, false);
   }
 
+  /**
+   * Returns the literal over the atomic proposition with the given index, negated if requested.
+   *
+   * @param atomicProposition
+   *     the index of the atomic proposition
+   * @param negate
+   *     if true, negate the atomic proposition
+   * @return the literal for the atomic proposition
+   */
   public static Literal of(@Nonnegative int atomicProposition, boolean negate) {
     Preconditions.checkArgument(atomicProposition >= 0);
 
@@ -100,10 +120,20 @@ public final class Literal extends Formula.PropositionalOperator {
     return v.visit(this, parameter);
   }
 
+  /**
+   * Returns the index of the underlying atomic proposition.
+   *
+   * @return the index of the atomic proposition
+   */
   public int getAtom() {
     return Math.abs(index) - 1;
   }
 
+  /**
+   * Returns true if this literal negates its atomic proposition.
+   *
+   * @return true if the atomic proposition appears negated
+   */
   public boolean isNegated() {
     return index < 0;
   }

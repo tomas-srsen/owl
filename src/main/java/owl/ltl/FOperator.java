@@ -24,7 +24,8 @@ import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.Visitor;
 
 /**
- * Finally.
+ * The future operator {@code F}: a word satisfies {@code F phi} if some suffix of the word
+ * satisfies {@code phi}. It is the dual of the global operator {@code G}.
  */
 public final class FOperator extends Formula.UnaryTemporalOperator
   implements Fixpoint.LeastFixpoint {
@@ -34,13 +35,13 @@ public final class FOperator extends Formula.UnaryTemporalOperator
   }
 
   /**
-   * Construct a LTL-equivalent formula for F(operand). The method examines the operand and might
+   * Constructs a formula equivalent to {@code F operand}. The method examines the operand and might
    * choose to construct a simpler formula. However, the size of the syntax tree is not increased.
-   * In order to syntactically construct F(operand) use the constructor.
+   * In order to syntactically construct {@code F operand} use the constructor.
    *
-   * @param operand The operand of the F-operator
-   *
-   * @return a formula equivalent to F(operand)
+   * @param operand
+   *     the operand of the future operator
+   * @return a formula equivalent to {@code F operand}
    */
   public static Formula of(Formula operand) {
     if (operand instanceof BooleanConstant

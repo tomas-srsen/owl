@@ -24,6 +24,13 @@ import java.util.Set;
 // Deliberately go against the advice from
 // https://github.com/google/error-prone/blob/master/docs/bugpattern/ImmutableEnumChecker.md
 // Field clazzes is immutable
+/**
+ * A syntactic fragment of LTL, described by the set of operator classes its formulas may use.
+ *
+ * <p>The fragments are {@code ALL}, {@code NNF}, {@code FGMU}, {@code FGX}, and {@code
+ * SINGLE_STEP}. Whether a given formula lies in a fragment is decided by {@link #contains}, which
+ * inspects the operator classes appearing in the formula.
+ */
 @SuppressWarnings("ImmutableEnumChecker")
 public enum SyntacticFragment {
 
@@ -79,14 +86,34 @@ public enum SyntacticFragment {
     this.clazzes = Set.copyOf(clazzes);
   }
 
+  /**
+   * Returns the operator classes a formula of this fragment is allowed to use.
+   *
+   * @return the permitted operator classes
+   */
   public Set<Class<? extends Formula>> classes() {
     return clazzes;
   }
 
+  /**
+   * Tests whether the given formula only uses operator classes permitted by this fragment.
+   *
+   * @param formula
+   *     the formula to test
+   * @return true if the formula lies in this fragment
+   */
   public boolean contains(Formula formula) {
     return formula.allMatch(x -> clazzes.contains(x.getClass()));
   }
 
+  /**
+   * Tests whether the formula of the given input only uses operator classes permitted by this
+   * fragment.
+   *
+   * @param formula
+   *     the input to test
+   * @return true if the formula lies in this fragment
+   */
   public boolean contains(LabelledFormula formula) {
     return contains(formula.formula());
   }

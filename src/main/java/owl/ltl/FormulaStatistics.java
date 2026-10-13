@@ -24,11 +24,21 @@ import java.util.Map;
 import owl.ltl.Formula.TemporalOperator;
 import owl.ltl.visitors.PropositionalIntVisitor;
 
+/**
+ * Collects statistics about the structure of a formula.
+ */
 public final class FormulaStatistics {
 
   private FormulaStatistics() {
   }
 
+  /**
+   * Counts how often each temporal subformula of the given formula occurs.
+   *
+   * @param formula
+   *     the formula to analyse
+   * @return the number of occurrences of every temporal subformula
+   */
   public static Map<TemporalOperator, Integer> countTemporalOperators(Formula formula) {
 
     var visitor = new PropositionalIntVisitor() {

@@ -27,7 +27,8 @@ import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.Visitor;
 
 /**
- * Biconditional.
+ * The equivalence of two formulas, i.e., {@code (left -> right) && (right -> left)}. The operator
+ * does not appear in the negation normal form of a formula.
  */
 public final class Biconditional extends Formula.PropositionalOperator {
 
