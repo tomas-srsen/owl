@@ -23,34 +23,91 @@ import com.google.auto.value.AutoValue;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Classifies a formula according to its position in the Chrobak hierarchy and recognises the
+ * syntactic patterns that admit a cheaper translation.
+ *
+ * <p>A {@link FormulaClass} is a pair of a {@link Type} and a level. The operators {@code F},
+ * {@code M}, and {@code U} preserve a sigma class and otherwise yield the sigma class of the next
+ * level; dually, {@code G}, {@code R}, and {@code W} preserve a pi class and otherwise yield the pi
+ * class of the next level. Boolean operators, literals, and the next-time operator leave the class
+ * of their operands unchanged. Classification requires negation normal form, and {@link
+ * FormulaClass#classify} rejects every other input.
+ */
 public final class SyntacticFragments {
 
   // Safety-, CoSafety-, and derived LTL fragments
 
+  /**
+   * The delta-0 class, i.e., the formulas built from literals, Boolean operators, and the next-time
+   * operator; their truth value is determined by a finite prefix.
+   */
   public static final FormulaClass DELTA_0 = FormulaClass.of(Type.DELTA, 0);
 
+  /**
+   * The sigma-1 class, i.e., the co-safety formulas.
+   */
   public static final FormulaClass SIGMA_1 = FormulaClass.of(Type.SIGMA, 1);
 
+  /**
+   * The pi-1 class, i.e., the safety formulas.
+   */
   public static final FormulaClass PI_1 = FormulaClass.of(Type.PI, 1);
 
+  /**
+   * The delta-1 class, i.e., the least class containing both the sigma-1 and the pi-1 class.
+   */
   public static final FormulaClass DELTA_1 = FormulaClass.of(Type.DELTA, 1);
 
+  /**
+   * The sigma-2 class, i.e., the Boolean combinations of sigma-1 formulas under a leading {@code
+   * F}.
+   */
   public static final FormulaClass SIGMA_2 = FormulaClass.of(Type.SIGMA, 2);
 
+  /**
+   * The pi-2 class, i.e., the Boolean combinations of pi-1 formulas under a leading {@code G}.
+   */
   public static final FormulaClass PI_2 = FormulaClass.of(Type.PI, 2);
 
+  /**
+   * The delta-2 class, i.e., the least class containing both the sigma-2 and the pi-2 class.
+   */
   public static final FormulaClass DELTA_2 = FormulaClass.of(Type.DELTA, 2);
 
   private SyntacticFragments() {}
 
+  /**
+   * Tests whether the formula is finite and contains no {@code X} operator, i.e., whether its truth
+   * value is determined by a single position.
+   *
+   * @param formula
+   *     the formula to test
+   * @return true if the formula is a single-step formula
+   */
   public static boolean isSingleStep(Formula formula) {
     return isFinite(formula) && formula.subformulas(XOperator.class).isEmpty();
   }
 
+  /**
+   * Tests whether the formula is finite, i.e., whether it lies in the delta-0 class and is
+   * therefore determined by a finite prefix.
+   *
+   * @param formula
+   *     the formula to test
+   * @return true if the formula is finite
+   */
   public static boolean isFinite(Formula formula) {
     return DELTA_0.contains(formula);
   }
 
+  /**
+   * Tests whether every formula supporting the given equivalence class is finite.
+   *
+   * @param clazz
+   *     the equivalence class to test
+   * @return true if the class is finite
+   */
   public static boolean isFinite(EquivalenceClass clazz) {
     for (var formula : clazz.support(false)) {
       if (formula instanceof Literal) {
@@ -66,10 +123,24 @@ public final class SyntacticFragments {
     return true;
   }
 
+  /**
+   * Tests whether the formula is co-safety, i.e., whether it lies in the sigma-1 class.
+   *
+   * @param formula
+   *     the formula to test
+   * @return true if the formula is co-safety
+   */
   public static boolean isCoSafety(Formula formula) {
     return SIGMA_1.contains(formula);
   }
 
+  /**
+   * Tests whether every formula supporting the given equivalence class is co-safety.
+   *
+   * @param clazz
+   *     the equivalence class to test
+   * @return true if the class is co-safety
+   */
   public static boolean isCoSafety(EquivalenceClass clazz) {
     for (var formula : clazz.support(false)) {
       if (formula instanceof Literal) {
@@ -85,10 +156,24 @@ public final class SyntacticFragments {
     return true;
   }
 
+  /**
+   * Tests whether the formula is safety, i.e., whether it lies in the pi-1 class.
+   *
+   * @param formula
+   *     the formula to test
+   * @return true if the formula is safety
+   */
   public static boolean isSafety(Formula formula) {
     return PI_1.contains(formula);
   }
 
+  /**
+   * Tests whether every formula supporting the given equivalence class is safety.
+   *
+   * @param clazz
+   *     the equivalence class to test
+   * @return true if the class is safety
+   */
   public static boolean isSafety(EquivalenceClass clazz) {
     for (var formula : clazz.support(false)) {
       if (formula instanceof Literal) {
@@ -104,6 +189,13 @@ public final class SyntacticFragments {
     return true;
   }
 
+  /**
+   * Tests whether the formula is of the form {@code G F phi} with a co-safety formula {@code phi}.
+   *
+   * @param formula
+   *     the formula to test
+   * @return true if the formula matches the pattern
+   */
   public static boolean isGfCoSafety(Formula formula) {
     if (formula instanceof GOperator) {
       Formula unwrapped = ((GOperator) formula).operand();
@@ -113,6 +205,13 @@ public final class SyntacticFragments {
     return false;
   }
 
+  /**
+   * Tests whether the formula is of the form {@code G phi} with a co-safety formula {@code phi}.
+   *
+   * @param formula
+   *     the formula to test
+   * @return true if the formula matches the pattern
+   */
   public static boolean isGCoSafety(Formula formula) {
     if (formula instanceof GOperator) {
       Formula unwrapped = ((GOperator) formula).operand();
@@ -122,6 +221,13 @@ public final class SyntacticFragments {
     return false;
   }
 
+  /**
+   * Tests whether the formula is of the form {@code F G phi} with a safety formula {@code phi}.
+   *
+   * @param formula
+   *     the formula to test
+   * @return true if the formula matches the pattern
+   */
   public static boolean isFgSafety(Formula formula) {
     if (formula instanceof FOperator) {
       Formula unwrapped = ((FOperator) formula).operand();
@@ -131,6 +237,13 @@ public final class SyntacticFragments {
     return false;
   }
 
+  /**
+   * Tests whether the formula is of the form {@code F phi} with a safety formula {@code phi}.
+   *
+   * @param formula
+   *     the formula to test
+   * @return true if the formula matches the pattern
+   */
   public static boolean isFSafety(Formula formula) {
     if (formula instanceof FOperator) {
       Formula unwrapped = ((FOperator) formula).operand();
@@ -140,18 +253,43 @@ public final class SyntacticFragments {
     return false;
   }
 
+  /**
+   * Tests whether the formula lies in the sigma-2 class, i.e., whether it is a Boolean combination
+   * of co-safety formulas under a leading {@code F}.
+   *
+   * @param formula
+   *     the formula to test
+   * @return true if the formula lies in the sigma-2 class
+   */
   public static boolean isCoSafetySafety(Formula formula) {
     return SIGMA_2.contains(formula);
   }
 
+  /**
+   * Tests whether the formula lies in the pi-2 class, i.e., whether it is a Boolean combination of
+   * safety formulas under a leading {@code G}.
+   *
+   * @param formula
+   *     the formula to test
+   * @return true if the formula lies in the pi-2 class
+   */
   public static boolean isSafetyCoSafety(Formula formula) {
     return PI_2.contains(formula);
   }
 
+  /**
+   * The kind of a class in the Chrobak hierarchy. The sigma classes are closed under the least
+   * fixpoint operators, the pi classes under the greatest fixpoint operators, and a delta class is
+   * the intersection of the sigma and the pi class of the same level.
+   */
   public enum Type {
     SIGMA, DELTA, PI
   }
 
+  /**
+   * A class of the Chrobak hierarchy, given by its type and its level. The classes are ordered by
+   * {@link #lessOrEquals}: a class contains every formula whose own class is smaller.
+   */
   @AutoValue
   public abstract static class FormulaClass {
     public abstract Type type();
@@ -162,6 +300,16 @@ public final class SyntacticFragments {
       return new AutoValue_SyntacticFragments_FormulaClass(type, level);
     }
 
+    /**
+     * Computes the smallest class containing the given formula.
+     *
+     * @param formula
+     *     the formula to classify, in negation normal form
+     * @return the class of the formula
+     * @throws IllegalArgumentException
+     *     if the formula contains a {@link Biconditional} or a {@link Negation} and is therefore
+     *     not in negation normal form
+     */
     public static FormulaClass classify(Formula formula) {
       if (formula instanceof Biconditional || formula instanceof Negation) {
         throw new IllegalArgumentException("Formula not in negation normal form.");
@@ -202,6 +350,13 @@ public final class SyntacticFragments {
       return childrenClass;
     }
 
+    /**
+     * Computes the least class containing all the given classes.
+     *
+     * @param list
+     *     the classes to combine
+     * @return the least upper bound, or {@link #DELTA_0} for an empty list
+     */
     public static FormulaClass leastUpperBound(List<FormulaClass> list) {
       switch (list.size()) {
         case 0:
@@ -221,6 +376,14 @@ public final class SyntacticFragments {
       }
     }
 
+    /**
+     * Tests whether the given formula lies in this class.
+     *
+     * @param formula
+     *     the formula to test
+     * @return true if the formula lies in this class, false if it lies above it or is not in
+     *     negation normal form
+     */
     public boolean contains(Formula formula) {
       try {
         return FormulaClass.classify(formula).lessOrEquals(this);
@@ -229,10 +392,25 @@ public final class SyntacticFragments {
       }
     }
 
+    /**
+     * Tests whether the formula of the given input lies in this class.
+     *
+     * @param formula
+     *     the input to test
+     * @return true if the formula lies in this class
+     */
     public boolean contains(LabelledFormula formula) {
       return contains(formula.formula());
     }
 
+    /**
+     * Computes the least class containing this class and the given one. The sigma and the pi class
+     * of the same level combine into the delta class of that level.
+     *
+     * @param that
+     *     the class to combine with
+     * @return the least upper bound of the two classes
+     */
     public FormulaClass leastUpperBound(FormulaClass that) {
       if (this.lessOrEquals(that)) {
         return that;
@@ -250,6 +428,14 @@ public final class SyntacticFragments {
       return FormulaClass.of(Type.DELTA, this.level());
     }
 
+    /**
+     * Tests whether this class is contained in the given one. A class of a lower level is always
+     * contained, and a class of the same level is contained in the delta class of that level.
+     *
+     * @param that
+     *     the class to compare to
+     * @return true if this class is smaller than or equal to the given class
+     */
     public boolean lessOrEquals(FormulaClass that) {
       if (this.level() < that.level()) {
         return true;
@@ -265,10 +451,26 @@ public final class SyntacticFragments {
 
   // Simple syntactic patterns
 
+  /**
+   * Tests whether the formula is of the form {@code F G phi}, which requires {@code phi} to hold at
+   * all but finitely many positions.
+   *
+   * @param formula
+   *     the formula to test
+   * @return true if the formula matches the pattern
+   */
   public static boolean isAlmostAll(Formula formula) {
     return formula instanceof FOperator && ((FOperator) formula).operand() instanceof GOperator;
   }
 
+  /**
+   * Tests whether the formula is of the form {@code G F phi}, which requires {@code phi} to hold at
+   * infinitely many positions.
+   *
+   * @param formula
+   *     the formula to test
+   * @return true if the formula matches the pattern
+   */
   public static boolean isInfinitelyOften(Formula formula) {
     return formula instanceof GOperator && ((GOperator) formula).operand() instanceof FOperator;
   }
