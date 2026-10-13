@@ -25,6 +25,10 @@ import com.google.common.collect.Iterables;
 import java.util.List;
 import owl.ltl.EquivalenceClass;
 
+/**
+ * State of a monitor automaton: the ranking of equivalence classes of the monitored operand,
+ * ordered from the most recently produced class to the oldest one.
+ */
 @AutoValue
 public abstract class MonitorState {
   public abstract List<EquivalenceClass> formulaRanking();

@@ -67,10 +67,42 @@ import owl.thirdparty.jhoafparser.storage.StoredHeader;
 import owl.thirdparty.jhoafparser.transformations.ToExplicitLabels;
 import owl.thirdparty.jhoafparser.transformations.ToTransitionAcceptance;
 
+/**
+ * Reads automata in the HOA format into an {@link owl.automaton.Automaton} whose states are the
+ * state identifiers of the file.
+ *
+ * <p>The parsing itself is done by the bundled jhoafparser library, which accepts the automata
+ * produced by the tools participating in the format's competition. Alternating automata and
+ * universal initial states are rejected, implicit edges are turned into explicit ones, and the
+ * acceptance of the file is always read as transition acceptance, which may blow up the state space
+ * of an automaton given with state acceptance.
+ *
+ * <p>The acceptance names {@code all}, {@code buchi}, {@code co-buchi}, {@code generalized-buchi},
+ * {@code generalized-co-buchi}, {@code parity}, {@code rabin}, and {@code generalized-rabin} are
+ * mapped onto the corresponding acceptance class after checking them against the acceptance
+ * formula; any other name, in particular {@code streett}, yields a generic Emerson-Lei condition.
+ * Aliases in the edge labels are resolved into atomic propositions, and the propositions of the
+ * file can be remapped onto a predefined list.
+ */
 public final class HoaReader {
 
   private HoaReader() {}
 
+  /**
+   * Reads every automaton contained in the given stream and hands it to the given consumer.
+   *
+   * @param reader
+   *     the source of the HOA text
+   * @param factorySupplier
+   *     the supplier of the factory the automata are built on
+   * @param predefinedAtomicPropositions
+   *     the list of atomic propositions to remap the propositions of the file onto, or {@code null}
+   *     to keep the order of the file
+   * @param consumer
+   *     the consumer invoked once for every automaton in the stream
+   * @throws ParseException
+   *     if the input is not a valid HOA automaton
+   */
   public static void readStream(
     Reader reader,
     Supplier<BddSetFactory> factorySupplier,
@@ -94,6 +126,20 @@ public final class HoaReader {
       () -> new ToTransitionAcceptance(new HoaConsumerAutomatonSupplier()));
   }
 
+  /**
+   * Reads the single automaton contained in the given string, using the default factory and the
+   * atomic propositions of the file.
+   *
+   * @param string
+   *     the HOA text
+   * @return the parsed automaton
+   * @throws ParseException
+   *     if the input is not a valid HOA automaton
+   * @throws java.util.NoSuchElementException
+   *     if the input contains no automaton
+   * @throws IllegalArgumentException
+   *     if the input contains more than one automaton
+   */
   public static Automaton<Integer, ?> read(String string) throws ParseException {
     return read(string, FactorySupplier.defaultSupplier()::getBddSetFactory, null);
   }

@@ -37,10 +37,14 @@ import owl.collections.BitSet2;
 import owl.collections.Pair;
 
 /**
- * Computes direct simulation relation of an automaton based on the color refinement algorithm. See
- * the constructor of for more info.
+ * Computes the direct simulation relation of a Büchi automaton by refining a coloring of its states
+ * until a fixed point is reached.
  *
- * @param <S> Type of state for the underlying automaton.
+ * <p>The implementation follows the algorithm {@code StrongFairSimulationReduction} presented in
+ * {@em Optimizing Büchi Automata} by Etessami and Holzmann in 2000. States start out colored by the
+ * valuations under which they can take an accepting transition, and are recolored in every round by
+ * the maximal neighborhood of their successors, where a neighborhood is the set of neighbor types
+ * that none of the other types of the state dominates.
  */
 public class ColorRefinement<S> {
   final Automaton<S, BuchiAcceptance> aut;

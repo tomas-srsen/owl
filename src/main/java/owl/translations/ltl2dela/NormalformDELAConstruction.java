@@ -78,11 +78,15 @@ import owl.translations.BlockingElements;
 import owl.translations.mastertheorem.Normalisation;
 
 /**
- * A translation from LTL to deterministic Emerson-Lei automata using the \Delta_2-normalisation
- * procedure. Future Work / TODO: - Use lookahead to find more accepting and rejecting sinks. For
- * this use an exhaustive SCC analysis that is bounded by the lookahead. - Round-Robin Chains that
- * are independent from GF- / FG-subformulas. The heuristic depends on the fact that suspension
- * collapse a SCC to a single state.
+ * Translates an LTL formula into a deterministic Emerson-Lei automaton, following the translation
+ * of {@value owl.Bibliography#UNDER_SUBMISSION_21_CITEKEY}.
+ *
+ * <p>Every temporal subformula that is not already safety or co-safety is locally rewritten into
+ * the {@code Delta_2} normal form by {@link owl.translations.mastertheorem.Normalisation}, choosing
+ * between the two dual normal forms. The resulting {@code Sigma_2} and {@code Pi_2} components are
+ * tracked in a product over the rejecting breakpoint states of the deterministic Büchi automaton
+ * for the {@code G F} fragment, and the Emerson-Lei condition is the propositional skeleton of the
+ * initial state, in which every colour stands for one such component.
  */
 public final class NormalformDELAConstruction
     implements Function<LabelledFormula, Automaton<NormalformDELAConstruction.State, ?>> {
@@ -101,6 +105,18 @@ public final class NormalformDELAConstruction
     return applyConstruction(formula).automaton();
   }
 
+  /**
+   * Constructs the deterministic Emerson-Lei automaton together with the information needed to
+   * transform its acceptance condition.
+   *
+   * <p>The formula is first pushed into negation normal form with its {@code X}-operators moved in
+   * front of temporal operators, and is then locally rewritten into the {@code Delta_2} normal form
+   * before the product construction is applied.
+   *
+   * @param formula
+   *     the formula to translate
+   * @return the constructed automaton and the mapping from states to accepting components
+   */
   public Construction applyConstruction(LabelledFormula formula) {
     // Ensure that the input formula is in negation normal form and that
     // X-operators occur only in-front of temporal operators.
@@ -164,6 +180,14 @@ public final class NormalformDELAConstruction
     }
   }
 
+  /**
+   * The automaton constructed for a single formula, together with the acceptance description of its
+   * states.
+   *
+   * <p>The automaton runs over the rejecting breakpoint states of {@link
+   * owl.translations.canonical.DeterministicConstructions.SafetyCoSafety}, so that the Emerson-Lei
+   * condition can be read off the classification of the components a state tracks.
+   */
   public static class Construction {
 
     // Underlying DBW.
@@ -797,6 +821,15 @@ public final class NormalformDELAConstruction
       return stateMap.get(index).all().not();
     }
 
+    /**
+     * Returns the propositional formula describing which acceptance colours the given state
+     * satisfies.
+     *
+     * @param state
+     *     the state to query
+     * @return the acceptance formula cached for the given state, or {@code null} if the state was
+     *     not visited during construction
+     */
     public PropositionalFormula<Integer> alpha(State state) {
       return alphaCache.get(state);
     }
@@ -1098,6 +1131,11 @@ public final class NormalformDELAConstruction
     }
   }
 
+  /**
+   * State of the constructed automaton: a propositional formula over the indices of the tracked
+   * components, the breakpoint states of these components, and the indices whose round-robin
+   * counter is currently active.
+   */
   public record State(PropositionalFormula<Integer> stateFormula,
                       ImmutableBitSet stateMapKeys,
                       List<BreakpointStateRejecting> stateMapValues,
@@ -1114,6 +1152,18 @@ public final class NormalformDELAConstruction
       Preconditions.checkArgument(stateMapKeys.containsAll(roundRobinCounters));
     }
 
+    /**
+     * Creates a state from a propositional skeleton and a map from component indices to breakpoint
+     * states.
+     *
+     * @param stateFormula
+     *     the propositional formula combining the tracked components
+     * @param stateMap
+     *     the breakpoint state of every tracked component, indexed by component
+     * @param counters
+     *     the indices of the components whose round-robin counter is active
+     * @return a state holding a copy of the given data
+     */
     public static State of(
         PropositionalFormula<Integer> stateFormula,
         Map<Integer, BreakpointStateRejecting> stateMap,
@@ -1168,6 +1218,18 @@ public final class NormalformDELAConstruction
       return index < stateMapValues.size() ? stateMapValues.get(index) : null;
     }
 
+    /**
+     * Tests whether the tracked components of the two states can be certified to lie in different
+     * strongly connected components.
+     *
+     * <p>The states must track the same set of components and share their propositional skeleton;
+     * the components are then compared pairwise by {@link
+     * owl.translations.BlockingElements#surelyContainedInDifferentSccs}.
+     *
+     * @param otherState
+     *     the state to compare to
+     * @return true if some tracked component is certainly in another strongly connected component
+     */
     public boolean inDifferentSccs(State otherState) {
       if (!stateMapKeys.equals(otherState.stateMapKeys)) {
         return true;

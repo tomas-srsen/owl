@@ -27,17 +27,25 @@ import java.util.stream.Collectors;
 import owl.automaton.Automaton;
 import owl.automaton.acceptance.BuchiAcceptance;
 
+/**
+ * Helper functions used in the construction of the multipebble simulation games.
+ */
 public final class SimulationUtil {
   private SimulationUtil() {
   }
 
   /**
-   * Computes all possible sets with k elements drawn from a given input set.
+   * Computes all non-empty subsets of the given set that contain at most {@code k} elements.
    *
-   * @param candidates The set of possible elements in each resulting set.
-   * @param k          The maximum cardinality of the output sets.
-   * @param <S>        The type of element in each output set.
-   * @return The set of possible k-sets.
+   * @param candidates
+   *     the set to draw the subsets from
+   * @param k
+   *     the maximal cardinality of the returned subsets
+   * @param <S>
+   *     the type of the elements of the set
+   * @return the set of all non-empty subsets of at most {@code k} elements
+   * @throws AssertionError
+   *     if {@code k} is not positive
    */
   public static <S> Set<Set<S>> possibleKSets(Set<S> candidates, int k) {
     // ensure that there actually are candidates and that k is positive
@@ -73,15 +81,19 @@ public final class SimulationUtil {
   }
 
   /**
-   * Computes all successor states in an automaton for a given valuation.
+   * Computes all successors of the given set of states under a single valuation.
    *
-   * @param aut       The automaton from which the states come
-   * @param states    The origin states from which we want to obtain the successors
-   * @param valuation The valuation for the transition
-   * @param <S>       The type for the automaton states
-   * @param <A>       The type of acceptance condition of the automaton
-   * @return A set containing all automaton successors reachable with a labelled transition from a
-   *         state in the given set
+   * @param aut
+   *     the automaton to move in
+   * @param states
+   *     the states to expand
+   * @param valuation
+   *     the valuation to take the edges under
+   * @param <S>
+   *     the type of the states of the automaton
+   * @param <A>
+   *     the type of the acceptance condition of the automaton
+   * @return the set of all states reachable from one of the given states under the valuation
    */
   public static <S, A extends BuchiAcceptance> Set<S> allSuccessors(Automaton<S, A> aut,
                                                                     Set<S> states,

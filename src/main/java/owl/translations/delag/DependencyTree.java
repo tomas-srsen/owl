@@ -46,6 +46,14 @@ import owl.ltl.visitors.XDepthVisitor;
 import owl.translations.delag.ProductState.Builder;
 
 // TODO: Port to standard tree datastructure
+/**
+ * The decomposition of a formula into the components the delag construction tracks, structured as a
+ * tree of conjunctions and disjunctions over leaves that recognise a safety, a co-safety, an {@code
+ * FG}, a {@code GF}, or a fallback language.
+ *
+ * <p>The tree yields the Emerson-Lei acceptance expression of the constructed automaton and
+ * computes, component by component, the successor product state and the colours of an edge.
+ */
 abstract class DependencyTree<T> {
   static <T> DependencyTree<T> createAnd(List<DependencyTree<T>> children) {
     if (children.size() == 1) {

@@ -31,6 +31,10 @@ import owl.automaton.algorithm.SccDecomposition;
 import owl.bdd.BddSet;
 import owl.ltl.EquivalenceClass;
 
+/**
+ * The strongly connected component decomposition of the master automaton, together with its
+ * transient states and the valuations of all transitions leaving a component.
+ */
 final class MasterStatePartition {
   final List<Set<EquivalenceClass>> sccs;
   final ImmutableTable<EquivalenceClass, EquivalenceClass, BddSet>

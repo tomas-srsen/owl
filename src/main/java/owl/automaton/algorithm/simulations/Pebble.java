@@ -70,8 +70,15 @@ public abstract class Pebble<S> {
       .collect(Collectors.toSet());
   }
 
+  /**
+   * Returns the state of the automaton this pebble sits on.
+   */
   public abstract S state();
 
+  /**
+   * Returns the flag of this pebble, which the simulation games use to record that an accepting
+   * edge was traversed since the flag was last reset.
+   */
   public abstract boolean flag();
 
   /**
@@ -103,6 +110,15 @@ public abstract class Pebble<S> {
     return out;
   }
 
+  /**
+   * Computes the set of predecessor pebbles for a set of valuations.
+   *
+   * @param aut
+   *     the automaton the pebble is placed on
+   * @param valSet
+   *     the set of valuations to move the pebble back by
+   * @return the set of possible predecessor pebbles for the given valuations
+   */
   public Set<Pebble<S>> predecessors(Automaton<S, ? extends BuchiAcceptance> aut, BddSet valSet) {
     Set<Pebble<S>> out = new HashSet<>();
     valSet.iterator(aut.atomicPropositions().size()).forEachRemaining(
@@ -124,6 +140,21 @@ public abstract class Pebble<S> {
       .collect(Collectors.toSet());
   }
 
+  /**
+   * Computes the set of predecessor pebbles for a single valuation.
+   *
+   * <p>The flag of a predecessor is read from an arbitrarily chosen edge leading to the state of
+   * this pebble, and the method scans every state of the automaton, which makes it considerably
+   * more expensive than the successor computation.
+   *
+   * @param aut
+   *     the automaton the pebble is placed on
+   * @param val
+   *     the valuation to move the pebble back by
+   * @return the set of possible predecessor pebbles for the given valuation
+   * @throws java.util.NoSuchElementException
+   *     if a predecessor state has no edge leading to the state of this pebble
+   */
   public Set<Pebble<S>> predecessors(Automaton<S, ? extends BuchiAcceptance> aut, BitSet val) {
     return aut.states()
       .stream()

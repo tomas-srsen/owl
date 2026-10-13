@@ -42,6 +42,10 @@ import owl.translations.delag.DependencyTree.FallbackLeaf;
 import owl.translations.delag.DependencyTree.Leaf;
 import owl.translations.delag.DependencyTree.Type;
 
+/**
+ * Builds a {@link DependencyTree} for a formula, allocating one acceptance colour per leaf and
+ * handing every subformula outside the supported fragment to the fallback construction.
+ */
 class DependencyTreeFactory<T> extends PropositionalVisitor<DependencyTree<T>> {
 
   private final ProductState.Builder<T> builder;

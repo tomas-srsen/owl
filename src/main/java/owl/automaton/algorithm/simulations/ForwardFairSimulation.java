@@ -32,6 +32,16 @@ import owl.automaton.edge.Edge;
 import owl.collections.BitSet2;
 import owl.collections.Pair;
 
+/**
+ * Simulation type for forward fair multipebble simulation games, in which Spoiler is penalized for
+ * crossing accepting edges of the left automaton unless the pebbles of Duplicator have crossed
+ * accepting edges of the right one since their last reset.
+ *
+ * <p>The parity of a move of Spoiler is good for Duplicator when her multipebble is entirely
+ * flagged, in which case the flags are reset, and is otherwise determined by whether the traversed
+ * edge of the left automaton is accepting. The resulting game is a max-even parity condition over
+ * three colors.
+ */
 public class ForwardFairSimulation<S>
   implements SimulationType<S, SimulationStates.MultipebbleSimulationState<S>> {
 
@@ -44,6 +54,23 @@ public class ForwardFairSimulation<S>
   final int pebbleCount;
   final Set<Pair<S, S>> knownPairs;
 
+  /**
+   * Creates the fair simulation game for a pair of automata and a pair of states.
+   *
+   * @param leftAutomaton
+   *     the automaton Spoiler moves in
+   * @param rightAutomaton
+   *     the automaton Duplicator moves in
+   * @param left
+   *     the initial state of Spoiler
+   * @param right
+   *     the initial state of Duplicator
+   * @param pebbleCount
+   *     the maximal number of pebbles Duplicator may control
+   * @param known
+   *     the pairs of states already known to be similar, which are made winning without being
+   *     played
+   */
   public ForwardFairSimulation(
     Automaton<S, ? extends BuchiAcceptance> leftAutomaton,
     Automaton<S, ? extends BuchiAcceptance> rightAutomaton,

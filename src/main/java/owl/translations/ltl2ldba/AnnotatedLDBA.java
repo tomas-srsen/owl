@@ -138,6 +138,13 @@ public final class AnnotatedLDBA<S, T extends LtlLanguageExpressible,
     return annotation;
   }
 
+  /**
+   * Materializes the two components and their epsilon-jumps into a single mutable automaton and
+   * removes its dead states.
+   *
+   * @return a mutable limit-deterministic automaton whose states are either initial-component or
+   *     accepting-component states
+   */
   public MutableAutomaton<Either<S, T>, B> copyAsMutable() {
     var mutableAutomaton = HashMapAutomaton.copyOf(new AutomatonView());
     AcceptanceOptimizations.removeDeadStates(mutableAutomaton);

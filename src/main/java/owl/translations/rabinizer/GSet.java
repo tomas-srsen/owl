@@ -34,6 +34,14 @@ import owl.ltl.EquivalenceClass;
 import owl.ltl.Formula;
 import owl.ltl.GOperator;
 
+/**
+ * A set of {@code G} subformulas of the input formula, seen as the candidate set whose acceptance
+ * the product construction guesses.
+ *
+ * <p>Two sets coincide either by the conjunction of their elements or, if the conjunction was not
+ * computed for one of them, by their elements; the conjunctions let the product construction decide
+ * acceptance of a master state without recomputing them.
+ */
 final class GSet extends AbstractSet<GOperator> {
   @Nullable
   private final EquivalenceClass conjunction;

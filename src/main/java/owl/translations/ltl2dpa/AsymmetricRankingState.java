@@ -27,6 +27,11 @@ import owl.collections.Collections3;
 import owl.ltl.EquivalenceClass;
 import owl.translations.ltl2ldba.AsymmetricProductState;
 
+/**
+ * State of the asymmetric ranking-state construction: the current equivalence class of the initial
+ * component, the accepting-component states currently held in the ranking, and the position of the
+ * last safety component in the order over the evaluated fixpoints.
+ */
 @AutoValue
 public abstract class AsymmetricRankingState implements AnnotatedState<EquivalenceClass> {
   @Override

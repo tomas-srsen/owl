@@ -52,6 +52,14 @@ import owl.translations.ltl2ldba.SymmetricLDBAConstruction;
 import owl.translations.ltl2ldba.SymmetricProductState;
 import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
 
+/**
+ * Package-private determinization of the symmetric limit-deterministic Büchi automaton of {@link
+ * owl.translations.ltl2ldba.SymmetricLDBAConstruction} into a deterministic parity automaton by a
+ * ranking, as described in {@value owl.Bibliography#TACAS_17_1}.
+ *
+ * <p>The ranking is pruned and saturated by language inclusion and is reset whenever the initial
+ * component switches its strongly connected component.
+ */
 final class SymmetricDPAConstruction {
 
   private static final SymmetricLDBAConstruction<BuchiAcceptance> LDBA_CONSTRUCTION

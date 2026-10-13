@@ -43,16 +43,38 @@ import owl.game.algorithms.OinkGameSolver;
 import owl.game.algorithms.ParityGameSolver;
 import owl.game.algorithms.ZielonkaGameSolver;
 
+/**
+ * Computes simulation relations over the states of a Büchi automaton and reduces the automaton by
+ * the equivalence a relation induces.
+ *
+ * <p>Each relation is obtained by solving one parity game per pair of states with a {@link
+ * owl.game.algorithms.ParityGameSolver}, reusing the pairs already found to be similar as winning
+ * shortcuts in the games that follow. The classes of the equivalence induced by the chosen relation
+ * become the states of the returned quotient automaton.
+ */
 public final class BuchiSimulation {
 
+  /**
+   * The logger this class reports the progress of the computation and its statistics to.
+   */
   public static final Logger logger = Logger.getLogger(BuchiSimulation.class.getName());
 
   private final ParityGameSolver solver;
 
+  /**
+   * Creates a simulation computation that solves its games with the external Oink solver when its
+   * executable is available, and with the built-in Zielonka solver otherwise.
+   */
   public BuchiSimulation() {
     solver = OinkGameSolver.checkOinkExecutable() ? new OinkGameSolver() : new ZielonkaGameSolver();
   }
 
+  /**
+   * Creates a simulation computation that solves its games with the given parity game solver.
+   *
+   * @param pgSolver
+   *     the solver to use for every simulation game
+   */
   public BuchiSimulation(ParityGameSolver pgSolver) {
     solver = pgSolver;
   }
@@ -87,11 +109,14 @@ public final class BuchiSimulation {
   }
 
   /**
-   * Computes an equivalence relation based on a given preorder.
+   * Computes the equivalence relation induced by a given preorder, i.e., the intersection of its
+   * transitive closure with the converse of that closure.
    *
-   * @param relation The input preorder relation
-   * @param <S>      The elements put in relation by the preorder
-   * @return The equivalence relation induced by the input preorder
+   * <p>This is the relation the quotient automaton of {@link #compute} is built from.
+   *
+   * @param relation
+   *     the preorder to symmetrize
+   * @return the equivalence relation induced by the given preorder
    */
   public static <S> Set<Pair<S, S>> computeEquivalence(Set<Pair<S, S>> relation) {
     // first we compute the transitive closure of the relation as well as the reverse of the tc
@@ -114,6 +139,25 @@ public final class BuchiSimulation {
     return out;
   }
 
+  /**
+   * Computes a simulation relation on the given automaton and returns the automaton quotiented by
+   * the equivalence that relation induces.
+   *
+   * <p>The relation is selected by {@code args}; every state is collected together with the states
+   * equivalent to it and {@link owl.automaton.Views#quotientAutomaton} builds the result. Fair
+   * simulation is rejected here because no quotient automaton can be built from it.
+   *
+   * @param automaton
+   *     the automaton to reduce
+   * @param args
+   *     the command selecting the relation, the number of pebbles, and the lookahead
+   * @return the quotient of the automaton by the equivalence of the chosen simulation
+   * @throws IllegalArgumentException
+   *     if the command selects fair simulation
+   * @throws AssertionError
+   *     if the sanity check of the command is enabled and the computed relations do not form the
+   *     expected inclusion chain
+   */
   public static <S> Automaton<Set<S>, BuchiAcceptance> compute(
     Automaton<S, BuchiAcceptance> automaton,
     AutomatonConversionCommands.NbaSimCommand args) {
@@ -231,6 +275,9 @@ public final class BuchiSimulation {
     return quotient;
   }
 
+  /**
+   * The simulation relations {@link #compute} can reduce an automaton by.
+   */
   public enum SimulationType {
     DIRECT_SIMULATION_COLOUR_REFINEMENT,
     DIRECT_SIMULATION,
@@ -382,6 +429,18 @@ public final class BuchiSimulation {
       || aut.initialStates().stream().allMatch(state -> aut.edges(state).isEmpty());
   }
 
+  /**
+   * Computes the backward direct multipebble simulation relation of two automata, using {@link
+   * BackwardDirectSimulation} as the game description.
+   *
+   * @param left
+   *     the automaton Spoiler moves in
+   * @param right
+   *     the automaton Duplicator moves in
+   * @param pebbleCount
+   *     the maximal number of pebbles Duplicator may control
+   * @return the set of pairs of states related by backward direct simulation
+   */
   public <S> Set<Pair<S, S>> backwardSimulation(
     Automaton<S, ? extends BuchiAcceptance> left,
     Automaton<S, ? extends BuchiAcceptance> right,
@@ -397,6 +456,18 @@ public final class BuchiSimulation {
     );
   }
 
+  /**
+   * Computes the forward fair multipebble simulation relation of two automata, using {@link
+   * ForwardFairSimulation} as the game description.
+   *
+   * @param left
+   *     the automaton Spoiler moves in
+   * @param right
+   *     the automaton Duplicator moves in
+   * @param pebbleCount
+   *     the maximal number of pebbles Duplicator may control
+   * @return the set of pairs of states related by forward fair simulation
+   */
   public <S> Set<Pair<S, S>> fairSimulation(
     Automaton<S, ? extends BuchiAcceptance> left,
     Automaton<S, ? extends BuchiAcceptance> right,
@@ -413,6 +484,18 @@ public final class BuchiSimulation {
   }
 
   // todo: completely rewrite delayed simulation
+  /**
+   * Computes the forward delayed multipebble simulation relation of two automata, using {@link
+   * ForwardDelayedSimulation} as the game description.
+   *
+   * @param left
+   *     the automaton Spoiler moves in
+   * @param right
+   *     the automaton Duplicator moves in
+   * @param pebbleCount
+   *     the maximal number of pebbles Duplicator may control
+   * @return the set of pairs of states related by forward delayed simulation
+   */
   public <S> Set<Pair<S, S>> delayedSimulation(
     Automaton<S, ? extends BuchiAcceptance> left,
     Automaton<S, ? extends BuchiAcceptance> right,
@@ -429,15 +512,17 @@ public final class BuchiSimulation {
   }
 
   /**
-   * Computes the forward multipebble direct simulation for two input automata. Spoiler moves
-   * within the left and Duplicator within the right automaton. For autosimulation left and
-   * right automaton should just coincide.
+   * Computes the forward direct multipebble simulation relation of two automata, using {@link
+   * ForwardDirectSimulation} as the game description. Spoiler moves within the left automaton and
+   * Duplicator within the right one; for an auto-simulation the two coincide.
    *
-   * @param left        Input automaton Spoiler moves in.
-   * @param right       Duplicator's arena automaton.
-   * @param pebbleCount The maximum number of pebbles Duplicator can control.
-   * @param <S>         The type of state for both input automata.
-   * @return A set of forward multipebble similar states.
+   * @param left
+   *     the automaton Spoiler moves in
+   * @param right
+   *     the automaton Duplicator moves in
+   * @param pebbleCount
+   *     the maximal number of pebbles Duplicator may control
+   * @return the set of pairs of states related by forward direct simulation
    */
   public <S> Set<Pair<S, S>> directSimulation(
     Automaton<S, ? extends BuchiAcceptance> left,
@@ -454,6 +539,18 @@ public final class BuchiSimulation {
     );
   }
 
+  /**
+   * Computes the forward direct simulation relation with lookahead of two automata, using {@link
+   * ForwardDirectLookaheadSimulation} as the game description.
+   *
+   * @param left
+   *     the automaton Spoiler moves in
+   * @param right
+   *     the automaton Duplicator moves in
+   * @param maxLookahead
+   *     the number of transitions Spoiler commits to in one round
+   * @return the set of pairs of states related by forward direct simulation with lookahead
+   */
   public <S> Set<Pair<S,S>> directLookaheadSimulation(
     Automaton<S, ? extends BuchiAcceptance> left,
     Automaton<S, ? extends BuchiAcceptance> right,
@@ -469,15 +566,20 @@ public final class BuchiSimulation {
   }
 
   /**
-   * Checks if two states are forward-direct multipebble similar.
+   * Tests whether a state of the right automaton forward-directly simulates a state of the left
+   * one.
    *
-   * @param left        Spoiler automaton.
-   * @param right       Duplicator automaton.
-   * @param leftState   Spoiler starting state.
-   * @param rightState  Duplicator starting state.
-   * @param pebbleCount Number of pebble Duplicator can control at most.
-   * @param <S>         Type of state of the two input automata.
-   * @return true if and only if leftState is simulated by rightState.
+   * @param left
+   *     the automaton Spoiler moves in
+   * @param right
+   *     the automaton Duplicator moves in
+   * @param leftState
+   *     the state of Spoiler
+   * @param rightState
+   *     the state of Duplicator
+   * @param pebbleCount
+   *     the maximal number of pebbles Duplicator may control
+   * @return true if the two states are related by forward direct simulation
    */
   public <S> boolean directSimulates(
     Automaton<S, BuchiAcceptance> left,

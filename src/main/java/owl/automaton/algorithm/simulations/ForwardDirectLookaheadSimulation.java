@@ -29,6 +29,14 @@ import owl.automaton.algorithm.simulations.SimulationStates.LookaheadSimulationS
 import owl.automaton.edge.Edge;
 import owl.collections.Pair;
 
+/**
+ * Simulation type for forward direct simulation with lookahead, in which Spoiler commits to a
+ * sequence of at most {@code maxLookahead} transitions and Duplicator has to match the whole
+ * sequence in her own automaton.
+ *
+ * <p>The states of the game are of the type {@link SimulationStates.LookaheadSimulationState}, and
+ * the resulting game is a max-even parity condition over two colors.
+ */
 public class ForwardDirectLookaheadSimulation<S>
   implements SimulationType<S, LookaheadSimulationState<S>> {
   final Automaton<S, ? extends BuchiAcceptance> leftAutomaton;
@@ -40,6 +48,23 @@ public class ForwardDirectLookaheadSimulation<S>
   final Set<Pair<S, S>> knownPairs;
   final int maxLookahead;
 
+  /**
+   * Creates the lookahead direct simulation game for a pair of automata and a pair of states.
+   *
+   * @param leftAutomaton
+   *     the automaton Spoiler moves in
+   * @param rightAutomaton
+   *     the automaton Duplicator moves in
+   * @param left
+   *     the initial state of Spoiler
+   * @param right
+   *     the initial state of Duplicator
+   * @param maxLookahead
+   *     the maximal number of transitions Spoiler commits to in one round
+   * @param known
+   *     the pairs of states already known to be similar, which are made winning without being
+   *     played
+   */
   public ForwardDirectLookaheadSimulation(
     Automaton<S, ? extends BuchiAcceptance> leftAutomaton,
     Automaton<S, ? extends BuchiAcceptance> rightAutomaton,

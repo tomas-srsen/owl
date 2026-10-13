@@ -21,14 +21,40 @@ package owl.translations.rabinizer;
 
 import com.google.auto.value.AutoValue;
 
+/**
+ * Options controlling the Rabinizer construction; instances are created by {@link #of}.
+ */
 @AutoValue
 public abstract class RabinizerConfiguration {
+  /**
+   * Returns whether the master and the monitor automata keep their states unfolded, i.e., whether
+   * unfolding is applied before the temporal step instead of after it.
+   */
   public abstract boolean eager();
 
+  /**
+   * Returns whether the {@code G} subformulas relevant to a master state are read off its support,
+   * instead of collecting the {@code G} subformulas of all its temporal operators.
+   */
   public abstract boolean supportBasedRelevantFormulaAnalysis();
 
+  /**
+   * Returns whether strongly connected components of the master automaton whose acceptance does not
+   * depend on atoms outside the relevant {@code G} subformulas have all their monitors suspended.
+   */
   public abstract boolean suspendableFormulaDetection();
 
+  /**
+   * Creates a configuration from the given options.
+   *
+   * @param eager
+   *     whether states are kept unfolded
+   * @param supportBasedRelevantFormulaAnalysis
+   *     whether relevant {@code G} subformulas are determined by the support of a state
+   * @param suspendableFormulaDetection
+   *     whether monitors may be suspended on a suspendable component
+   * @return the configuration with the given options
+   */
   public static RabinizerConfiguration of(
     boolean eager,
     boolean supportBasedRelevantFormulaAnalysis,

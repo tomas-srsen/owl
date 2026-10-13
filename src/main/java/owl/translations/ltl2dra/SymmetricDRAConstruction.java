@@ -51,7 +51,15 @@ import owl.translations.ltl2ldba.SymmetricProductState;
 import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
 
 /**
- * Implements the construction of {@link owl.Bibliography#LICS_18}.
+ * Determinizes the symmetric limit-deterministic Büchi automaton of {@link
+ * owl.translations.ltl2ldba.SymmetricLDBAConstruction} into a deterministic (generalised) Rabin
+ * automaton by a ranking, as described in {@value owl.Bibliography#DISSERTATION_19_CITEKEY} and
+ * {@value owl.Bibliography#LICS_18_CITEKEY}.
+ *
+ * <p>For every index of the initial component and every set of evaluated fixpoints the construction
+ * maintains one Rabin pair, so that the progress of the jumped-to accepting component is tracked
+ * separately per component. The ranking is reset whenever the initial component switches its
+ * strongly connected component.
  */
 public final class SymmetricDRAConstruction<R extends GeneralizedRabinAcceptance>
   implements Function<LabelledFormula, Automaton<SymmetricRankingState, R>> {
@@ -74,11 +82,36 @@ public final class SymmetricDRAConstruction<R extends GeneralizedRabinAcceptance
     this.ldbaConstruction = SymmetricLDBAConstruction.of(buchiAcceptance);
   }
 
+  /**
+   * Returns the construction for the requested acceptance condition.
+   *
+   * @param <R>
+   *     the acceptance condition of the constructed automaton
+   * @param clazz
+   *     the acceptance class of the constructed automaton, either {@link
+   *     owl.automaton.acceptance.RabinAcceptance} or {@link
+   *     owl.automaton.acceptance.GeneralizedRabinAcceptance}
+   * @param optimizeInitialState
+   *     if true, replace the initial state by another occurrence of it inside a non-transient
+   *     component whenever that yields a smaller automaton
+   * @return a function mapping a formula onto a deterministic (generalised) Rabin automaton
+   */
   public static <R extends GeneralizedRabinAcceptance> SymmetricDRAConstruction<R>
     of(Class<R> clazz, boolean optimizeInitialState) {
     return new SymmetricDRAConstruction<>(clazz, optimizeInitialState);
   }
 
+  /**
+   * Constructs the deterministic (generalised) Rabin automaton for the given formula.
+   *
+   * <p>The returned automaton explores its states lazily and is not completed; a missing edge
+   * stands for a rejecting sink.
+   *
+   * @param formula
+   *     the formula to translate
+   * @return a deterministic automaton over {@link SymmetricRankingState} with the acceptance
+   *     condition this construction was created for
+   */
   @Override
   public Automaton<SymmetricRankingState, R> apply(LabelledFormula formula) {
     var ldba = ldbaConstruction.apply(formula);

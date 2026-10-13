@@ -29,15 +29,40 @@ import owl.bdd.FactorySupplier;
 import owl.ltl.LabelledFormula;
 import owl.translations.ltl2dra.SymbolicNormalformDRAConstruction;
 
+/**
+ * Symbolic translation from LTL to deterministic parity automata that builds the binary-decision-
+ * diagram encoded Rabin automaton of {@link
+ * owl.translations.ltl2dra.SymbolicNormalformDRAConstruction} and converts it into a parity
+ * automaton.
+ *
+ * <p>If the structure of the Rabin automaton already yields a parity automaton, the second
+ * construction of the negated formula and the product over both structures are skipped.
+ */
 public final class SymbolicDPAConstruction
   implements Function<LabelledFormula, SymbolicAutomaton<ParityAcceptance>> {
 
   private SymbolicDPAConstruction() {}
 
+  /**
+   * Returns the symbolic parity construction.
+   *
+   * @return a stateless function mapping a formula onto a symbolic deterministic parity automaton
+   */
   public static SymbolicDPAConstruction of() {
     return new SymbolicDPAConstruction();
   }
 
+  /**
+   * Constructs a symbolic deterministic parity automaton for the given formula.
+   *
+   * <p>If no parity automaton can be read off the Rabin automaton of the formula, the automaton of
+   * the negated formula is built as well and both are combined by a deterministic structure product
+   * before the transformation into parity acceptance.
+   *
+   * @param labelledFormula
+   *     the formula to translate
+   * @return a symbolic automaton with parity acceptance
+   */
   @Override
   public SymbolicAutomaton<ParityAcceptance> apply(LabelledFormula labelledFormula) {
     var factory = FactorySupplier.defaultSupplier().getBddSetFactory();

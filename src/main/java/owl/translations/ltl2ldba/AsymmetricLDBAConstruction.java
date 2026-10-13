@@ -59,6 +59,14 @@ import owl.translations.mastertheorem.Fixpoints;
 import owl.translations.mastertheorem.Rewriter;
 import owl.translations.mastertheorem.Selector;
 
+/**
+ * Constructs an asymmetric limit-deterministic (generalised) Büchi automaton for an LTL formula,
+ * following the optimised translation of {@value owl.Bibliography#CAV_16_CITEKEY}.
+ *
+ * <p>The initial component tracks the left derivative of the formula in negation normal form and
+ * jumps into an accepting component that checks the guessed set of greatest fixed-point operators
+ * holding almost everywhere; no least fixed-point operators are guessed.
+ */
 public final class AsymmetricLDBAConstruction<B extends GeneralizedBuchiAcceptance> implements
   Function<LabelledFormula, AnnotatedLDBA<EquivalenceClass, AsymmetricProductState, B, SortedSet
     <AsymmetricEvaluatedFixpoints>, Function<EquivalenceClass, Set<AsymmetricProductState>>>> {
@@ -71,6 +79,17 @@ public final class AsymmetricLDBAConstruction<B extends GeneralizedBuchiAcceptan
       || GeneralizedBuchiAcceptance.class.equals(acceptanceClass);
   }
 
+  /**
+   * Returns the construction for the requested acceptance condition.
+   *
+   * @param <B>
+   *     the acceptance condition of the accepting component
+   * @param clazz
+   *     the acceptance class of the constructed accepting component, either {@link
+   *     owl.automaton.acceptance.BuchiAcceptance} or {@link
+   *     owl.automaton.acceptance.GeneralizedBuchiAcceptance}
+   * @return a function constructing annotated limit-deterministic automaton structures
+   */
   public static <B extends GeneralizedBuchiAcceptance> AsymmetricLDBAConstruction<B>
     of(Class<B> clazz) {
     return new AsymmetricLDBAConstruction<>(clazz);

@@ -32,10 +32,33 @@ import javax.annotation.Nullable;
 import owl.collections.Numbering;
 import owl.logic.propositional.PropositionalFormula;
 
+/**
+ * Computes a partial assignment of propositional variables that pins a formula down to a given
+ * refinement of itself.
+ */
 public final class PropositionalFormulaHelper {
 
   private PropositionalFormulaHelper() {}
 
+  /**
+   * Computes a partial assignment of the variables of {@code formula} under which it coincides with
+   * {@code refinedFormula}.
+   *
+   * <p>The variables that do not occur in {@code refinedFormula} are the ones the assignment is
+   * free to pick; they are mapped to {@code null} in the returned map, while the variables of
+   * {@code refinedFormula} carry the chosen truth value.
+   *
+   * @param <K>
+   *     the type of the variables
+   * @param formula
+   *     the formula to refine
+   * @param refinedFormula
+   *     the formula the assignment has to agree with
+   * @return a map from every variable of {@code formula} to its assigned truth value, or {@code
+   *     null} if no such assignment exists
+   * @throws IllegalArgumentException
+   *     if {@code formula} does not contain all variables of {@code refinedFormula}
+   */
   @Nullable
   public static <K> Map<K, Boolean> findPartialAssignment(
     PropositionalFormula<K> formula, PropositionalFormula<K> refinedFormula) {

@@ -30,6 +30,11 @@ import owl.collections.Collections3;
 import owl.ltl.EquivalenceClass;
 import owl.translations.ltl2ldba.SymmetricProductState;
 
+/**
+ * State of the symmetric ranking-state construction: the current macro state of the initial
+ * component, the accepting-component states currently held in the ranking together with their
+ * initial-component index, and the index of the bucket providing the safety progress.
+ */
 @AutoValue
 public abstract class SymmetricRankingState
     implements AnnotatedState<Map<Integer, EquivalenceClass>> {

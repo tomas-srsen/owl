@@ -30,6 +30,15 @@ import owl.automaton.edge.Edge;
 import owl.collections.BitSet2;
 import owl.collections.Pair;
 
+/**
+ * Simulation type for backward direct multipebble simulation games, in which both players move
+ * their pebbles backwards along the transition relation.
+ *
+ * <p>Spoiler loses as soon as her pebble reaches an initial state while none of the pebbles of
+ * Duplicator sits on one, which is what turns a backwards play into a condition on infinite runs.
+ * The predecessors of both players are taken in the left automaton, and the resulting game is a
+ * max-even parity condition over two colors.
+ */
 public class BackwardDirectSimulation<S>
   implements SimulationType<S, MultipebbleSimulationState<S>> {
 
@@ -42,6 +51,23 @@ public class BackwardDirectSimulation<S>
   final int pebbleCount;
   final Set<Pair<S, S>> knownPairs;
 
+  /**
+   * Creates the backward direct simulation game for a pair of automata and a pair of states.
+   *
+   * @param leftAutomaton
+   *     the automaton the predecessors of both players are taken in
+   * @param rightAutomaton
+   *     the automaton the initial states qualifying Duplicator are read from
+   * @param left
+   *     the initial state of Spoiler
+   * @param right
+   *     the initial state of Duplicator
+   * @param pebbleCount
+   *     the maximal number of pebbles Duplicator may control
+   * @param known
+   *     the pairs of states already known to be similar, which are made winning without being
+   *     played
+   */
   public BackwardDirectSimulation(
     Automaton<S, ? extends BuchiAcceptance> leftAutomaton,
     Automaton<S, ? extends BuchiAcceptance> rightAutomaton,

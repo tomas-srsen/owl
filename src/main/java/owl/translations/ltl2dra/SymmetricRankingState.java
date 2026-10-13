@@ -29,6 +29,11 @@ import owl.ltl.EquivalenceClass;
 import owl.translations.ltl2ldba.SymmetricProductState;
 import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
 
+/**
+ * State of the symmetric deterministic Rabin construction: the current state of the initial
+ * component together with the accepting-component states currently held in the ranking, indexed by
+ * initial-component position and set of evaluated fixpoints.
+ */
 @AutoValue
 public abstract class SymmetricRankingState
   implements AnnotatedState<Map<Integer, EquivalenceClass>> {

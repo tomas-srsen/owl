@@ -44,6 +44,20 @@ import owl.collections.ImmutableBitSet;
  */
 public class DFISymbolicDPASolver implements SymbolicDPASolver {
 
+  /**
+   * Computes the winner of the game represented by the given automaton, where the controller
+   * resolves the given atomic propositions and the environment resolves the others.
+   *
+   * @param dpa
+   *     a complete, deterministic parity automaton with a min-even condition
+   * @param controlledAps
+   *     the indices of the atomic propositions controlled by the controller
+   * @return the winner, its winning region, and the corresponding strategy or counter-strategy
+   * @throws IllegalArgumentException
+   *     if the parity condition of the automaton is not min-even, if more controlled propositions
+   *     are given than the automaton has atomic propositions, or if the automaton is not complete
+   *     and deterministic
+   */
   @Override
   public Solution solve(
     SymbolicAutomaton<? extends ParityAcceptance> dpa,

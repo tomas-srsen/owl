@@ -43,6 +43,15 @@ import owl.ltl.LabelledFormula;
 import owl.translations.canonical.DeterministicConstructions;
 import owl.translations.canonical.DeterministicConstructionsPortfolio;
 
+/**
+ * Translates an LTL formula into a deterministic (generalised) Rabin automaton by a case
+ * distinction over the {@code Delta_2} normal form, as described in {@value
+ * owl.Bibliography#LICS_20_CITEKEY}.
+ *
+ * <p>The formula is split by {@link AbstractNormalformDRAConstruction} into pairs of a {@code
+ * Sigma_2} and a {@code Pi_2} formula; each pair is translated by a portfolio of deterministic co-
+ * Büchi and Büchi constructions and the results are combined by a deterministic union.
+ */
 public final class NormalformDRAConstruction<R extends GeneralizedRabinAcceptance>
   extends AbstractNormalformDRAConstruction
   implements Function<LabelledFormula, Automaton<?, ? extends R>> {
@@ -73,11 +82,37 @@ public final class NormalformDRAConstruction<R extends GeneralizedRabinAcceptanc
       = new DeterministicConstructionsPortfolio<>(GeneralizedCoBuchiAcceptance.class);
   }
 
+  /**
+   * Returns the construction for the requested acceptance condition.
+   *
+   * @param <R>
+   *     the acceptance condition of the constructed automaton
+   * @param acceptanceClass
+   *     the acceptance class of the constructed automaton, either {@link
+   *     owl.automaton.acceptance.RabinAcceptance} or {@link
+   *     owl.automaton.acceptance.GeneralizedRabinAcceptance}
+   * @param dualConstruction
+   *     if true, normalize every clause into both normal forms and keep the one with fewer relevant
+   *     subformulas
+   * @return a function mapping a formula onto a deterministic (generalised) Rabin automaton
+   */
   public static <R extends GeneralizedRabinAcceptance> NormalformDRAConstruction<R>
     of(Class<R> acceptanceClass, boolean dualConstruction) {
     return new NormalformDRAConstruction<>(acceptanceClass, dualConstruction);
   }
 
+  /**
+   * Constructs the deterministic (generalised) Rabin automaton for the given formula.
+   *
+   * <p>The formula is rewritten into negation normal form first. Accepting sinks of the resulting
+   * automaton are collapsed into a single state and dead states are removed; the state type depends
+   * on the constructions the portfolio selects.
+   *
+   * @param formula
+   *     the formula to translate
+   * @return a deterministic automaton with the acceptance condition this construction was created
+   *     for
+   */
   @Override
   public Automaton<?, ? extends R> apply(LabelledFormula formula) {
     // Ensure that the input formula is in negation normal form.

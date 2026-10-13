@@ -72,6 +72,16 @@ import owl.translations.mastertheorem.Rewriter;
 import owl.translations.mastertheorem.Selector;
 import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
 
+/**
+ * Constructs a symmetric limit-deterministic (generalised) Büchi automaton for an LTL formula,
+ * following the translation of {@value owl.Bibliography#DISSERTATION_19_CITEKEY} that was sketched
+ * in {@value owl.Bibliography#LICS_18_CITEKEY}.
+ *
+ * <p>The initial component tracks the left derivative of the formula in negation normal form and
+ * jumps into an accepting component that checks a guessed set of greatest fixed-point operators
+ * holding almost everywhere and a guessed set of least fixed-point operators holding infinitely
+ * often.
+ */
 public final class SymmetricLDBAConstruction<B extends GeneralizedBuchiAcceptance>
   implements Function<LabelledFormula, AnnotatedLDBA<Map<Integer, EquivalenceClass>,
     SymmetricProductState, B, SortedSet<SymmetricEvaluatedFixpoints>,
@@ -85,6 +95,17 @@ public final class SymmetricLDBAConstruction<B extends GeneralizedBuchiAcceptanc
       || GeneralizedBuchiAcceptance.class.equals(acceptanceClass);
   }
 
+  /**
+   * Returns the construction for the requested acceptance condition.
+   *
+   * @param <B>
+   *     the acceptance condition of the accepting component
+   * @param clazz
+   *     the acceptance class of the constructed accepting component, either {@link
+   *     owl.automaton.acceptance.BuchiAcceptance} or {@link
+   *     owl.automaton.acceptance.GeneralizedBuchiAcceptance}
+   * @return a function constructing annotated limit-deterministic automaton structures
+   */
   public static <B extends GeneralizedBuchiAcceptance> SymmetricLDBAConstruction<B>
     of(Class<? extends B> clazz) {
     return new SymmetricLDBAConstruction<>(clazz);
@@ -316,11 +337,16 @@ public final class SymmetricLDBAConstruction<B extends GeneralizedBuchiAcceptanc
   }
 
   /**
-   * Construct and LDBA and remove states from initial component accepting a safety languages that
-   * have a corresponding state in the accepting component.
+   * Constructs a limit-deterministic automaton and contracts initial-component states that
+   * recognise a safety language and have a counterpart in the accepting component.
    *
-   * @param formula the LTL formula for which the LDBA is constructed.
-   * @return An LDBA with deduplicated states recognising safety languages.
+   * <p>The counterpart must have no liveness component; edges pointing to such an initial-component
+   * state are redirected to it and the automaton is trimmed afterwards.
+   *
+   * @param formula
+   *     the LTL formula to translate
+   * @return a mutable limit-deterministic automaton with deduplicated states recognising safety
+   *     languages
    */
   public MutableAutomaton<Either<Map<Integer, EquivalenceClass>, SymmetricProductState>, B>
   applyWithShortcuts(LabelledFormula formula) {

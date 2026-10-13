@@ -57,6 +57,17 @@ import owl.translations.mastertheorem.Rewriter;
 import owl.translations.mastertheorem.Selector;
 import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
 
+/**
+ * Constructs a non-deterministic (generalised) Büchi automaton for an LTL formula, following the
+ * symmetric translation of {@value owl.Bibliography#DISSERTATION_19_CITEKEY} that was sketched in
+ * {@value owl.Bibliography#LICS_18_CITEKEY}.
+ *
+ * <p>The construction guesses a set of greatest fixed-point operators that holds almost everywhere
+ * and a set of least fixed-point operators that holds infinitely often, and runs the resulting
+ * deterministic safety and co-safety components in parallel. The initial component tracks the left
+ * derivative of the formula and jumps into the accepting component; the automaton is explored
+ * lazily and dead states are removed before it is returned.
+ */
 public final class SymmetricNBAConstruction<B extends GeneralizedBuchiAcceptance>
   implements Function<LabelledFormula, Automaton<Either<Formula, ProductState>, B>> {
 
@@ -68,11 +79,35 @@ public final class SymmetricNBAConstruction<B extends GeneralizedBuchiAcceptance
       || GeneralizedBuchiAcceptance.class.equals(acceptanceClass);
   }
 
+  /**
+   * Returns the translation that maps a formula onto a non-deterministic automaton with the
+   * requested acceptance condition.
+   *
+   * @param <B>
+   *     the acceptance condition of the constructed automaton
+   * @param clazz
+   *     the acceptance class of the constructed automaton, either {@link
+   *     owl.automaton.acceptance.BuchiAcceptance} or {@link
+   *     owl.automaton.acceptance.GeneralizedBuchiAcceptance}
+   * @return a function constructing automata whose states are either a formula of the initial
+   *     component or a {@link ProductState} of the accepting component
+   */
   public static <B extends GeneralizedBuchiAcceptance> Function<LabelledFormula,
     Automaton<Either<Formula, ProductState>, B>> of(Class<B> clazz) {
     return new SymmetricNBAConstruction<>(clazz);
   }
 
+  /**
+   * Constructs the automaton for the given formula.
+   *
+   * <p>The formula is first rewritten into negation normal form. The returned automaton is a
+   * mutable copy of the lazily explored construction from which all dead states have been removed.
+   *
+   * @param input
+   *     the formula to translate
+   * @return a non-deterministic automaton with the acceptance condition this construction was
+   *     created for
+   */
   @Override
   public Automaton<Either<Formula, ProductState>, B> apply(LabelledFormula input) {
     var formula = input.nnf();

@@ -47,6 +47,15 @@ import owl.ltl.rewriter.NormalForms;
 import owl.ltl.rewriter.SimplifierRepository;
 import owl.translations.mastertheorem.Normalisation;
 
+/**
+ * Rewrites a formula into a disjunction of pairs consisting of a {@code Sigma_2} and a {@code Pi_2}
+ * formula, shared by the explicit and the symbolic normal-form Rabin constructions.
+ *
+ * <p>Each clause of the negation normal form is normalized into {@code Delta_2} by {@link
+ * owl.translations.mastertheorem.Normalisation}, optionally by its dual, and the resulting clauses
+ * are grouped by their {@code Sigma_2} and {@code Pi_2} conjuncts so that clauses over a single
+ * Büchi or co-Büchi condition do not need a round-robin counter.
+ */
 class AbstractNormalformDRAConstruction {
 
   private static final Normalisation NORMALISATION

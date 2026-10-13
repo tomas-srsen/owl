@@ -39,10 +39,30 @@ import owl.thirdparty.jhoafparser.consumer.HOAConsumerException;
 import owl.thirdparty.jhoafparser.owl.extensions.HOAConsumerPrintFixed;
 import owl.util.OwlVersion;
 
+/**
+ * Serializes an automaton into the HOA format using the bundled jhoafparser serializer.
+ *
+ * <p>The writer declares a version-one automaton, names the producing tool and its version, and
+ * writes the states in the order a work-list traversal from the initial states reaches them, so
+ * that initial states come first and an on-the-fly automaton is explored rather than enumerated.
+ * Every automaton is written with transition acceptance and without universal branching; the
+ * properties {@code deterministic}, {@code unambiguous}, and {@code complete} are added when the
+ * automaton has them, and a state label is written only when state labels are requested.
+ */
 public final class HoaWriter {
 
   private HoaWriter() {}
 
+  /**
+   * Formats the given automaton as a HOA string, labeling the states by their string
+   * representation.
+   *
+   * @param automaton
+   *     the automaton to serialize
+   * @return the HOA representation of the automaton
+   * @throws UncheckedHoaConsumerException
+   *     if the serializer rejects the automaton
+   */
   public static <S> String toString(Automaton<S, ?> automaton) {
     var buffer = new StringWriter();
 
@@ -162,6 +182,9 @@ public final class HoaWriter {
     }
   }
 
+  /**
+   * Unchecked wrapper around a {@link HOAConsumerException} raised while serializing to a string.
+   */
   public static class UncheckedHoaConsumerException extends RuntimeException {
     public UncheckedHoaConsumerException(HOAConsumerException cause) {
       super(cause);

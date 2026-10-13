@@ -27,6 +27,14 @@ import owl.ltl.Formula;
 import owl.translations.canonical.RoundRobinState;
 import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
 
+/**
+ * A state of the accepting component of the symmetric LTL-to-NBA construction, i.e., a formula of
+ * the safety component together with the state of the component checking the guessed least fixed-
+ * point operators.
+ *
+ * <p>The liveness component is absent whenever the chosen set of infinitely-often operators is
+ * empty.
+ */
 public final class ProductState {
 
   public final Formula safety;

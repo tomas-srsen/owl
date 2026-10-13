@@ -39,13 +39,43 @@ import owl.automaton.acceptance.RabinAcceptance;
 import owl.automaton.acceptance.transformer.ZielonkaTreeTransformations;
 import owl.automaton.edge.Edge;
 
+/**
+ * Tests whether the language of an explicit automaton is empty.
+ *
+ * <p>The check dispatches on the acceptance condition: for a generalized Büchi or generalized Rabin
+ * condition it looks for an accepting strongly connected component, otherwise for an accepting
+ * lasso; an acceptance condition that admits neither is transformed into a parity condition first.
+ */
 public final class LanguageEmptiness {
   private LanguageEmptiness() {}
 
+  /**
+   * Tests whether the language of the given automaton is empty.
+   *
+   * @param automaton
+   *     the automaton to test
+   * @return true if no run of the automaton over any infinite word is accepting
+   * @throws UnsupportedOperationException
+   *     if the acceptance condition is a max-parity condition
+   */
   public static <S> boolean isEmpty(Automaton<S, ?> automaton) {
     return isEmpty(automaton, automaton.initialStates());
   }
 
+  /**
+   * Tests whether any run starting in one of the given states is accepting.
+   *
+   * <p>The automaton supplies the transition relation and the acceptance condition only, so the
+   * given states need not be its initial states.
+   *
+   * @param automaton
+   *     the automaton providing the transition relation and the acceptance condition
+   * @param initialStates
+   *     the states the runs start in
+   * @return true if no run starting in one of the given states is accepting
+   * @throws UnsupportedOperationException
+   *     if the acceptance condition is a max-parity condition
+   */
   public static <S> boolean isEmpty(Automaton<S, ?> automaton, Set<S> initialStates) {
     EmersonLeiAcceptance acceptance = automaton.acceptance();
     // TODO: move to exploration stage.

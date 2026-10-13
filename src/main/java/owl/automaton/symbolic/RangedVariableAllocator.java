@@ -31,10 +31,22 @@ import java.util.Set;
 import owl.automaton.symbolic.SymbolicAutomaton.VariableType;
 import owl.collections.ImmutableBitSet;
 
+/**
+ * Allocates the variables of a symbolic automaton in one contiguous block per kind, laid out in a
+ * caller-chosen order.
+ */
 public final class RangedVariableAllocator implements SymbolicAutomaton.VariableAllocator {
 
   private final List<VariableType> order;
 
+  /**
+   * Creates an allocator that places the four kinds of variables in contiguous blocks.
+   *
+   * @param order
+   *     the order of the blocks, which must mention each of the four kinds exactly once
+   * @throws IllegalArgumentException
+   *     if the given order does not contain four distinct kinds
+   */
   public RangedVariableAllocator(VariableType... order) {
     this.order = List.of(order);
     Preconditions.checkArgument(Set.copyOf(this.order).size() == 4);

@@ -27,16 +27,35 @@ import owl.automaton.acceptance.BuchiAcceptance;
 import owl.collections.BitSet2;
 import owl.game.Game;
 
+/**
+ * The state representations shared by the simulation games of this package.
+ */
 public class SimulationStates {
   private SimulationStates() {}
 
+  /**
+   * A state of the lookahead direct simulation game, holding the current state of both players and,
+   * in a state of Duplicator, the sequence of moves Spoiler has committed to.
+   */
   @AutoValue
   public abstract static class LookaheadSimulationState<S>
     extends SimulationType.SimulationState {
+    /**
+     * Returns the automaton state Spoiler, the player controlling the odd states, currently sits
+     * on.
+     */
     public abstract S odd();
 
+    /**
+     * Returns the automaton state Duplicator, the player controlling the even states, currently
+     * sits on.
+     */
     public abstract S even();
 
+    /**
+     * Returns the sequence of transitions Spoiler committed to in the current round, which is empty
+     * in a state of Spoiler.
+     */
     public abstract List<Transition<S>> moves();
 
     static <S> LookaheadSimulationState<S> of(S odd, S even) {
@@ -60,6 +79,15 @@ public class SimulationStates {
         + (moves().isEmpty() ? "" : moves().toString());
     }
 
+    /**
+     * Tests whether the recorded moves form a run of the given automaton starting in the state of
+     * Spoiler.
+     *
+     * @param aut
+     *     the automaton to check the moves against
+     * @return true if every recorded move is a transition of the automaton following the previous
+     *     one
+     */
     public boolean isValid(Automaton<S, BuchiAcceptance> aut) {
       boolean out = true;
       S current = odd();
@@ -71,6 +99,9 @@ public class SimulationStates {
       return out;
     }
 
+    /**
+     * Returns true if one of the recorded moves of Spoiler traverses an accepting edge.
+     */
     public boolean flag() {
       return moves()
         .stream()
@@ -88,12 +119,25 @@ public class SimulationStates {
   @AutoValue
   public abstract static class MultipebbleSimulationState<S>
     extends SimulationType.SimulationState {
+    /**
+     * Returns the pebble of Spoiler.
+     */
     public abstract Pebble<S> odd();
 
+    /**
+     * Returns the pebbles of Duplicator.
+     */
     public abstract MultiPebble<S> even();
 
     // using an integer instead of a BitSet here is a hacky solution designed to bypass some
     // limitations that AutoValue has with storing BitSets.
+    /**
+     * Returns the valuation Spoiler chose, encoded as an integer, which is negative in a state of
+     * Spoiler.
+     *
+     * <p>The value is stored as an integer because AutoValue does not accept {@link
+     * java.util.BitSet} as a property.
+     */
     public abstract int valuation();
 
     static <S> MultipebbleSimulationState<S> of(Pebble<S> odd, MultiPebble<S> even) {

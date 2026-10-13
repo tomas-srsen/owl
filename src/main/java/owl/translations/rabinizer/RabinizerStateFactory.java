@@ -41,6 +41,14 @@ import owl.ltl.XOperator;
 import owl.ltl.visitors.Converter;
 import owl.ltl.visitors.Visitor;
 
+/**
+ * Shared base of the state factories of the Rabinizer construction, computing the set of atomic
+ * propositions a state is sensitive to.
+ *
+ * <p>Whether a class is unfolded before its atoms are collected follows from the {@code eager}
+ * mode; the nested classes derive the successor structure of the master automaton, of a monitor,
+ * and of the product from it.
+ */
 class RabinizerStateFactory {
 
   final boolean eager;

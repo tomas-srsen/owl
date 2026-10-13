@@ -42,6 +42,17 @@ public class SimulationGame<S, T extends SimulationState>
 
   final SimulationType<S, T> simulationType;
 
+  /**
+   * Creates the game described by the given simulation type.
+   *
+   * <p>The game works over a single atomic proposition whose valuation encodes the move, and it
+   * takes its states, its edges, and its parities from the simulation type. {@link
+   * #variables(owl.game.Game.Owner)} and {@link #choice(Object, owl.game.Game.Owner)} are
+   * unsupported on the result.
+   *
+   * @param type
+   *     the description of the states and the transitions of the game
+   */
   public SimulationGame(SimulationType<S, T> type) {
     super(List.of("a"), type.initialStates(), type.acceptance());
     simulationType = type;

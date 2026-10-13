@@ -26,6 +26,11 @@ import java.util.Map;
 import owl.ltl.EquivalenceClass;
 import owl.ltl.Formula;
 
+/**
+ * The component-wise state of the delag product: the states of the fallback automata, the
+ * components that have already terminated, and the current left derivative of every safety and co-
+ * safety component.
+ */
 @AutoValue
 public abstract class ProductState<T> {
   public abstract Map<Formula, T> fallback();

@@ -31,6 +31,10 @@ import owl.automaton.Automaton;
 import owl.automaton.acceptance.BuchiAcceptance;
 import owl.collections.BitSet2;
 
+/**
+ * A single step of the lookahead direct simulation game: a transition of the automaton together
+ * with the valuation it is taken under and a flag recording whether the edge is accepting.
+ */
 @AutoValue
 public abstract class Transition<S> {
   abstract int valuation();
@@ -112,10 +116,28 @@ public abstract class Transition<S> {
       .collect(Collectors.toSet());
   }
 
+  /**
+   * Returns the state the given sequence of moves ends in.
+   *
+   * @param moves
+   *     the sequence of moves
+   * @return the target of the last move of the sequence
+   */
   public static <S> S end(List<Transition<S>> moves) {
     return at(moves, moves.size());
   }
 
+  /**
+   * Returns the state the given sequence of moves is in after {@code pos} steps.
+   *
+   * @param moves
+   *     the sequence of moves
+   * @param pos
+   *     the number of steps to take
+   * @return the target of the move at position {@code pos - 1}
+   * @throws IndexOutOfBoundsException
+   *     if the position is not valid in the sequence
+   */
   public static <S> S at(List<Transition<S>> moves, int pos) {
     return moves.get(pos - 1).target();
   }
@@ -125,6 +147,17 @@ public abstract class Transition<S> {
     return '-' + (flag() ? ">>" : ">") + target();
   }
 
+  /**
+   * Tests whether this transition is an edge of the given automaton leading from the base state to
+   * this target under this valuation and with this acceptance flag.
+   *
+   * @param base
+   *     the state the transition starts in
+   * @param aut
+   *     the automaton to check against
+   * @return true if the automaton has an edge from the base state to the target under the recorded
+   *     valuation whose acceptance coincides with the recorded flag
+   */
   public boolean isValid(S base, Automaton<S, BuchiAcceptance> aut) {
     return aut.successors(base, BitSet2.fromInt(valuation())).contains(target())
       && aut.edges(base, BitSet2.fromInt(valuation()))

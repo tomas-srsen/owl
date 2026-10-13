@@ -29,6 +29,10 @@ import java.util.Set;
 import owl.automaton.symbolic.SymbolicAutomaton.VariableType;
 import owl.collections.ImmutableBitSet;
 
+/**
+ * A variable allocation that lists the kind of every variable explicitly, so that the kinds may be
+ * interleaved arbitrarily. Intended for testing.
+ */
 public class ManualVariableAllocation implements SymbolicAutomaton.VariableAllocation {
 
   private final List<VariableType> variables;

@@ -21,6 +21,10 @@ package owl.translations.delag;
 
 import java.util.Objects;
 
+/**
+ * State of the automaton constructed by {@link DelagBuilder}: the product of the dependency-tree
+ * components together with the finite history of the letters read so far.
+ */
 public final class State<T> {
   public final History past;
   public final ProductState<T> productState;

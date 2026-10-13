@@ -31,10 +31,26 @@ import owl.automaton.acceptance.EmersonLeiAcceptance;
 import owl.automaton.edge.Edge;
 import owl.collections.ImmutableBitSet;
 
+/**
+ * Tests whether an automaton accepts a given ultimately periodic word.
+ *
+ * <p>The word is compiled into an on-the-fly product whose states carry the position within the
+ * prefix and the period, so that the product admits exactly the runs of the automaton over that
+ * word and membership reduces to {@link LanguageEmptiness#isEmpty}.
+ */
 public final class LanguageMembership {
 
   private LanguageMembership() {}
 
+  /**
+   * Tests whether the given automaton has an accepting run over the given word.
+   *
+   * @param automaton
+   *     the automaton to test
+   * @param word
+   *     the ultimately periodic word to test
+   * @return true if the automaton accepts the word
+   */
   public static <S, A extends EmersonLeiAcceptance> boolean contains(Automaton<S, A> automaton,
     UltimatelyPeriodicWord word) {
     return !LanguageEmptiness.isEmpty(new IndexedAutomaton<>(automaton, word));

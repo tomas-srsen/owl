@@ -43,17 +43,41 @@ import owl.logic.propositional.PropositionalFormula;
 import owl.ltl.LabelledFormula;
 import owl.translations.ltl2dela.NormalformDELAConstruction;
 
+/**
+ * Translates an LTL formula into a deterministic parity automaton by first constructing the
+ * deterministic Emerson-Lei automaton of {@link
+ * owl.translations.ltl2dela.NormalformDELAConstruction} and then transforming its acceptance
+ * condition by way of Zielonka trees.
+ *
+ * <p>The lookahead bounds the number of letters the transformation of the acceptance condition may
+ * look ahead; the returned automaton also allows looking up the Zielonka tree of every state.
+ */
 public final class NormalformDPAConstruction
     implements Function<LabelledFormula, Automaton<ZielonkaState<State>, ParityAcceptance>> {
 
   private final NormalformDELAConstruction normalformDELAConstruction;
   private final OptionalInt lookahead;
 
+  /**
+   * Creates a construction that restricts the acceptance transformation to the given lookahead.
+   *
+   * @param lookahead
+   *     the number of letters the transformation of the acceptance condition may look ahead, or
+   *     {@link java.util.OptionalInt#empty()} to impose no bound
+   */
   public NormalformDPAConstruction(OptionalInt lookahead) {
     this.lookahead = lookahead;
     this.normalformDELAConstruction = new NormalformDELAConstruction();
   }
 
+  /**
+   * Constructs the deterministic parity automaton for the given formula.
+   *
+   * @param formula
+   *     the formula to translate
+   * @return a deterministic parity automaton over Zielonka states together with a lookup of the
+   *     Zielonka tree of every state
+   */
   @Override
   public AutomatonWithZielonkaTreeLookup<ZielonkaState<State>, ParityAcceptance>
   apply(LabelledFormula formula) {
@@ -124,6 +148,18 @@ public final class NormalformDPAConstruction
     return trueness;
   }
 
+  /**
+   * Returns a heuristic that scores an edge by how soon the components relevant to its Zielonka
+   * tree are expected to produce the next acceptance event.
+   *
+   * <p>The score sums up one contribution per level of the path to the leaf of the Zielonka tree,
+   * discounted by {@code 2^-(i+1)}; components that do not appear in the tree contribute a measure
+   * derived from the trueness of their state formula.
+   *
+   * @param automaton
+   *     the automaton providing the Zielonka-tree lookup
+   * @return a function mapping an edge of the automaton to a score between zero and one
+   */
   public static ToDoubleFunction<Edge<ZielonkaState<State>>> scoringFunction(
       AutomatonWithZielonkaTreeLookup<ZielonkaState<State>, ParityAcceptance> automaton) {
 

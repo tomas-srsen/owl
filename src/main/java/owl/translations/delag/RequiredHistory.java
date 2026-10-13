@@ -30,6 +30,10 @@ import owl.ltl.XOperator;
 import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.XDepthVisitor;
 
+/**
+ * Computes, as a bit mask per time step, which atomic propositions a formula reads back to in the
+ * past.
+ */
 final class RequiredHistory {
 
   private static final long[] EMPTY = new long[0];

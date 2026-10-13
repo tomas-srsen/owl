@@ -30,6 +30,11 @@ import owl.ltl.SyntacticFragments;
 import owl.translations.canonical.RoundRobinState;
 import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
 
+/**
+ * State of the accepting component of the symmetric limit-deterministic construction: a safety
+ * component, an optional round-robin counter over the co-safety formulas that have to hold
+ * infinitely often, and the set of evaluated fixpoints the component was entered with.
+ */
 public final class SymmetricProductState implements LtlLanguageExpressible {
 
   public final EquivalenceClass safety;

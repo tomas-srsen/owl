@@ -197,6 +197,19 @@ public final class RabinizerBuilder {
     return tableBuilder.toString();
   }
 
+  /**
+   * Builds the deterministic generalized Rabin automaton for the given formula.
+   *
+   * <p>The formula is rewritten into negation normal form and its {@code W} and {@code R} operators
+   * are unabbreviated before the master automaton, the monitors, and their product are constructed.
+   * The returned automaton is a mutable copy with all unreachable states removed.
+   *
+   * @param formula
+   *     the formula to translate
+   * @param configuration
+   *     the options controlling the construction
+   * @return a mutable deterministic generalized Rabin automaton over {@link RabinizerState}
+   */
   public static MutableAutomaton<RabinizerState, GeneralizedRabinAcceptance> build(
     LabelledFormula formula, RabinizerConfiguration configuration) {
     Factories factories = FactorySupplier.defaultSupplier()

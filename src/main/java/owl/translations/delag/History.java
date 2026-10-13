@@ -28,6 +28,13 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import owl.ltl.Literal;
 
+/**
+ * The sequence of recently read letters that the construction needs in order to evaluate
+ * subformulas of bounded {@code X}-depth.
+ *
+ * <p>A history stores one {@code long} per time step and at most 64 atomic propositions per step,
+ * and is interned so that equal histories coincide as objects.
+ */
 final class History {
 
   private static final Map<ImmutableLongArray, ImmutableLongArray> uniqueHistory = new HashMap<>();

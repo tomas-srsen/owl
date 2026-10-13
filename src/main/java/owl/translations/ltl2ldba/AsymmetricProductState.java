@@ -33,6 +33,15 @@ import owl.ltl.EquivalenceClass;
 import owl.ltl.LtlLanguageExpressible;
 import owl.translations.mastertheorem.AsymmetricEvaluatedFixpoints;
 
+/**
+ * State of the accepting component of the asymmetric limit-deterministic construction: the
+ * conjunction of the checked {@code G} formulas that lie in the safety fragment, the co-safety
+ * operand currently being checked, the remaining co-safety operands, and the set of evaluated
+ * fixpoints the component was entered with.
+ *
+ * <p>The index is the round-robin counter over the co-safety operands; a negative value refers to a
+ * {@code G F}-co-safety formula and a non-negative value to a {@code G}-co-safety formula.
+ */
 @SuppressWarnings("PMD.DataClass")
 public final class AsymmetricProductState implements LtlLanguageExpressible {
 
@@ -66,6 +75,24 @@ public final class AsymmetricProductState implements LtlLanguageExpressible {
   private final EquivalenceClass precomputedLanguage;
   private final int precomputedHashCode;
 
+  /**
+   * Creates a state of the accepting component.
+   *
+   * @param index
+   *     the round-robin counter selecting the co-safety operand being checked
+   * @param safety
+   *     the conjunction of the checked {@code G} formulas in the safety fragment
+   * @param currentCoSafety
+   *     the co-safety operand of the {@code G} formula currently being checked
+   * @param nextCoSafety
+   *     the co-safety operands of all other checked {@code G} formulas
+   * @param evaluatedFixpoints
+   *     the set of fixpoint operators guessed for this component
+   * @param automata
+   *     the deterministic automata of the evaluated fixpoints, or {@code null}
+   * @throws IllegalArgumentException
+   *     if the index does not select an entry of the given automata
+   */
   public AsymmetricProductState(int index, EquivalenceClass safety,
     EquivalenceClass currentCoSafety, List<EquivalenceClass> nextCoSafety,
     AsymmetricEvaluatedFixpoints evaluatedFixpoints,

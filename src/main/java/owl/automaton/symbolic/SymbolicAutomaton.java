@@ -48,30 +48,70 @@ import owl.bdd.MtBdd;
 import owl.collections.ImmutableBitSet;
 
 /**
- * An automaton over infinite words.
+ * An omega-automaton whose initial states and transition relation are stored as binary decision
+ * diagrams.
  *
- * <p>This class provides a symbolic automaton representation.
+ * <p>A state is encoded as a bit vector over the state variables, so a single symbolic state stands
+ * for exponentially many explicit ones. The variables are partitioned into the state, the successor
+ * state, the atomic proposition, and the colour variables, and the concrete numbering is described
+ * by a {@link SymbolicAutomaton.VariableAllocation}.
  *
- * @param <A>
- *   the acceptance class
+ * <p>Instances are immutable and are built from an explicit automaton by {@link #of(Automaton)}, or
+ * directly by the package-private factories.
  */
 @AutoValue
 public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
 
+  /**
+   * Returns the atomic propositions of this automaton, whose index is the position of the
+   * corresponding variable.
+   */
   public abstract List<String> atomicPropositions();
 
+  /**
+   * Returns the initial states as a set over the state and the colour variables, with every colour
+   * unset.
+   */
   public abstract BddSet initialStates();
 
+  /**
+   * Returns the transition relation as a set over the atomic proposition, the state, the successor
+   * state, and the colour variables.
+   */
   public abstract BddSet transitionRelation();
 
+  /**
+   * Returns the acceptance condition of this automaton.
+   */
   public abstract A acceptance();
 
+  /**
+   * Returns the allocation that maps the variables of this automaton to their kinds and back.
+   */
   public abstract VariableAllocation variableAllocation();
 
+  /**
+   * Returns the properties that were recorded for this automaton when it was created.
+   */
   public abstract Set<Automaton.Property> properties();
 
+  /**
+   * Returns the index of the first colour of this automaton within the colour variables, which is
+   * nonzero only for an automaton that reuses the variables of another one.
+   */
   public abstract int colourOffset();
 
+  /**
+   * Computes the successors of the given states under the given valuations by intersecting them
+   * with the transition relation and relabelling the successor state variables into state
+   * variables.
+   *
+   * @param statesAndValuation
+   *     a set assigning the state and the atomic proposition variables
+   * @return the successors as a set over the state and the colour variables
+   * @throws IllegalArgumentException
+   *     if the given set was created by a different factory
+   */
   public BddSet successors(BddSet statesAndValuation) {
     checkArgument(statesAndValuation.factory() == factory());
     ImmutableBitSet quantifyOver = variableAllocation().variables(STATE, ATOMIC_PROPOSITION);
@@ -95,6 +135,17 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
       });
   }
 
+  /**
+   * Computes the predecessors of the given states under the given valuations by intersecting their
+   * relabelling with the transition relation.
+   *
+   * @param statesAndValuation
+   *     a set denoting the successor states through the successor state and the atomic proposition
+   *     variables
+   * @return the predecessors as a set over the state variables
+   * @throws IllegalArgumentException
+   *     if the given set was created by a different factory
+   */
   public BddSet predecessors(BddSet statesAndValuation) {
     checkArgument(statesAndValuation.factory() == factory());
     ImmutableBitSet quantifyOver = variableAllocation().variables(
@@ -121,6 +172,12 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
       .project(quantifyOver);
   }
 
+  /**
+   * Computes the states reachable from the initial states as a least fixpoint over the symbolic
+   * transition relation.
+   *
+   * @return the set of reachable states
+   */
   @Memoized
   public BddSet reachableStates() {
     BddSet previousStates = initialStates().factory().of(false);
@@ -135,10 +192,23 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
     return currentStates;
   }
 
+  /**
+   * Tests whether the given property was recorded for this automaton.
+   *
+   * <p>The property is read from the stored set and never checked against the transition relation,
+   * so a symbolic automaton reports exactly what its creator claimed.
+   *
+   * @param property
+   *     the property to test
+   * @return true if the property was recorded for this automaton
+   */
   public boolean is(Automaton.Property property) {
     return properties().contains(property);
   }
 
+  /**
+   * Returns the backing engine of the binary decision diagrams of this automaton.
+   */
   public BddSetFactory factory() {
     return transitionRelation().factory();
   }
@@ -313,6 +383,16 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
     }
   }
 
+  /**
+   * Returns an explicit view of this automaton whose states are the bit vectors encoding the state
+   * variables.
+   *
+   * <p>The view is memoizing and obtains the edges of a state under a valuation by intersecting the
+   * encodings of both with the transition relation; the colours of an edge are restricted to the
+   * colours of the acceptance condition.
+   *
+   * @return a memoizing automaton over the encoded states
+   */
   @Memoized
   public Automaton<ImmutableBitSet, A> toAutomaton() {
 
@@ -359,38 +439,108 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
     };
   }
 
+  /**
+   * Creates the encodings that map the states of an automaton onto bit vectors.
+   */
   public interface StateEncoderFactory {
 
+    /**
+     * Creates an encoder for the states of the given automaton.
+     *
+     * @param automaton
+     *     the automaton whose states are to be encoded
+     * @param <S>
+     *     the type of the states of the automaton
+     * @return an encoder assigning a bit vector to every state of the automaton
+     */
     <S> StateEncoder<S> create(Automaton<? extends S, ?> automaton);
 
   }
 
+  /**
+   * Assigns a bit vector to every state of one automaton.
+   */
   public interface StateEncoder<S> {
 
+    /**
+     * Returns the number of binary variables an encoding of a state needs.
+     */
     int stateVariables();
 
+    /**
+     * Encodes the given state as a bit vector over the state variables.
+     *
+     * @param state
+     *     the state to encode
+     * @return the encoding of the state
+     * @throws NullPointerException
+     *     if the state is unknown to this encoder
+     */
     BitSet encode(S state);
 
   }
 
+  /**
+   * Chooses the numbering of the variables of a symbolic automaton.
+   */
   public interface VariableAllocator {
 
+    /**
+     * Allocates a variable for every state bit, atomic proposition, and colour, together with the
+     * matching successor state bits.
+     *
+     * @param stateVariables
+     *     the number of variables encoding a state
+     * @param atomicPropositions
+     *     the number of atomic propositions
+     * @param colours
+     *     the number of colours of the acceptance condition
+     * @return the allocation of the requested variables
+     */
     VariableAllocation allocate(int stateVariables, int atomicPropositions, int colours);
 
   }
 
+  /**
+   * The kind of a binary variable of a symbolic automaton.
+   */
   enum VariableType {
     STATE, COLOUR, ATOMIC_PROPOSITION, SUCCESSOR_STATE
   }
 
+  /**
+   * The numbering of the binary variables of a symbolic automaton.
+   *
+   * <p>Every variable has a kind given by {@link VariableType} and is addressed either by its
+   * global index or by its position within its own kind.
+   */
   public interface VariableAllocation {
 
+    /**
+     * Returns the variables of the given kinds.
+     *
+     * @param type
+     *     the kinds to collect
+     * @return the set of global variable indices belonging to one of the given kinds
+     */
     ImmutableBitSet variables(VariableType... type);
 
+    /**
+     * Returns the total number of variables of this allocation.
+     */
     default int numberOfVariables() {
       return variables(VariableType.values()).size();
     }
 
+    /**
+     * Returns the kind of the given variable.
+     *
+     * @param variable
+     *     the global index of the variable
+     * @return the kind of the variable
+     * @throws IllegalArgumentException
+     *     if the index is not a variable of this allocation
+     */
     default VariableType typeOf(int variable) {
       for (var type : VariableType.values()) {
         if (variables(type).contains(variable)) {
@@ -400,12 +550,42 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
       throw new IllegalArgumentException(variable + " is not a variable!");
     }
 
+    /**
+     * Returns a name for every variable of this allocation, indexed by its global index.
+     */
     List<String> variableNames();
 
+    /**
+     * Translates the position of a variable within its kind into the global index.
+     *
+     * @param variable
+     *     the index of the variable relative to its kind
+     * @param type
+     *     the kind of the variable
+     * @return the global index of the variable
+     */
     int localToGlobal(int variable, VariableType type);
 
+    /**
+     * Translates the global index of a variable into its position within its kind.
+     *
+     * @param variable
+     *     the global index of the variable
+     * @param type
+     *     the kind of the variable
+     * @return the index of the variable relative to its kind
+     */
     int globalToLocal(int variable, VariableType type);
 
+    /**
+     * Translates a set of variables given relative to a single kind into global indices.
+     *
+     * @param bitSet
+     *     the variables relative to their kind
+     * @param type
+     *     the kind of the variables
+     * @return the set of global indices
+     */
     default BitSet localToGlobal(BitSet bitSet, VariableType type) {
       BitSet result = new BitSet();
       for (int i = bitSet.nextSetBit(0); i >= 0; i = bitSet.nextSetBit(i + 1)) {
@@ -414,6 +594,16 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
       return result;
     }
 
+    /**
+     * Translates a set of global variables into indices relative to the given kind, dropping every
+     * variable of another kind.
+     *
+     * @param bitSet
+     *     the variables given by their global indices
+     * @param type
+     *     the kind to translate to
+     * @return the set of indices relative to the given kind
+     */
     default ImmutableBitSet globalToLocal(BitSet bitSet, VariableType type) {
       BitSet result = new BitSet();
       ImmutableBitSet variables = variables(type);

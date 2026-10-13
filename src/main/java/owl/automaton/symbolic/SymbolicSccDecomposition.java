@@ -32,11 +32,29 @@ import java.util.Deque;
 import java.util.List;
 import owl.bdd.BddSet;
 
+/**
+ * Decomposes a symbolic automaton into its strongly connected components, keeping each component as
+ * a set of binary decision diagrams.
+ *
+ * <p>The implementation grows a forward and a backward set in lock-step from an arbitrarily chosen
+ * state and refines the one that stops first, following the symbolic algorithm named in {@link
+ * #sccs(BddSet)}.
+ */
 @AutoValue
 public abstract class SymbolicSccDecomposition {
 
+  /**
+   * Returns the symbolic automaton being decomposed.
+   */
   public abstract SymbolicAutomaton<?> automaton();
 
+  /**
+   * Creates the decomposition of the given automaton.
+   *
+   * @param automaton
+   *     the automaton to decompose
+   * @return the decomposition of the given automaton
+   */
   public static SymbolicSccDecomposition of(SymbolicAutomaton<?> automaton) {
     return new AutoValue_SymbolicSccDecomposition(automaton);
   }
@@ -114,11 +132,24 @@ public abstract class SymbolicSccDecomposition {
     return sccs;
   }
 
+  /**
+   * Computes the strongly connected components of all reachable states of the automaton.
+   *
+   * @return the strongly connected components of the automaton
+   */
   @Memoized
   public List<BddSet> sccs() {
     return sccs(automaton().reachableStates());
   }
 
+  /**
+   * Tests whether the given component contains no cycle, i.e., no state of it has a successor
+   * within the component.
+   *
+   * @param scc
+   *     a strongly connected component of this automaton
+   * @return true if the component is trivial
+   */
   public boolean isTrivialScc(BddSet scc) {
     return automaton().successors(scc).intersection(scc).isEmpty();
   }

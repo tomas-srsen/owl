@@ -28,20 +28,29 @@ import owl.automaton.acceptance.CoBuchiAcceptance;
 import owl.automaton.acceptance.EmersonLeiAcceptance;
 import owl.automaton.determinization.Determinization;
 
+/**
+ * Decides language inclusion and equivalence between explicit automata.
+ *
+ * <p>Inclusion of the language of a non-deterministic automaton into the language of a
+ * deterministic one is decided by complementing the second automaton, intersecting the two, and
+ * testing the intersection for emptiness. The methods that accept a non-deterministic second
+ * automaton determinize the relevant part of its acceptance condition first.
+ */
 public final class LanguageContainment {
 
   private LanguageContainment() {}
 
   /**
-   * Checks if the first the language of the first automaton is included in the language of the
-   * second automaton.
+   * Tests whether the language of the first automaton is contained in the language of the second
+   * one.
    *
    * @param automaton1
-   *     The first automaton, whose language is tested for inclusion of the second language
+   *     the automaton whose language is tested for inclusion
    * @param automaton2
-   *     The second automaton
-   *
-   * @return true if L_1 is contained in L_2.
+   *     the automaton to include into, which has to be deterministic
+   * @return true if every word accepted by the first automaton is accepted by the second one
+   * @throws IllegalArgumentException
+   *     if the second automaton is not deterministic
    */
   public static boolean contains(Automaton<?, ?> automaton1, Automaton<?, ?> automaton2) {
     Preconditions.checkArgument(automaton2.is(Property.DETERMINISTIC),
@@ -55,6 +64,19 @@ public final class LanguageContainment {
     return LanguageEmptiness.isEmpty(intersection);
   }
 
+  /**
+   * Tests whether the co-Büchi language of the first automaton is contained in that of the second
+   * one.
+   *
+   * <p>The second automaton is passed through {@link Determinization#determinizeCoBuchiAcceptance}
+   * unless it is deterministic already.
+   *
+   * @param automaton1
+   *     the automaton whose language is tested for inclusion
+   * @param automaton2
+   *     the automaton to include into
+   * @return true if every word accepted by the first automaton is accepted by the second one
+   */
   public static boolean containsCoBuchi(
     Automaton<?, ? extends CoBuchiAcceptance> automaton1,
     Automaton<?, ? extends CoBuchiAcceptance> automaton2) {
@@ -66,12 +88,34 @@ public final class LanguageContainment {
     return contains(automaton1, Determinization.determinizeCoBuchiAcceptance(automaton2));
   }
 
+  /**
+   * Tests whether two co-Büchi automata accept the same language by checking both inclusions.
+   *
+   * @param automaton1
+   *     the first automaton
+   * @param automaton2
+   *     the second automaton
+   * @return true if the languages of the two automata coincide
+   */
   public static boolean equalsCoBuchi(
     Automaton<?, ? extends CoBuchiAcceptance> automaton1,
     Automaton<?, ? extends CoBuchiAcceptance> automaton2) {
     return containsCoBuchi(automaton1, automaton2) && containsCoBuchi(automaton2, automaton1);
   }
 
+  /**
+   * Tests whether the language of the first automaton with trivial acceptance is contained in that
+   * of the second one.
+   *
+   * <p>The second automaton is passed through {@link Determinization#determinizeAllAcceptance}
+   * unless it is deterministic already.
+   *
+   * @param automaton1
+   *     the automaton whose language is tested for inclusion
+   * @param automaton2
+   *     the automaton to include into
+   * @return true if every word accepted by the first automaton is accepted by the second one
+   */
   public static boolean containsAll(
     Automaton<?, AllAcceptance> automaton1,
     Automaton<?, AllAcceptance> automaton2) {
@@ -83,12 +127,36 @@ public final class LanguageContainment {
     return contains(automaton1, Determinization.determinizeAllAcceptance(automaton2));
   }
 
+  /**
+   * Tests whether two automata with trivial acceptance accept the same language by checking both
+   * inclusions.
+   *
+   * @param automaton1
+   *     the first automaton
+   * @param automaton2
+   *     the second automaton
+   * @return true if the languages of the two automata coincide
+   */
   public static boolean equalsAll(
     Automaton<?, AllAcceptance> automaton1,
     Automaton<?, AllAcceptance> automaton2) {
     return containsAll(automaton1, automaton2) && containsAll(automaton2, automaton1);
   }
 
+  /**
+   * Tests whether two automata accept the same language by checking both inclusions.
+   *
+   * <p>Each of the two automata is used once as the deterministic second argument of {@link
+   * #contains}.
+   *
+   * @param automaton1
+   *     the first automaton
+   * @param automaton2
+   *     the second automaton, which has to be deterministic
+   * @return true if the languages of the two automata coincide
+   * @throws IllegalArgumentException
+   *     if one of the automata is not deterministic
+   */
   public static boolean languageEquivalent(Automaton<?, ?> automaton1,
     Automaton<?, ?> automaton2) {
     return LanguageContainment.contains(automaton1, automaton2)

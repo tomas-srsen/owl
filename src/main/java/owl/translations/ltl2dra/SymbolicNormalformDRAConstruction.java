@@ -39,20 +39,55 @@ import owl.ltl.BooleanConstant;
 import owl.ltl.LabelledFormula;
 import owl.translations.canonical.DeterministicConstructions;
 
+/**
+ * Symbolic variant of the normal-form Rabin construction that represents every {@code Sigma_2} and
+ * {@code Pi_2} component by a binary-decision-diagram encoded round-robin breakpoint automaton and
+ * combines the components into a single symbolic automaton.
+ *
+ * <p>A component occurring in several disjuncts is built only once and is referenced several times
+ * by the propositional acceptance formula.
+ */
 public class SymbolicNormalformDRAConstruction extends AbstractNormalformDRAConstruction
   implements Function<LabelledFormula, SymbolicAutomaton<?>> {
 
   private final BddSetFactory factory;
 
+  /**
+   * Creates a construction that uses the dual normal form and the given set factory for its
+   * symbolic encoding.
+   *
+   * @param factory
+   *     the set factory encoding the valuations of the symbolic automaton
+   */
   public SymbolicNormalformDRAConstruction(BddSetFactory factory) {
     this(true, factory);
   }
 
+  /**
+   * Creates a construction over the given set factory.
+   *
+   * @param useDualConstruction
+   *     if true, normalize every clause into both normal forms and keep the one with fewer relevant
+   *     subformulas
+   * @param factory
+   *     the set factory encoding the valuations of the symbolic automaton
+   */
   public SymbolicNormalformDRAConstruction(boolean useDualConstruction, BddSetFactory factory) {
     super(useDualConstruction);
     this.factory = factory;
   }
 
+  /**
+   * Constructs the symbolic deterministic Rabin automaton for the given formula.
+   *
+   * <p>An empty grouping is replaced by a single pair of contradictory formulas, so that the result
+   * always encodes the empty language.
+   *
+   * @param labelledFormula
+   *     the formula to translate
+   * @return a symbolic automaton whose acceptance is a propositional formula over the indices of
+   *     the constructed components
+   */
   @Override
   public SymbolicAutomaton<?> apply(LabelledFormula labelledFormula) {
     var pairs = group(labelledFormula.nnf());

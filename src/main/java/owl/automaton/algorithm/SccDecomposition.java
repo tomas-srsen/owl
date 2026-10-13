@@ -67,11 +67,35 @@ public abstract class SccDecomposition<S> {
   @Nullable
   protected abstract Automaton<S, ?> automaton();
 
+  /**
+   * Creates the decomposition of the states reachable from the initial states of the given
+   * automaton.
+   *
+   * <p>The automaton is retained, which enables the properties that inspect the transitions and the
+   * acceptance condition, such as {@link #deterministicSccs()}.
+   *
+   * @param automaton
+   *     the automaton to decompose
+   * @return the decomposition of the given automaton
+   */
   public static <S> SccDecomposition<S> of(Automaton<S, ?> automaton) {
     return new AutoValue_SccDecomposition<>(
       Set.copyOf(automaton.initialStates()), automaton::successors, automaton);
   }
 
+  /**
+   * Creates the decomposition of the graph induced by the given initial states and successor
+   * function.
+   *
+   * <p>No automaton is available to such a decomposition, so {@link #deterministicSccs()}, {@link
+   * #acceptingSccs()}, and {@link #rejectingSccs()} throw on the result.
+   *
+   * @param initialStates
+   * <p>the states the traversal starts from
+   * @param successorFunction
+   * <p>the function returning the successors of a state
+   * @return the decomposition of the given graph
+   */
   public static <S> SccDecomposition<S> of(
     Set<? extends S> initialStates, SuccessorFunction<S> successorFunction) {
     return new AutoValue_SccDecomposition<>(Set.copyOf(initialStates), successorFunction, null);
@@ -212,6 +236,13 @@ public abstract class SccDecomposition<S> {
     return sccs().get(index);
   }
 
+  /**
+   * Returns a map from every state appearing in some strongly connected component to the index of
+   * that component.
+   *
+   * @return an immutable map from a state to the index {@code i} such that {@link #sccs()} gives
+   *     its component
+   */
   @Memoized
   public Map<S, Integer> indexMap() {
     var indexMap = new HashMap<S, Integer>();
@@ -327,6 +358,19 @@ public abstract class SccDecomposition<S> {
   }
 
   /** reachability relation on states. */
+  /**
+   * Tests whether the target state is reachable from the source state.
+   *
+   * <p>The test compares the positions of the two components in the topological order and searches
+   * the condensation only if the states lie in different components.
+   *
+   * @param source
+   *     the state the path starts in
+   * @param target
+   *     the state the path ends in
+   * @return true if there is a path from the source state to the target state, where two states of
+   *     the same non-transient component reach each other
+   */
   public boolean pathExists(S source, S target) {
     int sourceIndex = index(source);
     int targetIndex = index(target);
@@ -361,6 +405,14 @@ public abstract class SccDecomposition<S> {
   }
 
   /** deterministic SCCs. */
+  /**
+   * Returns the indices of all strongly connected components whose induced sub-automaton is semi-
+   * deterministic.
+   *
+   * @return the indices of the components in which every state has at most one successor per letter
+   * @throws IllegalStateException
+   *     if this decomposition was created from a successor function and has no automaton
+   */
   @Memoized
   public ImmutableBitSet deterministicSccs() {
     Preconditions.checkState(automaton() != null,
@@ -383,6 +435,15 @@ public abstract class SccDecomposition<S> {
   }
 
   /** Weak accepting SCCs (non-trivial and only good cycles). Only BüchiAcceptance supported. */
+  /**
+   * Returns the indices of all weakly accepting components, i.e., the non-transient components in
+   * which every cycle is accepting.
+   *
+   * @return the indices of the weakly accepting components
+   * @throws IllegalStateException
+   *     if this decomposition has no automaton, or its acceptance condition is not a Büchi
+   *     condition
+   */
   @Memoized
   public ImmutableBitSet acceptingSccs() {
     Preconditions.checkState(automaton() != null,
@@ -419,6 +480,14 @@ public abstract class SccDecomposition<S> {
   }
 
   /** Weak rejecting SCCs (trivial or only rejecting cycles). */
+  /**
+   * Returns the indices of all components that accept no infinite word once the automaton is
+   * restricted to them.
+   *
+   * @return the indices of the components with an empty language
+   * @throws IllegalStateException
+   *     if this decomposition was created from a successor function and has no automaton
+   */
   @Memoized
   public ImmutableBitSet rejectingSccs() {
     Preconditions.checkState(automaton() != null,

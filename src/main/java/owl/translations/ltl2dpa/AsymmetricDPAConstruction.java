@@ -58,6 +58,15 @@ import owl.translations.ltl2ldba.AsymmetricLDBAConstruction;
 import owl.translations.ltl2ldba.AsymmetricProductState;
 import owl.translations.mastertheorem.AsymmetricEvaluatedFixpoints;
 
+/**
+ * Package-private determinization of the asymmetric limit-deterministic Büchi automaton of {@link
+ * owl.translations.ltl2ldba.AsymmetricLDBAConstruction} into a deterministic parity automaton by a
+ * ranking, as described in {@value owl.Bibliography#TACAS_17_1}.
+ *
+ * <p>Jump targets are partitioned into pure liveness, general, almost safety, and safety languages;
+ * the ranking is saturated in this order and is reset whenever the initial component switches its
+ * strongly connected component.
+ */
 final class AsymmetricDPAConstruction {
 
   private static final AsymmetricLDBAConstruction<BuchiAcceptance> LDBA_CONSTRUCTION

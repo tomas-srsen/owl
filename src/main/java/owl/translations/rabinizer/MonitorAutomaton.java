@@ -31,6 +31,13 @@ import owl.bdd.BddSet;
 import owl.collections.Collections3;
 import owl.ltl.GOperator;
 
+/**
+ * Collection of the parity automata a single monitor provides, one per set of relevant {@code G}
+ * subformulas, viewed as an automaton with trivial acceptance.
+ *
+ * <p>The transition structure is shared by all of them and only the acceptance differs, so the view
+ * only has to drop the colours of the underlying automaton.
+ */
 class MonitorAutomaton
   extends AbstractMemoizingAutomaton.EdgeMapImplementation<MonitorState, AllAcceptance> {
 
@@ -64,6 +71,19 @@ class MonitorAutomaton
     return automata;
   }
 
+  /**
+   * Returns the parity automaton of this monitor that tracks the given set of {@code G}
+   * subformulas.
+   *
+   * <p>The set is intersected with the base of all subformulas the monitor was built for, since the
+   * monitor distinguishes contexts only by those.
+   *
+   * @param gSet
+   *     the set of {@code G} subformulas whose validity is to be tracked
+   * @return the monitor automaton for the intersection of the given set and the base
+   * @throws AssertionError
+   *     if the monitor was not built for the resulting set
+   */
   Automaton<MonitorState, ParityAcceptance> getAutomaton(GSet gSet) {
     GSet intersection = base.intersection(gSet);
     Automaton<MonitorState, ParityAcceptance> result = automata.get(intersection);

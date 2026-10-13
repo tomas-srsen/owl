@@ -53,6 +53,15 @@ import owl.ltl.FOperator;
 import owl.ltl.GOperator;
 import owl.ltl.SyntacticFragments;
 
+/**
+ * Explores the monitors belonging to one {@code G} subformula of the input formula.
+ *
+ * <p>For every set of {@code G} subformulas the monitor has to be able to decide, a parity
+ * automaton over {@link MonitorState} tracking the validity of {@code F G psi} is built by a
+ * breadth-first search over the rankings of the operand; the operand decides whether the cheaper
+ * {@code EVENTUAL} or {@code FINITE} fragment suffices. The automata are collected into a {@link
+ * MonitorAutomaton}.
+ */
 final class MonitorBuilder {
   private static final Logger logger = Logger.getLogger(MonitorBuilder.class.getName());
 

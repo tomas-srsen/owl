@@ -85,12 +85,27 @@ public abstract class MultiPebble<S> {
       .collect(Collectors.toSet());
   }
 
+  /**
+   * Builds all multipebbles of at most {@code k} pebbles over the states of the given automaton.
+   *
+   * @param aut
+   *     the automaton the pebbles are placed on
+   * @param k
+   *     the maximal number of pebbles per multipebble
+   * @return the set of all multipebbles over the states of the automaton
+   */
   public static <S> Set<MultiPebble<S>> universe(Automaton<S, BuchiAcceptance> aut, int k) {
     return universe(aut.states(), k);
   }
 
+  /**
+   * Returns the maximal number of pebbles this multipebble and its successors may hold.
+   */
   public abstract int size();
 
+  /**
+   * Returns the pebbles this multipebble currently consists of.
+   */
   public abstract List<Pebble<S>> pebbles();
 
   /**
@@ -178,6 +193,11 @@ public abstract class MultiPebble<S> {
     return pebbles().iterator().next().state();
   }
 
+  /**
+   * Tests whether all contained pebbles sit on the same state of the automaton.
+   *
+   * @return true if the pebbles occupy exactly one state
+   */
   public boolean isSingleton() {
     return Set.of(pebbles().stream().map(Pebble::state)).size() == 1;
   }

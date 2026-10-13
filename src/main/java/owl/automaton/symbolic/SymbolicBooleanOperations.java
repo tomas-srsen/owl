@@ -34,16 +34,40 @@ import owl.logic.propositional.PropositionalFormula;
 /**
  * Boolean operations on symbolic automata.
  *
- * <p>See for an equivalent on explicit automata, see {@link owl.automaton.BooleanOperations}.
+ * <p>All of them are special cases of the deterministic product, which runs the operands
+ * synchronously and combines their acceptance conditions by a propositional formula over their
+ * indices. The counterpart on explicit automata is {@link owl.automaton.BooleanOperations}.
  */
 public final class SymbolicBooleanOperations {
 
   private SymbolicBooleanOperations() {}
 
+  /**
+   * Computes the deterministic union of the given automata, whose acceptance condition is the
+   * disjunction of the operands.
+   *
+   * @param automata
+   *     the automata to combine, all complete and over the same atomic propositions
+   * @return the deterministic union of the given automata
+   * @throws IllegalArgumentException
+   *     if an operand is not complete, if the operands disagree on the atomic propositions or on
+   *     the factory, or if no automaton is given
+   */
   public static SymbolicAutomaton<?> deterministicUnion(SymbolicAutomaton<?>... automata) {
     return deterministicUnion(List.of(automata));
   }
 
+  /**
+   * Computes the deterministic union of the given automata, whose acceptance condition is the
+   * disjunction of the operands.
+   *
+   * @param automata
+   *     the automata to combine, all complete and over the same atomic propositions
+   * @return the deterministic union of the given automata
+   * @throws IllegalArgumentException
+   *     if an operand is not complete, if the operands disagree on the atomic propositions or on
+   *     the factory, or if the list is empty
+   */
   public static SymbolicAutomaton<?> deterministicUnion(
     List<? extends SymbolicAutomaton<?>> automata) {
 
@@ -55,10 +79,32 @@ public final class SymbolicBooleanOperations {
       ), automata);
   }
 
+  /**
+   * Computes the intersection of the given automata, whose acceptance condition is the conjunction
+   * of the operands.
+   *
+   * @param automata
+   *     the automata to combine, all complete and over the same atomic propositions
+   * @return the intersection of the given automata
+   * @throws IllegalArgumentException
+   *     if an operand is not complete, if the operands disagree on the atomic propositions or on
+   *     the factory, or if no automaton is given
+   */
   public static SymbolicAutomaton<?> intersection(SymbolicAutomaton<?>... automata) {
     return intersection(List.of(automata));
   }
 
+  /**
+   * Computes the intersection of the given automata, whose acceptance condition is the conjunction
+   * of the operands.
+   *
+   * @param automata
+   *     the automata to combine, all complete and over the same atomic propositions
+   * @return the intersection of the given automata
+   * @throws IllegalArgumentException
+   *     if an operand is not complete, if the operands disagree on the atomic propositions or on
+   *     the factory, or if the list is empty
+   */
   public static SymbolicAutomaton<?> intersection(List<? extends SymbolicAutomaton<?>> automata) {
     return deterministicProduct(
       PropositionalFormula.Conjunction.of(
@@ -68,6 +114,19 @@ public final class SymbolicBooleanOperations {
       ), automata);
   }
 
+  /**
+   * Computes the product of two automata that keeps the acceptance condition of the first one and
+   * restricts its transitions by those of the second one.
+   *
+   * @param automaton1
+   *     the automaton whose acceptance condition the product inherits
+   * @param automaton2
+   *     the automaton restricting the transitions of the first one
+   * @return the structure product of the two automata
+   * @throws IllegalArgumentException
+   *     if an operand is not complete or if the operands disagree on the atomic propositions or on
+   *     the factory
+   */
   public static SymbolicAutomaton<?> deterministicStructureProduct(
     SymbolicAutomaton<?> automaton1, SymbolicAutomaton<?> automaton2
   ) {
@@ -77,6 +136,23 @@ public final class SymbolicBooleanOperations {
     );
   }
 
+  /**
+   * Computes the product of the given automata that runs them synchronously and combines their
+   * acceptance conditions by the given formula.
+   *
+   * <p>The variables of the formula refer to the operands by their position in the list, and the
+   * colours of the operands are offset so that they stay disjoint in the product. The result is
+   * only claimed to be deterministic when all of the operands are.
+   *
+   * @param automatonFormula
+   *     the propositional formula combining the acceptance conditions of the operands
+   * @param automata
+   *     the automata to combine, all complete and over the same atomic propositions
+   * @return the product of the given automata
+   * @throws IllegalArgumentException
+   *     if the formula refers to an operand that was not given, if the list is empty, if an operand
+   *     is not complete, or if the operands disagree on the atomic propositions or on the factory
+   */
   public static SymbolicAutomaton<?> deterministicProduct(
     PropositionalFormula<Integer> automatonFormula, List<? extends SymbolicAutomaton<?>> automata) {
 

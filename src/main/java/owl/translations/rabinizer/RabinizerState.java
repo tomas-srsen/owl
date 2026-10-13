@@ -24,6 +24,10 @@ import com.google.auto.value.extension.memoized.Memoized;
 import java.util.List;
 import owl.ltl.EquivalenceClass;
 
+/**
+ * A state of the Rabinizer product automaton: the state of the master automaton together with the
+ * state of every monitor.
+ */
 @AutoValue
 public abstract class RabinizerState {
   public abstract EquivalenceClass masterState();

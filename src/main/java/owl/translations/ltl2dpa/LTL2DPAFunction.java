@@ -39,6 +39,13 @@ import owl.automaton.acceptance.optimization.ParityAcceptanceOptimizations;
 import owl.ltl.LabelledFormula;
 import owl.util.ParallelEvaluation;
 
+/**
+ * Combines the symmetric and the asymmetric ranking-state construction of this package into a
+ * single translation into deterministic parity automata and applies the configured post-processing.
+ *
+ * <p>Depending on the configuration, the automaton for the negated formula is built and
+ * complemented as well, and the smaller of both results is returned.
+ */
 public class LTL2DPAFunction implements Function<LabelledFormula, Automaton<?, ParityAcceptance>> {
 
   private final EnumSet<Configuration> configuration;
@@ -46,6 +53,13 @@ public class LTL2DPAFunction implements Function<LabelledFormula, Automaton<?, P
   private final AsymmetricDPAConstruction asymmetricDPAConstruction;
   private final SymmetricDPAConstruction symmetricDPAConstruction;
 
+  /**
+   * Creates a translation with the given configuration.
+   *
+   * @param configuration
+   *     the options controlling the underlying limit-deterministic construction, the parallel
+   *     translation of the complement, and the post-processing
+   */
   public LTL2DPAFunction(Set<Configuration> configuration) {
     this.configuration = EnumSet.copyOf(configuration);
 
@@ -53,6 +67,17 @@ public class LTL2DPAFunction implements Function<LabelledFormula, Automaton<?, P
     symmetricDPAConstruction = new SymmetricDPAConstruction();
   }
 
+  /**
+   * Constructs a deterministic parity automaton for the given formula.
+   *
+   * <p>If {@link Configuration#COMPLEMENT_CONSTRUCTION_EXACT} is set, the automaton for the negated
+   * formula is complemented as well; both candidates are evaluated in parallel and the smaller one
+   * is returned.
+   *
+   * @param formula
+   *     the formula to translate
+   * @return a deterministic parity automaton recognising the language of the given formula
+   */
   @Override
   public Automaton<?, ParityAcceptance> apply(LabelledFormula formula) {
     Supplier<Optional<Automaton<?, ? extends ParityAcceptance>>> automatonSupplier;
@@ -93,6 +118,14 @@ public class LTL2DPAFunction implements Function<LabelledFormula, Automaton<?, P
       AnnotatedStateOptimisation.optimizeInitialState(automaton));
   }
 
+  /**
+   * Options controlling which constructions {@link LTL2DPAFunction} uses.
+   *
+   * <p>{@code SYMMETRIC} selects the symmetric instead of the asymmetric underlying limit-
+   * deterministic construction, {@code COMPLEMENT_CONSTRUCTION_EXACT} additionally translates the
+   * negated formula and complements the result, and {@code POST_PROCESS} optimizes the initial
+   * state and compresses the priorities.
+   */
   public enum Configuration {
     // Underlying LDBA construction
     SYMMETRIC,

@@ -40,11 +40,31 @@ import owl.bdd.BddSetFactory;
 import owl.collections.ImmutableBitSet;
 import owl.logic.propositional.PropositionalFormula;
 
+/**
+ * Transforms the acceptance condition of a deterministic symbolic automaton into an equivalent
+ * parity condition, leaving the transition relation untouched.
+ *
+ * <p>The construction follows {@value owl.Bibliography#TACAS_17_2_CITEKEY} ({@link
+ * owl.Bibliography#TACAS_17_2}): it decomposes the state space symbolically, discards the hopeless
+ * states, and derives the parity sets from the Rabin pairs of the acceptance condition.
+ */
 @AutoValue
 public abstract class SymbolicDRA2DPAConstruction {
 
+  /**
+   * Returns the deterministic symbolic automaton whose acceptance condition is transformed.
+   */
   public abstract SymbolicAutomaton<?> automaton();
 
+  /**
+   * Creates the construction for the given automaton.
+   *
+   * @param automaton
+   *     the automaton to transform, which has to be deterministic
+   * @return the construction for the given automaton
+   * @throws IllegalArgumentException
+   *     if the automaton is not deterministic
+   */
   public static SymbolicDRA2DPAConstruction of(SymbolicAutomaton<?> automaton) {
     Preconditions.checkArgument(automaton.is(Automaton.Property.DETERMINISTIC));
     return new AutoValue_SymbolicDRA2DPAConstruction(automaton);

@@ -51,14 +51,44 @@ import owl.bdd.MtBdd;
 import owl.collections.BitSet2;
 import owl.collections.Either;
 
+/**
+ * Transforms a non-deterministic Büchi automaton into a limit-deterministic one.
+ *
+ * <p>Whenever the input admits it, the automaton is split into a deterministic and a universal part
+ * by {@link owl.automaton.AutomatonUtil#ldbaSplit}, which does not enlarge the state space.
+ * Otherwise the automaton is determinized by the breakpoint construction of the nested {@code
+ * BreakpointAutomaton}, which yields a co-Büchi automaton that is read as a limit-deterministic
+ * one.
+ */
 public final class NBA2LDBA
   implements Function<Automaton<?, ?>, Automaton<?, ? extends BuchiAcceptance>> {
 
+  /**
+   * Constructs a limit-deterministic Büchi automaton for the given automaton.
+   *
+   * @param automaton
+   *     the automaton to transform, whose acceptance must be castable to Büchi or generalized Büchi
+   *     acceptance
+   * @return a limit-deterministic automaton recognising the same language
+   */
   @Override
   public Automaton<?, ? extends BuchiAcceptance> apply(Automaton<?, ?> automaton) {
     return applyLDBA(automaton).automaton();
   }
 
+  /**
+   * Constructs a limit-deterministic automaton and reports the states belonging to its initial
+   * component.
+   *
+   * <p>An automaton with trivial acceptance is first determinized by a subset construction. A Büchi
+   * automaton is then tried to be split without enlarging the state space, and only if this fails
+   * the breakpoint construction is explored exhaustively.
+   *
+   * @param automaton
+   *     the automaton to transform
+   * @return a limit-deterministic automaton together with the set of states of its initial
+   *     component
+   */
   public static LimitDeterministicGeneralizedBuchiAutomaton<?, ? extends BuchiAcceptance>
     applyLDBA(Automaton<?, ?> automaton) {
     Automaton<?, ? extends GeneralizedBuchiAcceptance> ngba;

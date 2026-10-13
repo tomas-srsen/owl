@@ -25,8 +25,14 @@ import java.util.Map;
 import owl.automaton.Automaton;
 import owl.collections.BitSet2;
 
+/**
+ * Encodes the states of an automaton by their position in the iteration order of its state set.
+ */
 public final class NumberingStateEncoderFactory implements SymbolicAutomaton.StateEncoderFactory {
 
+  /**
+   * The single instance of this stateless factory.
+   */
   public static final NumberingStateEncoderFactory INSTANCE = new NumberingStateEncoderFactory();
 
   private NumberingStateEncoderFactory() {}

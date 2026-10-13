@@ -43,12 +43,29 @@ import owl.bdd.MtBdd;
 import owl.collections.Collections3;
 
 /**
- * This class implements [ICALP'19] minimization of GFG automata.
+ * Computes the minimal good-for-games co-Büchi automaton for the language of a deterministic co-
+ * Büchi automaton, following {@value owl.Bibliography#ICALP_19_2_CITEKEY} ({@link
+ * owl.Bibliography#ICALP_19_2}).
+ *
+ * <p>The automaton is first normalized so that only the edges leaving a safe component carry the
+ * rejecting colour, then centralized into a frontier of safe components, and finally quotiented by
+ * the equivalence that identifies states with the same future language and the same safe behaviour.
  */
 public final class GfgCoBuchiMinimization {
 
   private GfgCoBuchiMinimization() {}
 
+  /**
+   * Computes the minimal good-for-games co-Büchi automaton for the language of the given automaton.
+   *
+   * @param dcw
+   *     the deterministic co-Büchi automaton to minimize
+   * @return a co-Büchi automaton accepting the same language whose states are the equivalence
+   *     classes of the states of the input, or the empty automaton if the input has no initial
+   *     state
+   * @throws IllegalArgumentException
+   *     if the given automaton is not deterministic
+   */
   public static <S> Automaton<Set<S>, CoBuchiAcceptance> minimize(
     Automaton<S, ? extends CoBuchiAcceptance> dcw) {
 
