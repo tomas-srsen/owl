@@ -36,8 +36,22 @@ import owl.ltl.visitors.BinaryVisitor;
 import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.Visitor;
 
+/**
+ * The abstract syntax tree of a linear temporal logic formula.
+ *
+ * <p>A formula is an immutable tree over the Boolean operators and the temporal operators {@code
+ * X}, {@code F}, {@code G}, {@code U}, {@code W}, {@code M}, and {@code R}; the operator classes
+ * are nested in this class. Formulas created through the factories of the operator classes are
+ * shared, so structurally equal formulas usually coincide as objects.
+ *
+ * <p>Formulas are compared by height, by operator class, and finally by the operands in order, so
+ * that the order is total and consistent with {@link #equals}.
+ */
 public abstract sealed class Formula implements Comparable<Formula> {
 
+  /**
+   * The direct subformulas of this formula, in the order in which the operator reads them.
+   */
   public final List<Formula> operands;
 
   private final int hashCode;
@@ -53,12 +67,47 @@ public abstract sealed class Formula implements Comparable<Formula> {
     this.height = this.operands.isEmpty() ? 0 : Formulas.height(this.operands) + 1;
   }
 
+  /**
+   * Applies the given visitor to this formula.
+   *
+   * @return an integer measure of this formula as computed by the visitor
+   */
   public abstract int accept(IntVisitor visitor);
 
+  /**
+   * Applies the given visitor to this formula, dispatching on its operator.
+   *
+   * @param <R>
+   *     the return type of the visitor
+   * @param visitor
+   *     the visitor to apply
+   * @return the value the visitor computes for this formula
+   */
   public abstract <R> R accept(Visitor<R> visitor);
 
+  /**
+   * Applies the given visitor to this formula, passing an additional parameter along the recursion.
+   *
+   * @param <R>
+   *     the return type of the visitor
+   * @param <P>
+   *     the type of the parameter
+   * @param visitor
+   *     the visitor to apply
+   * @param parameter
+   *     the parameter to pass to the visitor
+   * @return the value the visitor computes for this formula
+   */
   public abstract <R, P> R accept(BinaryVisitor<P, R> visitor, P parameter);
 
+  /**
+   * Collects the atomic propositions appearing in this formula.
+   *
+   * @param includeNested
+   *     if true, also collect propositions that occur below an {@code X}, {@code F}, {@code G},
+   *     {@code U}, {@code W}, {@code M}, or {@code R} operator
+   * @return a bit set containing the index of every appearing atomic proposition
+   */
   public final BitSet atomicPropositions(boolean includeNested) {
     BitSet atomicPropositions = new BitSet();
     Deque<Formula> workQueue = new ArrayDeque<>(List.of(this));
@@ -77,6 +126,13 @@ public abstract sealed class Formula implements Comparable<Formula> {
     return atomicPropositions;
   }
 
+  /**
+   * Tests whether this formula and all of its subformulas satisfy the given predicate.
+   *
+   * @param predicate
+   *     the predicate to test
+   * @return true if the predicate holds for this formula and for every subformula
+   */
   public final boolean allMatch(Predicate<Formula> predicate) {
     if (!predicate.test(this)) {
       return false;
@@ -91,6 +147,13 @@ public abstract sealed class Formula implements Comparable<Formula> {
     return true;
   }
 
+  /**
+   * Tests whether this formula or one of its subformulas satisfies the given predicate.
+   *
+   * @param predicate
+   *     the predicate to test
+   * @return true if the predicate holds for this formula or for some subformula
+   */
   public final boolean anyMatch(Predicate<Formula> predicate) {
     if (predicate.test(this)) {
       return true;
@@ -105,6 +168,18 @@ public abstract sealed class Formula implements Comparable<Formula> {
     return false;
   }
 
+  /**
+   * Compares this formula to the given one. Formulas are ordered by height first, then by the
+   * operator class, then by the operands from left to right.
+   *
+   * <p>The order is total and consistent with {@link #equals}, which allows formulas to be stored
+   * in sorted collections and gives the operands of a commutative operator a canonical order.
+   *
+   * @param that
+   *     the formula to compare to
+   * @return a negative integer, zero, or a positive integer as this formula is smaller than, equal
+   *     to, or greater than the given formula
+   */
   @Override
   public final int compareTo(Formula that) {
     int heightComparison = Integer.compare(height, that.height);
@@ -174,19 +249,48 @@ public abstract sealed class Formula implements Comparable<Formula> {
     return hashCode;
   }
 
+  /**
+   * Returns the height of this formula, i.e., the length of the longest path to a leaf. A literal
+   * has height zero.
+   */
   public final int height() {
     return height;
   }
 
   // Temporal Properties of an LTL Formula
+  /**
+   * Returns true if this formula is purely eventual.
+   *
+   * <p>The property is defined inductively over the structure of the formula: an {@code F} operator
+   * is purely eventual, a propositional operator is purely eventual if all of its operands are, and
+   * a literal is not. The syntactic simplifier uses the property to rewrite {@code G} and {@code R}
+   * subformulas.
+   */
   public abstract boolean isPureEventual();
 
+  /**
+   * Returns true if this formula is purely universal.
+   *
+   * <p>The property is defined inductively over the structure of the formula: a {@code G} operator
+   * is purely universal, a propositional operator is purely universal if all of its operands are,
+   * and a literal is not. The syntactic simplifier uses the property to rewrite {@code F} and
+   * {@code U} subformulas.
+   */
   public abstract boolean isPureUniversal();
 
+  /**
+   * Returns true if this formula is purely eventual and purely universal at the same time.
+   *
+   * @return true if both {@link #isPureEventual()} and {@link #isPureUniversal()} hold
+   */
   public final boolean isSuspendable() {
     return isPureEventual() && isPureUniversal();
   }
 
+  /**
+   * Rewrites this formula into the equivalent negation normal form, in which negations appear only
+   * in front of literals.
+   */
   public abstract Formula nnf();
 
   /**
@@ -198,14 +302,43 @@ public abstract sealed class Formula implements Comparable<Formula> {
    */
   public abstract Formula not();
 
+  /**
+   * Collects all subformulas of the given operator class, including this formula itself if it
+   * belongs to that class.
+   *
+   * @param <E>
+   *     the operator class to collect
+   * @param clazz
+   *     the operator class to collect
+   * @return the set of all appearing subformulas of the given class
+   */
   public final <E extends Formula> Set<E> subformulas(Class<? extends E> clazz) {
     return subformulas(clazz::isInstance, clazz::cast);
   }
 
+  /**
+   * Collects all subformulas satisfying the given predicate, including this formula itself if it
+   * satisfies the predicate.
+   *
+   * @param predicate
+   *     the predicate selecting the subformulas
+   * @return the set of all appearing subformulas satisfying the predicate
+   */
   public final Set<Formula> subformulas(Predicate<? super Formula> predicate) {
     return subformulas(predicate, x -> x);
   }
 
+  /**
+   * Collects all subformulas satisfying the given predicate and casts them to the given type.
+   *
+   * @param <E>
+   *     the type to cast the collected subformulas to
+   * @param predicate
+   *     the predicate selecting the subformulas
+   * @param cast
+   *     the function applying the cast
+   * @return the set of all appearing subformulas satisfying the predicate, cast to the given type
+   */
   public final <E> Set<E> subformulas(
       Predicate<? super Formula> predicate, Function<? super Formula, E> cast) {
 
@@ -229,6 +362,14 @@ public abstract sealed class Formula implements Comparable<Formula> {
     return subformulas.isEmpty() ? Set.of() : subformulas;
   }
 
+  /**
+   * Replaces every temporal subformula of this formula by the result of the given function and
+   * rebuilds the propositional skeleton around the replacements.
+   *
+   * @param substitution
+   *     the function applied to every temporal operator
+   * @return the formula obtained by applying the substitution
+   */
   public abstract Formula substitute(
       Function<? super TemporalOperator, ? extends Formula> substitution);
 
@@ -238,8 +379,20 @@ public abstract sealed class Formula implements Comparable<Formula> {
    */
   public abstract Formula temporalStep(BitSet valuation);
 
+  /**
+   * Expands the temporal operators of this formula by one step, leaving the operator itself in
+   * place wherever it is still needed.
+   *
+   * <p>For example, {@code F phi} unfolds to {@code phi || F phi} and {@code G phi} unfolds to
+   * {@code phi && G phi}. The result is equivalent to the unfolding rule of the operator and is
+   * saturated, i.e., unfolding it again does not expand any further temporal operator.
+   */
   public abstract Formula unfold();
 
+  /**
+   * A formula whose top-most operator is a Boolean operator, i.e., a constant, a literal, a
+   * negation, a conjunction, a disjunction, or a biconditional.
+   */
   public abstract static sealed class PropositionalOperator extends Formula
       permits Biconditional, BooleanConstant, NaryPropositionalOperator, Literal, Negation {
 
@@ -258,12 +411,19 @@ public abstract sealed class Formula implements Comparable<Formula> {
     }
   }
 
+  /**
+   * A formula whose top-most operator is a temporal operator. Such a formula is the unit of a
+   * substitution in {@link Formula#substitute} and of the translation into an automaton.
+   */
   public abstract static sealed class TemporalOperator extends Formula {
 
     TemporalOperator(Class<? extends TemporalOperator> clazz, List<Formula> children) {
       super(clazz, children);
     }
 
+    /**
+     * Returns the symbol this operator is printed with.
+     */
     public abstract String operatorSymbol();
 
     @Override
@@ -296,6 +456,9 @@ public abstract sealed class Formula implements Comparable<Formula> {
     }
   }
 
+  /**
+   * A temporal operator that takes a single operand, i.e., {@code X}, {@code F}, or {@code G}.
+   */
   public abstract static sealed class UnaryTemporalOperator extends TemporalOperator
       permits FOperator, GOperator, XOperator {
 
@@ -308,12 +471,23 @@ public abstract sealed class Formula implements Comparable<Formula> {
       return operatorSymbol() + operand();
     }
 
+    /**
+     * Returns the single operand of this operator.
+     *
+     * @return the operand
+     * @throws AssertionError
+     *     if this operator does not have exactly one operand
+     */
     public Formula operand() {
       assert operands.size() == 1;
       return operands.get(0);
     }
   }
 
+  /**
+   * A temporal operator that takes two operands, i.e., {@code U}, {@code W}, {@code M}, or {@code
+   * R}. Such an operator is never purely eventual or purely universal.
+   */
   public abstract static sealed class BinaryTemporalOperator extends TemporalOperator
       permits MOperator, ROperator, UOperator, WOperator {
 
@@ -337,17 +511,35 @@ public abstract sealed class Formula implements Comparable<Formula> {
       return String.format("(%s%s%s)", leftOperand(), operatorSymbol(), rightOperand());
     }
 
+    /**
+     * Returns the left operand of this operator.
+     *
+     * @return the left operand
+     * @throws AssertionError
+     *     if this operator does not have exactly two operands
+     */
     public Formula leftOperand() {
       assert operands.size() == 2;
       return operands.get(0);
     }
 
+    /**
+     * Returns the right operand of this operator.
+     *
+     * @return the right operand
+     * @throws AssertionError
+     *     if this operator does not have exactly two operands
+     */
     public Formula rightOperand() {
       assert operands.size() == 2;
       return operands.get(1);
     }
   }
 
+  /**
+   * A propositional operator that takes an arbitrary number of operands, i.e., a conjunction or a
+   * disjunction. The operands are kept in the order induced by {@link Formula#compareTo}.
+   */
   public abstract static sealed class NaryPropositionalOperator extends PropositionalOperator
       permits Conjunction, Disjunction {
 
@@ -366,6 +558,13 @@ public abstract sealed class Formula implements Comparable<Formula> {
       return operands.stream().allMatch(Formula::isPureUniversal);
     }
 
+    /**
+     * Applies the given function to every operand of this operator.
+     *
+     * @param mapper
+     *     the function to apply to the operands
+     * @return the list of mapped operands
+     */
     public final List<Formula> map(UnaryOperator<Formula> mapper) {
       return mapInternal(mapper);
     }
