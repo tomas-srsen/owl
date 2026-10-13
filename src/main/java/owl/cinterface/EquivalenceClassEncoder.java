@@ -42,6 +42,10 @@ import owl.ltl.EquivalenceClass;
 import owl.ltl.Formula;
 import owl.ltl.Literal;
 
+/**
+ * Assigns stable ids to the equivalence classes of a formula and computes the feature profile of
+ * each class, so that states can be represented by numbers on the C side.
+ */
 final class EquivalenceClassEncoder {
 
   private final Map<BreakpointStateRejecting, Integer> states = new HashMap<>();

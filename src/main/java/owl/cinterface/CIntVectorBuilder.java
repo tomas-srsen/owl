@@ -26,6 +26,10 @@ import org.graalvm.nativeimage.c.type.CIntPointer;
 import org.graalvm.word.WordFactory;
 import owl.util.ArraysSupport;
 
+/**
+ * Growable {@code int} buffer in unmanaged memory. Moving into a {@link CIntVector} transfers
+ * ownership of the buffer, after which the builder must not be used again.
+ */
 public final class CIntVectorBuilder {
 
   private CIntPointer elements;

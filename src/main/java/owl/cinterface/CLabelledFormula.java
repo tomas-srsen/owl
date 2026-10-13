@@ -56,6 +56,10 @@ import owl.ltl.rewriter.PushNextThroughPropositionalVisitor;
 import owl.ltl.rewriter.SimplifierRepository;
 import owl.ltl.visitors.Converter;
 
+/**
+ * The formula view exported to C: parses or builds a labelled formula from C arguments and reports,
+ * per atomic proposition, how the formula uses it.
+ */
 @CContext(CInterface.CDirectives.class)
 public final class CLabelledFormula {
 
@@ -118,6 +122,9 @@ public final class CLabelledFormula {
     return atomicPropositions;
   }
 
+  /**
+   * Whether an atomic proposition occurs positively, negatively, or not at all in the formula.
+   */
   @CEnum("owl_atomic_proposition_status")
   public enum AtomicPropositionStatus {
 

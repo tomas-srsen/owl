@@ -32,6 +32,11 @@ import org.graalvm.word.PointerBase;
 import org.graalvm.word.UnsignedWord;
 import owl.util.OwlVersion;
 
+/**
+ * Entry point of the C interface: the handful of exported functions that are not specific to
+ * formulas or automata, together with the {@link CContext} directives that locate the generated C
+ * header.
+ */
 @CContext(CInterface.CDirectives.class)
 public final class CInterface {
 
@@ -83,6 +88,10 @@ public final class CInterface {
         OwlVersion.getNameAndVersion().version(), buffer, bufferSize);
   }
 
+  /**
+   * Resolves the include directory from the {@code owlInclude} system property so that the native-
+   * image tool finds {@code owl_types.h} at build time.
+   */
   public static class CDirectives implements CContext.Directives {
 
     @Override

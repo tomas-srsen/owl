@@ -25,16 +25,26 @@ import org.graalvm.nativeimage.c.struct.CStruct;
 import org.graalvm.nativeimage.c.type.CDoublePointer;
 import org.graalvm.word.PointerBase;
 
+/**
+ * Struct view over the {@code double_vector} C record: a pointer to contiguous elements plus their
+ * count. This layout lets C code read arrays that owl allocated in unmanaged memory.
+ */
 @CContext(CInterface.CDirectives.class)
 @CStruct("double_vector")
 public interface CDoubleVector extends PointerBase {
 
+  /**
+   * The first of the {@link #size() size} stored doubles.
+   */
   @CField
   CDoublePointer elements();
 
   @CField
   void elements(CDoublePointer elements);
 
+  /**
+   * The number of doubles stored behind {@link #elements()}.
+   */
   @CField
   int size();
 

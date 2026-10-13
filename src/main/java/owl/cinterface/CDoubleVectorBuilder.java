@@ -25,6 +25,11 @@ import org.graalvm.nativeimage.c.type.CDoublePointer;
 import org.graalvm.word.WordFactory;
 import owl.util.ArraysSupport;
 
+/**
+ * Growable {@code double} buffer in unmanaged memory. {@link #moveTo(CDoubleVector)} transfers
+ * ownership of the buffer to a {@link CDoubleVector}, after which the builder must not be used
+ * again.
+ */
 public final class CDoubleVectorBuilder {
 
   private CDoublePointer elements;
@@ -61,6 +66,10 @@ public final class CDoubleVectorBuilder {
     return size;
   }
 
+  /**
+   * Shrinks the buffer to the used length and writes pointer and size into {@code cDoubleVector},
+   * leaving the builder unusable.
+   */
   public void moveTo(CDoubleVector cDoubleVector) {
     if (size < 0) {
       throw new IllegalStateException("already moved");

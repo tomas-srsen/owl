@@ -82,6 +82,11 @@ import owl.translations.ltl2dela.NormalformDELAConstruction;
 import owl.translations.ltl2dela.NormalformDELAConstruction.State;
 import owl.translations.ltl2dpa.NormalformDPAConstruction;
 
+/**
+ * The automaton view exported to C: an automaton handle is turned into the {@code @CStruct} records
+ * that describe its states, edges, and acceptance condition, laid out as the generated C headers
+ * declare them.
+ */
 @SuppressWarnings("PMD.CouplingBetweenObjects")
 @CContext(CInterface.CDirectives.class)
 public final class CAutomaton {
@@ -625,6 +630,10 @@ public final class CAutomaton {
     return ObjectHandles.getGlobal().get(cDeterministicAutomaton);
   }
 
+  /**
+   * The acceptance conditions a translated automaton may carry, under the names the C headers spell
+   * out.
+   */
   @CEnum("owl_acceptance_condition")
   public enum Acceptance {
 

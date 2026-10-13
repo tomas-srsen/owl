@@ -26,10 +26,17 @@ import org.graalvm.nativeimage.c.struct.SizeOf;
 import org.graalvm.nativeimage.c.type.CIntPointer;
 import owl.collections.ImmutableBitSet;
 
+/**
+ * Helpers that copy an owl collection into a freshly allocated {@link CIntVector}.
+ */
 public final class CIntVectors {
 
   private CIntVectors() {}
 
+  /**
+   * Allocates an {@link CIntVector} in unmanaged memory and copies {@code array} into it. The
+   * caller owns the element buffer and the vector.
+   */
   public static CIntVector copyOf(ImmutableIntArray array) {
     CIntVector vector = UnmanagedMemory.malloc(SizeOf.unsigned(CIntVector.class));
 
@@ -46,6 +53,10 @@ public final class CIntVectors {
     return vector;
   }
 
+  /**
+   * Allocates an {@link CIntVector} holding the set bits of {@code immutableBitSet} in ascending
+   * order. The caller owns the element buffer and the vector.
+   */
   public static CIntVector copyOf(ImmutableBitSet immutableBitSet) {
     CIntVector vector = UnmanagedMemory.malloc(SizeOf.unsigned(CIntVector.class));
 

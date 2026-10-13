@@ -25,6 +25,10 @@ import org.graalvm.nativeimage.c.struct.CStruct;
 import org.graalvm.nativeimage.c.type.CIntPointer;
 import org.graalvm.word.PointerBase;
 
+/**
+ * Struct view over the {@code int_vector} C record: a pointer to contiguous elements plus their
+ * count. It is the layout the generated C headers expect for arrays of ints.
+ */
 @CContext(CInterface.CDirectives.class)
 @CStruct("int_vector")
 public interface CIntVector extends PointerBase {

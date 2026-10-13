@@ -60,6 +60,10 @@ import owl.translations.canonical.RoundRobinState;
 import owl.translations.ltl2dpa.AsymmetricRankingState;
 import owl.translations.ltl2ldba.AsymmetricProductState;
 
+/**
+ * Collects the features of an LTL formula that distinguish its states — subformulas and temporal-
+ * operator profiles — and encodes them as integers for consumers of the C interface.
+ */
 public final class StateFeatures {
 
   private static final Comparator<List<Formula>> SET_COMPARATOR = Comparator

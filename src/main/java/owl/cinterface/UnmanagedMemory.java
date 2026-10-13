@@ -34,6 +34,11 @@ import org.graalvm.word.ComparableWord;
 import org.graalvm.word.PointerBase;
 import org.graalvm.word.SignedWord;
 
+/**
+ * Allocation of memory outside the managed heap, so that buffers handed to C outlive the Java frame
+ * that created them. When the code does not run inside a native image, the pointers returned here
+ * are emulated on managed memory.
+ */
 public final class UnmanagedMemory {
 
   private UnmanagedMemory() {}
