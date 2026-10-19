@@ -62,11 +62,39 @@ import owl.logic.propositional.PropositionalFormula;
 import owl.logic.propositional.PropositionalFormula.Conjunction;
 import owl.logic.propositional.sat.Solver;
 
+/**
+ * Transforms an automaton with an arbitrary Emerson-Lei acceptance condition into a min-even parity
+ * automaton by means of the Zielonka tree of the condition.
+ *
+ * <p>For every strongly connected component the construction uses the alternating cycle
+ * decomposition of the component with respect to the condition, and falls back to a conditional
+ * Zielonka tree whenever the exploration budget does not suffice to identify a complete component.
+ * A state of the resulting automaton annotates the original state with the path to the current node
+ * of the tree, and a transition follows the path as long as the colors of the edge are contained in
+ * the next level and otherwise descends to the sibling accepting those colors, marking the level it
+ * reached. The result uses a min-even parity condition over two more acceptance sets than the
+ * condition of the given automaton.
+ */
 public final class ZielonkaTreeTransformations {
 
   private ZielonkaTreeTransformations() {
   }
 
+  /**
+   * Transforms the given automaton into a min-even parity automaton by means of the alternating
+   * cycle decomposition of its strongly connected components.
+   *
+   * <p>The automaton is wrapped into a memoizing implementation and its strongly connected
+   * components are computed up front, and the result is generated on the fly; both assume that the
+   * given automaton is not modified afterwards.
+   *
+   * @param automaton
+   *     the automaton to transform
+   * @param <S>
+   *     the state type
+   * @return a parity automaton over the states of the given automaton annotated with a path in the
+   *     Zielonka tree
+   */
   public static <S> Automaton<ZielonkaState<S>, ParityAcceptance>
   transform(Automaton<S, ?> automaton) {
 
@@ -82,6 +110,29 @@ public final class ZielonkaTreeTransformations {
   }
 
   // TODO: it might be the case that depending on the iteration order the sizes are different.
+  /**
+   * Transforms the given automaton into a min-even parity automaton, giving access to the Zielonka
+   * tree that was selected for every state.
+   *
+   * <p>A component that is explored within the given budget is analyzed by its alternating cycle
+   * decomposition, all other states fall back to a conditional Zielonka tree of the local
+   * acceptance expression; the selection therefore depends on the order in which the states are
+   * visited.
+   *
+   * @param automaton
+   *     the automaton to transform
+   * @param lookahead
+   *     the number of states the exploration of one component may visit, or {@link
+   *     java.util.OptionalInt#empty()} to explore without a bound
+   * @param sccChange
+   *     predicate that has to hold for two states of different components, since the exploration
+   *     stops at an edge it accepts
+   * @param localAlpha
+   *     supplies the acceptance expression a state is analyzed with
+   * @param <S>
+   *     the state type
+   * @return a parity automaton together with the lookup of the tree selected for each state
+   */
   public static <S> AutomatonWithZielonkaTreeLookup<ZielonkaState<S>, ParityAcceptance>
   transform(
       AbstractMemoizingAutomaton<S, ?> automaton,
@@ -442,17 +493,35 @@ public final class ZielonkaTreeTransformations {
         automaton.atomicPropositions(), automaton.factory(), initialStates, acceptance);
   }
 
+  /**
+   * Provides access to the Zielonka tree that the transformation selected for a state of the
+   * transformed automaton.
+   *
+   * <p>The trees of the forest are not part of the automaton interface and are only needed to
+   * interpret the path a state encodes.
+   */
   public interface ZielonkaTreeLookup<S> {
 
     ZielonkaTree lookup(S state);
 
   }
 
+  /**
+   * An automaton that additionally gives access to the {@link ZielonkaTree} the transformation
+   * associated with each of its states.
+   */
   public interface AutomatonWithZielonkaTreeLookup<S, A extends EmersonLeiAcceptance>
       extends Automaton<S, A>, ZielonkaTreeLookup<S> {
 
   }
 
+  /**
+   * A node of a Zielonka tree of an acceptance condition.
+   *
+   * <p>A node is identified by the set of colors it represents, its children are the strictly
+   * smaller color sets on the next, alternating level, and its height bounds the number of levels
+   * below it.
+   */
   public interface ZielonkaTree {
 
     ImmutableBitSet colours();
@@ -513,6 +582,15 @@ public final class ZielonkaTreeTransformations {
     }
   }
 
+  /**
+   * A node of the alternating cycle decomposition of an automaton with respect to an acceptance
+   * condition, i.e., a node of the Zielonka tree of the condition together with the states and
+   * edges of the analyzed component that reach it.
+   *
+   * <p>A node collects the edges whose colors are contained in its color set, and its children
+   * refine that set to the non-transient strongly connected components of the collected edges.
+   * Nodes are immutable value types and are shared through a cache.
+   */
   @SuppressWarnings("PMD.OverrideBothEqualsAndHashcode")
   @AutoValue
   public abstract static class AlternatingCycleDecomposition<S> implements ZielonkaTree {
@@ -562,6 +640,20 @@ public final class ZielonkaTreeTransformations {
       return acd;
     }
 
+    /**
+     * Creates the node for the given colors and edges, building its children recursively and
+     * reusing an already created node from the cache whenever possible.
+     *
+     * @param alpha
+     *     the acceptance condition the decomposition is computed with respect to
+     * @param colours
+     *     the colors of the node
+     * @param edges
+     *     the edges of the analyzed component belonging to this node, by source state
+     * @param cache
+     *     the cache sharing the nodes of one decomposition
+     * @return the node for the given colors and edges
+     */
     public static <S> AlternatingCycleDecomposition<S> of(
         EmersonLeiAcceptance alpha,
         ImmutableBitSet colours,
@@ -696,6 +788,16 @@ public final class ZielonkaTreeTransformations {
       return true;
     }
 
+    /**
+     * Returns the decomposition restricted to the subtrees that contain the given state.
+     *
+     * <p>Colors and edges of this node are kept, so that the result has the shape of the subtree of
+     * the given state.
+     *
+     * @param state
+     *     the state to restrict the decomposition to
+     * @return the decomposition containing only the children reaching the state
+     */
     public AlternatingCycleDecomposition<S> restriction(S state) {
       var qChildren = new ArrayList<>(children());
       qChildren.removeIf(x -> !x.edges().containsKey(state));
@@ -704,6 +806,18 @@ public final class ZielonkaTreeTransformations {
           colours(), edges(), List.copyOf(qChildren), height(qChildren));
     }
 
+    /**
+     * Reinterprets the given path in the restriction of this decomposition to the given state.
+     *
+     * <p>The restriction drops the children that do not reach the state, and the path is renumbered
+     * accordingly.
+     *
+     * @param state
+     *     the state the decomposition is restricted to
+     * @param unrestrictedPath
+     *     a path in this decomposition
+     * @return the path addressing the same nodes in {@link #restriction(S)}
+     */
     public ImmutableIntArray restrictPathToSubtree(S state, ImmutableIntArray unrestrictedPath) {
       var builder = ImmutableIntArray.builder(unrestrictedPath.length());
       restrictPathToSubtree(state, unrestrictedPath, 0, builder);
@@ -749,6 +863,16 @@ public final class ZielonkaTreeTransformations {
       return -1;
     }
 
+    /**
+     * Returns the path to the leftmost leaf descending through nodes that contain the given state.
+     *
+     * <p>That the state is contained in this node is checked by an {@code assert} and therefore
+     * disabled in production.
+     *
+     * @param state
+     *     the state the path must reach
+     * @return the indices of the children to descend
+     */
     public ImmutableIntArray leftMostLeaf(S state) {
       assert edges().containsKey(state);
       var pathBuilder = ImmutableIntArray.builder(height());
@@ -773,6 +897,13 @@ public final class ZielonkaTreeTransformations {
     public abstract int hashCode();
   }
 
+  /**
+   * The Zielonka tree of an acceptance condition together with a second condition that prunes its
+   * children, used whenever the component of a state could not be explored completely.
+   *
+   * <p>Since the tree is built from the expressions alone, it does not depend on the automaton and
+   * its nodes are interned and shared between all transformations of the same condition.
+   */
   @SuppressWarnings("PMD.OverrideBothEqualsAndHashcode")
   @AutoValue
   public abstract static class ConditionalZielonkaTree implements ZielonkaTree {
@@ -788,6 +919,19 @@ public final class ZielonkaTreeTransformations {
     @Override
     public abstract int height();
 
+    /**
+     * Creates the conditional Zielonka tree for the given expressions.
+     *
+     * <p>The colors of the root are the variables of {@code alpha}; the children of a node are the
+     * maximal models of {@code alpha} or of its negation, according to whether the node satisfies
+     * {@code alpha}, that additionally satisfy {@code beta}.
+     *
+     * @param alpha
+     *     the acceptance condition the tree is built for
+     * @param beta
+     *     the condition restricting the children of a node
+     * @return the root of the tree, shared with all earlier calls for the same pair of expressions
+     */
     public static ConditionalZielonkaTree of(
         PropositionalFormula<Integer> alpha,
         PropositionalFormula<Integer> beta) {
@@ -836,6 +980,15 @@ public final class ZielonkaTreeTransformations {
       return zielonkaTree;
     }
 
+    /**
+     * Returns the node of this tree addressed by the given path of child indices.
+     *
+     * @param path
+     *     the indices of the children to descend
+     * @return the node reached from this tree
+     * @throws IndexOutOfBoundsException
+     *     if an index of the path is out of range
+     */
     public ConditionalZielonkaTree subtree(ImmutableIntArray path) {
       return subtree(path.asList());
     }
@@ -868,14 +1021,34 @@ public final class ZielonkaTreeTransformations {
     public abstract int hashCode();
   }
 
+  /**
+   * A state of the transformed automaton, consisting of a state of the original automaton and the
+   * path from the root of the selected Zielonka tree to the node the run currently annotates.
+   *
+   * <p>Instances are immutable value types.
+   */
   @AutoValue
   public abstract static class ZielonkaState<S> implements AnnotatedState<S> {
 
     @Override
     public abstract S state();
 
+    /**
+     * Returns the path from the root of the Zielonka tree to the node this state annotates.
+     *
+     * @return the indices of the children to descend, in order
+     */
     public abstract ImmutableIntArray path();
 
+    /**
+     * Creates the annotated state.
+     *
+     * @param state
+     *     the state of the backing automaton
+     * @param path
+     *     the path within the selected Zielonka tree
+     * @return a state pairing the two
+     */
     public static <S> ZielonkaState<S> of(S state, ImmutableIntArray path) {
       return new AutoValue_ZielonkaTreeTransformations_ZielonkaState<>(state, path);
     }

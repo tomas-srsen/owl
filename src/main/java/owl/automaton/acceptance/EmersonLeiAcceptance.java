@@ -35,6 +35,26 @@ import owl.logic.propositional.PropositionalFormula;
 import owl.logic.propositional.PropositionalFormula.Negation;
 import owl.logic.propositional.sat.Solver;
 
+/**
+ * Represents an Emerson-Lei acceptance condition, i.e., a positive Boolean combination of {@code
+ * Fin} and {@code Inf} constraints over the color indices of an {@link owl.automaton.edge.Edge}.
+ *
+ * <p>The combination is stored canonically as a {@link
+ * owl.logic.propositional.PropositionalFormula} over the indices, one variable per acceptance set,
+ * where a positive occurrence of a variable stands for {@code Inf} and a negated occurrence for
+ * {@code Fin}. Conditions are immutable and may be shared between automata.
+ *
+ * <p>An automaton parametrized by a condition type is guaranteed that condition, and a subclass
+ * guarantees a weaker one, so an automaton can be handed to code requiring any of the conditions
+ * that its own one implies, and a construction declares its guarantee through the bound of its type
+ * parameter. The normal forms do not line up by inheritance alone: a generalized Rabin condition
+ * and a parity condition are siblings in the hierarchy and no subclass relation between them
+ * exists, so {@link owl.automaton.acceptance.OmegaAcceptanceCast} rewrites both the condition and
+ * the colors of an automaton when another view is requested.
+ *
+ * <p>The class is sealed and cannot be implemented outside this package; the constructor of a
+ * subclass declares how many acceptance sets it uses.
+ */
 public sealed class EmersonLeiAcceptance permits
   GeneralizedBuchiAcceptance,
   GeneralizedCoBuchiAcceptance,
@@ -109,6 +129,12 @@ public sealed class EmersonLeiAcceptance permits
     return new EmersonLeiAcceptance(acceptanceSets(normalisedExpression), normalisedExpression);
   }
 
+  /**
+   * Returns the number of acceptance sets, i.e., the size of the index range this condition is
+   * defined over.
+   *
+   * @return the number of colors used by this condition
+   */
   public final int acceptanceSets() {
     return sets;
   }
@@ -140,16 +166,41 @@ public sealed class EmersonLeiAcceptance permits
     return expression;
   }
 
+  /**
+   * Computes the canonical Boolean expression of this condition, requested once by {@link
+   * #booleanExpression()} when the constructor did not supply an expression.
+   *
+   * <p>The base implementation returns {@code null} and is meant to be overridden by the conditions
+   * that derive their expression from a normal form.
+   *
+   * <p>An implementation must not use an index at or above {@link #acceptanceSets()}.
+   *
+   * @return the Boolean expression of this condition, or {@code null} if it is already known
+   */
   @Nullable
   protected PropositionalFormula<Integer> lazyBooleanExpression() {
     return null;
   }
 
+  /**
+   * Returns the name of this acceptance condition as it is written out by the HOA output, or {@code
+   * null} if the condition has no standard name.
+   *
+   * <p>{@link #nameExtra()} supplies the arguments of that name.
+   *
+   * @return the name of this condition, possibly {@code null}
+   */
   @Nullable
   public String name() {
     return null;
   }
 
+  /**
+   * Returns the arguments of the name returned by {@link #name()}, for instance the number of
+   * acceptance sets or the sizes of the Rabin pairs.
+   *
+   * @return the arguments of the name, empty by default
+   */
   public List<Object> nameExtra() {
     return List.of();
   }
@@ -183,6 +234,15 @@ public sealed class EmersonLeiAcceptance permits
     return isAccepting(BitSet2.asSet(set));
   }
 
+  /**
+   * Returns whether repeating the given acceptance indices infinitely often is accepting.
+   *
+   * <p>An index absent from {@code set} counts as seen only finitely often, i.e., as {@code Fin}.
+   *
+   * @param set
+   *     the indices seen infinitely often
+   * @return true if the given set satisfies the condition
+   */
   public boolean isAccepting(Set<Integer> set) {
     return booleanExpression().evaluate(set);
   }
@@ -194,6 +254,17 @@ public sealed class EmersonLeiAcceptance permits
     return isAccepting(edge.colours());
   }
 
+  /**
+   * Tests whether every edge of the given automaton uses a color index below {@link
+   * #acceptanceSets()}, which is the requirement for an automaton to be well-formed under this
+   * condition.
+   *
+   * <p>The automaton is explored completely.
+   *
+   * @param automaton
+   *     the automaton to test
+   * @return true if no edge of the automaton uses an out-of-range color index
+   */
   public <S> boolean isWellFormedAutomaton(Automaton<S, ?> automaton) {
     return automaton.states().stream().allMatch(
       state -> automaton.edges(state).stream().allMatch(

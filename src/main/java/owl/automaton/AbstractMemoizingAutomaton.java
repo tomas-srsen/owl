@@ -69,9 +69,22 @@ import owl.collections.Pair;
 public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptance>
     implements Automaton<S, A> {
 
+  /**
+   * The acceptance condition of this automaton, which never changes after construction.
+   */
   protected final A acceptance;
+  /**
+   * The ordered list of atomic propositions of this automaton, without duplicates.
+   */
   protected final List<String> atomicPropositions;
+  /**
+   * The factory constructing the symbolic valuation sets of this automaton. Only sets obtained from
+   * this factory may be used to query the transitions of this automaton.
+   */
   protected final BddSetFactory factory;
+  /**
+   * The immutable set of initial states this automaton was created with.
+   */
   protected final Set<S> initialStates;
 
   // Memoization.
@@ -155,6 +168,17 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
     }
   }
 
+  /**
+   * Returns the transition tree of the given state, computing it by {@link #edgeTreeImpl(Object)}
+   * on the first call and storing it together with the flattened set of outgoing edges afterwards.
+   *
+   * <p>The successors discovered in the newly computed tree are registered as states of this
+   * automaton, which is how the state set of an on-the-fly constructed automaton grows.
+   *
+   * @param state
+   *     the state whose transition tree is requested
+   * @return the memoized transition tree of the state
+   */
   @Override
   public final MtBdd<Edge<S>> edgeTree(S state) {
     var memoizedPair = memoizedEdgeTrees.get(state);
@@ -176,22 +200,62 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
     return edgeTree;
   }
 
+  /**
+   * Returns the transition relation of the given state grouped by edges, obtained by inverting the
+   * memoized transition tree over {@link #factory()}.
+   *
+   * @param state
+   *     the state whose transition relation is requested
+   * @return a map from every outgoing edge to the set of valuations labelling it
+   */
   @Override
   public final Map<Edge<S>, BddSet> edgeMap(S state) {
     return edgeTree(state).inverse(factory);
   }
 
+  /**
+   * Returns the unique outgoing edge of the given state for the given valuation, if the transition
+   * relation is deterministic there.
+   *
+   * @param state
+   *     the source state of the transition
+   * @param valuation
+   *     the valuation labelling the transition, obtained from {@link #factory()}
+   * @return the outgoing edge, or {@code null} if the state has no successor under {@code
+   *     valuation}
+   */
   @Nullable
   @Override
   public final Edge<S> edge(S state, BitSet valuation) {
     return Iterables.getFirst(edges(state, valuation), null);
   }
 
+  /**
+   * Returns all outgoing edges of the given state that are labelled by the given valuation,
+   * evaluating the memoized transition tree.
+   *
+   * @param state
+   *     the source state of the transition
+   * @param valuation
+   *     the valuation labelling the transitions, obtained from {@link #factory()}
+   * @return the set of outgoing edges, which is empty if the state has no successor under {@code
+   *     valuation}
+   */
   @Override
   public final Set<Edge<S>> edges(S state, BitSet valuation) {
     return edgeTree(state).get(valuation);
   }
 
+  /**
+   * Returns all outgoing edges of the given state, independently of the valuation.
+   *
+   * <p>The set is memoized together with the transition tree, so no traversal of the tree is
+   * necessary after the state has been explored once.
+   *
+   * @param state
+   *     the state whose outgoing edges are requested
+   * @return the set of all outgoing edges of the state
+   */
   @Override
   public final Set<Edge<S>> edges(S state) {
     // Call edgeTree to ensure that the result is cached.
@@ -199,17 +263,44 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
     return Objects.requireNonNull(memoizedEdgeTrees.get(state)).snd();
   }
 
+  /**
+   * Returns the unique successor of the given state under the given valuation.
+   *
+   * @param state
+   *     the source state of the transition
+   * @param valuation
+   *     the valuation labelling the transition, obtained from {@link #factory()}
+   * @return the successor state, or {@code null} if the state has no successor under {@code
+   *     valuation}
+   */
   @Nullable
   @Override
   public final S successor(S state, BitSet valuation) {
     return Iterables.getFirst(successors(state, valuation), null);
   }
 
+  /**
+   * Returns all successors of the given state under the given valuation.
+   *
+   * @param state
+   *     the source state of the transitions
+   * @param valuation
+   *     the valuation labelling the transitions, obtained from {@link #factory()}
+   * @return the set of successors, which is empty if the state has no successor under {@code
+   *     valuation}
+   */
   @Override
   public final Set<S> successors(S state, BitSet valuation) {
     return Edges.successors(edgeTree(state).get(valuation));
   }
 
+  /**
+   * Returns all successors of the given state, independently of the valuation.
+   *
+   * @param state
+   *     the state whose successors are requested
+   * @return the set of all successors of the state
+   */
   @Override
   public final Set<S> successors(S state) {
     return Edges.successors(edges(state));
@@ -240,6 +331,14 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
     return initialStates;
   }
 
+  /**
+   * Returns all states reachable from the initial states, exploring the automaton breadth-first
+   * over the memoized transition trees until no unexplored state is left.
+   *
+   * <p>The exploration is only performed once; later calls return the cached state set.
+   *
+   * @return the set of all reachable states of this automaton
+   */
   @Override
   public final Set<S> states() {
     // Explore missing part of the state space.
@@ -271,6 +370,17 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
         : Collections.unmodifiableSet(memoizedEdgeTrees.keySet());
   }
 
+  /**
+   * Checks a structural property of this automaton and memoizes the answers for {@code COMPLETE},
+   * {@code DETERMINISTIC} and {@code SEMI_DETERMINISTIC} in one pass over the memoized transition
+   * trees, which requires the whole automaton to be explored first.
+   *
+   * <p>All other properties are answered by the interface default method.
+   *
+   * @param property
+   *     the property to check
+   * @return true if this automaton satisfies the given property
+   */
   @Override
   public boolean is(Property property) {
 
@@ -310,10 +420,29 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
     return memoizedProperties.get(property);
   }
 
+  /**
+   * Tests whether the transition tree of the given state has already been computed and memoized.
+   *
+   * @param state
+   *     the state to test
+   * @return true if the transition relation of the state is known
+   */
   boolean edgeTreePrecomputed(S state) {
     return memoizedEdgeTrees.get(state) != null;
   }
 
+  /**
+   * Computes the transition tree of a single state. This is the only transition query a subclass
+   * extending {@link AbstractMemoizingAutomaton.EdgeTreeImplementation} has to implement, and it is
+   * called at most once per state.
+   *
+   * <p>Once every state has been explored, {@link #explorationCompleted()} is invoked once so that
+   * subclasses can release the references to their backing automaton.
+   *
+   * @param state
+   *     the state whose transition tree is requested
+   * @return the transition tree of the state
+   */
   protected abstract MtBdd<Edge<S>> edgeTreeImpl(S state);
 
   @SuppressWarnings("PMD.EmptyMethodInAbstractClassShouldBeAbstract")
@@ -378,6 +507,15 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
       super(atomicPropositions, factory, initialStates, acceptance);
     }
 
+    /**
+     * Computes the transition relation of a single state, grouped by edges. Subclasses extending
+     * {@link AbstractMemoizingAutomaton.EdgeMapImplementation} implement this method, and it is
+     * turned into a transition tree by {@link BddSetFactory#toMtBdd} exactly once per state.
+     *
+     * @param state
+     *     the state whose transition relation is requested
+     * @return a map from every outgoing edge to the set of valuations labelling it
+     */
     protected abstract Map<Edge<S>, BddSet> edgeMapImpl(S state);
 
     @Override
@@ -413,8 +551,31 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
       super(atomicPropositions, factory, initialStates, acceptance);
     }
 
+    /**
+     * Computes the outgoing edges of a single state under a given valuation. Subclasses extending
+     * {@link AbstractMemoizingAutomaton.EdgesImplementation} implement this method, which is called
+     * for every query and therefore not memoized itself.
+     *
+     * @param state
+     *     the source state of the transitions
+     * @param valuation
+     *     the valuation labelling the transitions, obtained from {@link #factory()}
+     * @return the set of outgoing edges, which is empty if the state has no successor
+     */
     protected abstract Set<Edge<S>> edgesImpl(S state, BitSet valuation);
 
+    /**
+     * Returns the atomic propositions whose truth values are distinguished when the transition tree
+     * of a state is built from {@link #edgesImpl(Object, java.util.BitSet)}. The default
+     * implementation returns every atomic proposition of the automaton.
+     *
+     * <p>Subclasses override this method to restrict the branching to the propositions that can
+     * actually influence the outgoing edges of the given state.
+     *
+     * @param state
+     *     the state being evaluated
+     * @return a bit set over {@link #atomicPropositions()} holding the considered propositions
+     */
     protected BitSet stateAtomicPropositions(S state) {
       int atomicPropositionsSize = atomicPropositions().size();
       BitSet stateAtomicPropositions = new BitSet(atomicPropositionsSize);
@@ -478,6 +639,18 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
       super(atomicPropositions, factory, initialStates, acceptance);
     }
 
+    /**
+     * Computes the unique outgoing edge of a single state under a given valuation. Subclasses
+     * extending {@link AbstractMemoizingAutomaton.EdgeImplementation} implement this method, which
+     * makes the transition relation of the automaton deterministic.
+     *
+     * @param state
+     *     the source state of the transition
+     * @param valuation
+     *     the valuation labelling the transition, obtained from {@link #factory()}
+     * @return the outgoing edge, or {@code null} if the state has no successor under {@code
+     *     valuation}
+     */
     @Nullable
     protected abstract Edge<S> edgeImpl(S state, BitSet valuation);
 
@@ -487,6 +660,16 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
       return edge == null ? Set.of() : Set.of(edge);
     }
 
+    /**
+     * Checks a structural property of an automaton with a deterministic transition relation.
+     *
+     * <p>{@code SEMI_DETERMINISTIC} is answered by {@code true} without an inspection of the
+     * automaton, all other properties are memoized as in the superclass.
+     *
+     * @param property
+     *     the property to check
+     * @return true if this automaton satisfies the given property
+     */
     @Override
     public final boolean is(Property property) {
       return property == SEMI_DETERMINISTIC
@@ -577,12 +760,45 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
       }
     }
 
+    /**
+     * Computes the transition tree of a state of the first component, whose edges only use
+     * acceptance markings of the first acceptance condition.
+     *
+     * @param state
+     *     the state of the first component
+     * @return the transition tree of the state
+     */
     protected abstract MtBdd<Edge<A>> edgeTreeImplA(A state);
 
+    /**
+     * Computes the transition tree of a state of the second component, whose edges only use
+     * acceptance markings of the second acceptance condition.
+     *
+     * @param state
+     *     the state of the second component
+     * @return the transition tree of the state
+     */
     protected abstract MtBdd<Edge<B>> edgeTreeImplB(B state);
 
+    /**
+     * Computes the states of the second component that a run can jump to from the given state of
+     * the first component. The jump is taken whenever the first component reaches a dead end.
+     *
+     * @param state
+     *     the state of the first component
+     * @return the possible target states in the second component
+     */
     protected abstract Set<B> moveAtoB(A state);
 
+    /**
+     * Combines the edges coming from the two acceptance conditions of a state into the set of edges
+     * of the combined automaton. The implementation returns the given set unchanged and is meant to
+     * be overridden by subclasses whose two components mark the same acceptance sets.
+     *
+     * @param edges
+     *     the edges obtained from the two components
+     * @return the set of edges of the combined automaton
+     */
     protected Set<Edge<Either<A, B>>> deduplicate(Set<Edge<Either<A, B>>> edges) {
       return edges;
     }

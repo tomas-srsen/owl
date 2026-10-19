@@ -93,17 +93,48 @@ public final class BuchiDegeneralization {
 
   // We use @AutoValue to automatically generate implementations. This is going to be replaced by
   // records once they are available in Java.
+  /**
+   * A state of the degeneralized automaton, consisting of a state of the original automaton and the
+   * index of the acceptance set whose {@code Inf} constraint the degeneralization currently awaits
+   * in the round-robin order.
+   *
+   * <p>Instances are immutable value types.
+   */
   @AutoValue
   public abstract static class IndexedState<S> implements AnnotatedState<S> {
     @Override
     public abstract S state();
 
+    /**
+     * Returns the index of the acceptance set that has to be seen next before the automaton may
+     * enter its accepting set again.
+     *
+     * @return the awaited acceptance set index
+     */
     public abstract int index();
 
+    /**
+     * Creates the annotated state awaiting the first acceptance set.
+     *
+     * @param state
+     *     the state of the backing automaton
+     * @return an annotated state with index zero
+     */
     public static <S> IndexedState<S> of(S state) {
       return of(state, 0);
     }
 
+    /**
+     * Creates the annotated state awaiting the given acceptance set.
+     *
+     * @param state
+     *     the state of the backing automaton
+     * @param index
+     *     the awaited acceptance set index
+     * @return an annotated state with the given index
+     * @throws IllegalArgumentException
+     *     if {@code index} is negative
+     */
     public static <S> IndexedState<S> of(S state, int index) {
       Preconditions.checkArgument(index >= 0);
       return new AutoValue_BuchiDegeneralization_IndexedState<>(state, index);

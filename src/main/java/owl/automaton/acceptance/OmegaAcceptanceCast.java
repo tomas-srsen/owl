@@ -35,9 +35,26 @@ import owl.bdd.MtBdd;
 import owl.collections.Collections3;
 
 /**
- * This class provides functionality to cast an automaton to an automaton with a more generic
- * acceptance condition. This operation yields a on-the-fly generated view on the backing automaton.
- * It is assumed that the backing automaton is not modified anymore after the cast.
+ * Casts an automaton to an automaton with another acceptance condition.
+ *
+ * <p>The cast exists because the normal forms of the hierarchy are not interchangeable by
+ * inheritance: a generalized Rabin condition and a parity condition are siblings, and a Büchi
+ * condition is not a parity condition at all, although both describe the same language. Code
+ * requiring one of the views therefore asks for a cast, which rewrites the acceptance expression
+ * together with the colors of every edge.
+ *
+ * <p>The cast is only defined when the change concerns the acceptance condition and the colors of
+ * the edges alone, so that the state space, the transition relation and the language stay
+ * untouched; a Büchi condition can be turned into a Rabin or parity condition, while a Rabin
+ * condition cannot be cast into a parity condition. Only {@link AllAcceptance}, {@link
+ * BuchiAcceptance}, {@link CoBuchiAcceptance}, {@link GeneralizedBuchiAcceptance} and {@link
+ * GeneralizedCoBuchiAcceptance} provide a rewriting; a condition that already is a Rabin or a
+ * parity condition has none, so {@code cast} throws a {@link ClassCastException} on them and {@link
+ * #isInstanceOf} reports false.
+ *
+ * <p>The result is an on-the-fly view that delegates to the backing automaton and rewrites its
+ * edges only when the target condition needs different colors; the backing automaton is assumed not
+ * to be modified afterwards.
  */
 public final class OmegaAcceptanceCast {
 
@@ -184,6 +201,17 @@ public final class OmegaAcceptanceCast {
       });
   }
 
+  /**
+   * Tests whether an acceptance condition of the first class can be viewed as a condition of the
+   * second class, i.e., whether the second class is a supertype of the first one, is {@link
+   * EmersonLeiAcceptance} itself, or is a target of a rewriting for the first class.
+   *
+   * @param clazz1
+   *     the class of the available acceptance condition
+   * @param clazz2
+   *     the class the acceptance condition is to be viewed as
+   * @return true if the cast is supported
+   */
   public static boolean isInstanceOf(
     Class<? extends EmersonLeiAcceptance> clazz1,
     Class<? extends EmersonLeiAcceptance> clazz2) {

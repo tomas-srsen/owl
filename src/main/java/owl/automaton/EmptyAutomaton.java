@@ -28,6 +28,14 @@ import owl.bdd.BddSetFactory;
 import owl.bdd.FactorySupplier;
 import owl.bdd.MtBdd;
 
+/**
+ * An automaton without any state, and therefore accepting no infinite word.
+ *
+ * <p>Two factories {@code of} create the automaton, either with a default {@link BddSetFactory} or
+ * with a given one, each of them taking the atomic propositions and the acceptance condition. Since
+ * negating the acceptance condition of an empty automaton yields an automaton accepting every word,
+ * the acceptance condition is retained even though the language is empty.
+ */
 public final class EmptyAutomaton<S, A extends EmersonLeiAcceptance>
   extends AbstractMemoizingAutomaton.EdgeTreeImplementation<S, A> {
 
@@ -54,6 +62,10 @@ public final class EmptyAutomaton<S, A extends EmersonLeiAcceptance>
     return new EmptyAutomaton<>(atomicPropositions, factory, acceptance);
   }
 
+  /**
+   * @throws IllegalArgumentException
+   *     always, since the automaton contains no state
+   */
   @Override
   protected MtBdd<Edge<S>> edgeTreeImpl(S state) {
     throw new IllegalArgumentException("There are no states in this automaton.");

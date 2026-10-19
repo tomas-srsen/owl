@@ -31,10 +31,28 @@ import owl.automaton.acceptance.ParityAcceptance;
 import owl.automaton.algorithm.SccDecomposition;
 import owl.automaton.edge.Edge;
 
+/**
+ * Provides the optimizations that compact the priorities of an automaton with a parity acceptance
+ * condition.
+ *
+ * <p>The class is not instantiable.
+ */
 public final class ParityAcceptanceOptimizations {
 
   private ParityAcceptanceOptimizations() {}
 
+  /**
+   * Sets the number of acceptance sets of the condition of the given automaton to one plus the
+   * highest color any of its edges uses.
+   *
+   * <p>The automaton is explored completely.
+   *
+   * @param automaton
+   *     the automaton to update
+   * @param <S>
+   *     the state type
+   * @return the given automaton, for chaining
+   */
   public static <S> MutableAutomaton<S, ParityAcceptance> setAcceptingSets(
     MutableAutomaton<S, ParityAcceptance> automaton) {
     int maximalAcceptance = automaton.states().stream()

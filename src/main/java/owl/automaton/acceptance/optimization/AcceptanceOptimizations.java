@@ -41,6 +41,14 @@ import owl.automaton.algorithm.LanguageEmptiness;
 import owl.automaton.algorithm.SccDecomposition;
 import owl.collections.ImmutableBitSet;
 
+/**
+ * Provides the shared machinery of the acceptance optimizations and a default schedule that applies
+ * them.
+ *
+ * <p>The optimizations rewrite a {@link owl.automaton.MutableAutomaton} in place, removing colors
+ * no relevant transition uses and states that cannot lie on an infinite accepting path, and
+ * updating the acceptance condition accordingly. The class is not instantiable.
+ */
 public final class AcceptanceOptimizations {
 
   // TODO: collapse inf / fins?
@@ -170,6 +178,22 @@ public final class AcceptanceOptimizations {
     automaton.trim();
   }
 
+  /**
+   * Applies the default optimization schedule to a copy of the given automaton.
+   *
+   * <p>The copy is first cleared of dead states and transient acceptance marks, and then optimized
+   * according to its acceptance condition: the Rabin optimizations for a Rabin and a generalized
+   * Rabin condition, the priority optimizations for a parity condition, and nothing otherwise.
+   *
+   * @param automaton
+   *     the automaton to optimize
+   * @param <S>
+   *     the state type
+   * @param <A>
+   *     the acceptance condition type
+   * @return a mutable copy of the given automaton, cleared of dead states and with the colors
+   *     reduced by the applied optimizations
+   */
   public static <S, A extends EmersonLeiAcceptance> Automaton<S, A> transform(
     Automaton<S, A> automaton) {
 

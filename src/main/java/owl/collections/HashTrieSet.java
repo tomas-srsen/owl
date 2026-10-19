@@ -29,8 +29,11 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 /**
- * A TrieMap is a Map with sequences as keys that are organized in a Trie for value retrieval.
+ * A {@link TrieSet} storing its sequences in a {@link HashTrieMap}, with a dummy value associated
+ * with every stored sequence.
  *
+ * <p>The sequences are organised element-wise in a trie, which makes prefix queries cheap; {@code
+ * null} elements are not supported.
  */
 public class HashTrieSet<E> extends AbstractSet<List<E>> implements TrieSet<E> {
 
@@ -87,11 +90,25 @@ public class HashTrieSet<E> extends AbstractSet<List<E>> implements TrieSet<E> {
     return map.size();
   }
 
+  /**
+   * Tests whether some stored sequence starts with the given prefix, without enumerating the stored
+   * sequences.
+   *
+   * @param prefix
+   *     the sequence of elements to look for
+   * @return true if a stored sequence has {@code prefix} as a prefix
+   */
   @Override
   public boolean containsKeyWithPrefix(List<?> prefix) {
     return map.containsKeyWithPrefix(prefix);
   }
 
+  /**
+   * Returns the immediate subtrees of this set, indexed by the first element of their sequences.
+   * The subtrees are views, so changes to them affect this set.
+   *
+   * @return a map from the first element to the corresponding subtree
+   */
   @Override
   public Map<E, ? extends TrieSet<E>> subTries() {
     return Maps.transformValues(map.subTries(), x -> new HashTrieSet<>((HashTrieMap<E, Object>) x));

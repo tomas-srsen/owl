@@ -31,6 +31,16 @@ import owl.bdd.FactorySupplier;
 import owl.bdd.MtBdd;
 import owl.collections.ImmutableBitSet;
 
+/**
+ * An automaton consisting of a single initial state, used as the smallest form of a safety or
+ * liveness automaton.
+ *
+ * <p>Several factories {@code of} create the automaton, with or without an explicit set of initial
+ * states and with or without acceptance markings on its single self-loop, either with a default
+ * {@link BddSetFactory} or with a given one. Without any acceptance marking the state has no
+ * outgoing edge at all and the automaton accepts nothing; with a marking it has a self-loop that is
+ * taken under every valuation.
+ */
 public final class SingletonAutomaton<S, A extends EmersonLeiAcceptance>
     extends AbstractMemoizingAutomaton.EdgeTreeImplementation<S, A> {
 
@@ -129,6 +139,10 @@ public final class SingletonAutomaton<S, A extends EmersonLeiAcceptance>
         acceptance);
   }
 
+  /**
+   * @throws IllegalArgumentException
+   *     if the state is not one of the initial states of the automaton
+   */
   @Override
   protected MtBdd<Edge<S>> edgeTreeImpl(S state) {
     Preconditions.checkArgument(initialStates.contains(state),

@@ -69,8 +69,25 @@ public interface MutableAutomaton<S, A extends EmersonLeiAcceptance> extends Aut
 
   // Acceptance
 
+  /**
+   * Replaces the acceptance condition of this automaton.
+   *
+   * <p>The transition relation is not adjusted, so the caller has to ensure that the colours
+   * occurring on the edges are meaningful for the new condition. Calling {@link #trim()} afterwards
+   * is not required.
+   *
+   * @param acceptance
+   *     the new acceptance condition of the automaton
+   */
   void acceptance(A acceptance);
 
+  /**
+   * Replaces the acceptance condition by the result of applying the given function to the current
+   * acceptance condition, i.e., by {@code acceptance(updater.apply(acceptance()))}.
+   *
+   * @param updater
+   *     the function computing the new acceptance condition from the current one
+   */
   default void updateAcceptance(Function<? super A, ? extends A> updater) {
     acceptance(updater.apply(acceptance()));
   }
@@ -94,6 +111,15 @@ public interface MutableAutomaton<S, A extends EmersonLeiAcceptance> extends Aut
    */
   void addInitialState(S initialState);
 
+  /**
+   * Removes the given state from the set of initial states, if it is present.
+   *
+   * <p>Removing an initial state can make states unreachable, so {@link #trim()} must be called
+   * before this automaton is used as an {@link Automaton}.
+   *
+   * @param state
+   *     the state that stops being initial
+   */
   void removeInitialState(S state);
 
 

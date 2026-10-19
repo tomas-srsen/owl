@@ -64,6 +64,19 @@ public final class BooleanOperations {
 
   private BooleanOperations() {}
 
+  /**
+   * Returns an automaton accepting exactly the infinite words rejected by the given complete
+   * automaton, by replacing its acceptance condition with its dual.
+   *
+   * <p>The given automaton is neither completed nor determinized, hence the result is only the
+   * complement if it is deterministic and complete.
+   *
+   * @param completeAutomaton
+   *     the automaton to complement
+   * @param <S>
+   *     the type of the states
+   * @return a view on the automaton with a dualised acceptance condition
+   */
   public static <S> Automaton<S, ?>
     deterministicComplementOfCompleteAutomaton(
       Automaton<S, ?> completeAutomaton) {
@@ -73,6 +86,29 @@ public final class BooleanOperations {
       EmersonLeiAcceptance.class);
   }
 
+  /**
+   * Returns a view on the given complete automaton whose acceptance condition is the dual of the
+   * given one, cast to the requested acceptance class.
+   *
+   * <p>Büchi is dualised to co-Büchi, generalized Büchi to generalized co-Büchi and parity
+   * conditions are complemented by flipping the priorities; any other condition is negated as a
+   * Boolean expression. The automaton must have exactly one initial state.
+   *
+   * @param completeAutomaton
+   *     the automaton to complement
+   * @param expectedAcceptance
+   *     the acceptance class of the resulting automaton
+   * @param <S>
+   *     the type of the states
+   * @param <A>
+   *     the acceptance condition of the resulting automaton
+   * @return a view on the automaton with a dualised acceptance condition
+   * @throws IllegalArgumentException
+   *     if the automaton has no or several initial states, or if the given acceptance class cannot
+   *     hold the dual of the given condition
+   * @throws UnsupportedOperationException
+   *     if the dual of the acceptance condition cannot be cast to {@code expectedAcceptance}
+   */
   public static <S, A extends EmersonLeiAcceptance> Automaton<S, ? extends A>
     deterministicComplementOfCompleteAutomaton(
       Automaton<S, ?> completeAutomaton,
@@ -117,12 +153,46 @@ public final class BooleanOperations {
       expectedAcceptance);
   }
 
+  /**
+   * Returns an automaton accepting exactly the infinite words rejected by the given automaton, by
+   * completing it with a sink state and dualising the acceptance condition of the result.
+   *
+   * @param automaton
+   *     the automaton to complement
+   * @param <S>
+   *     the type of the states
+   * @return a complete automaton over states of type {@link java.util.Optional} accepting the
+   *     complement of the language
+   */
   public static <S> Automaton<Optional<S>, ?>
     deterministicComplement(Automaton<S, ?> automaton) {
 
     return deterministicComplement(automaton, EmersonLeiAcceptance.class);
   }
 
+  /**
+   * Completes the given automaton with a sink state and dualises the acceptance condition of the
+   * result, cast to the requested acceptance class.
+   *
+   * <p>The underlying automaton is not determinized, hence the result is only the complement if it
+   * is deterministic.
+   *
+   * @param automaton
+   *     the automaton to complement
+   * @param expectedAcceptance
+   *     the acceptance class of the resulting automaton
+   * @param <S>
+   *     the type of the states
+   * @param <A>
+   *     the acceptance condition of the resulting automaton
+   * @return a complete automaton over states of type {@link java.util.Optional}
+   * @throws IllegalArgumentException
+   *     if the given automaton has several initial states, or if the dual of its acceptance
+   *     condition cannot be represented by {@code expectedAcceptance}
+   * @throws UnsupportedOperationException
+   *     if the dual of the acceptance condition cannot be constructed for {@code
+   *     expectedAcceptance}
+   */
   public static <S, A extends EmersonLeiAcceptance> Automaton<Optional<S>, ? extends A>
     deterministicComplement(Automaton<S, ?> automaton, Class<? extends A> expectedAcceptance) {
 
@@ -130,6 +200,25 @@ public final class BooleanOperations {
       Views.complete(automaton), expectedAcceptance);
   }
 
+  /**
+   * Returns the product of two automaton over a shared set of atomic propositions, accepting an
+   * infinite word if both automata accept it.
+   *
+   * <p>The acceptance conditions are combined into a conjunction of the two conditions over
+   * disjoint acceptance sets.
+   *
+   * @param automaton1
+   *     the first operand
+   * @param automaton2
+   *     the second operand
+   * @param <S1>
+   *     the type of the states of the first automaton
+   * @param <S2>
+   *     the type of the states of the second automaton
+   * @return an automaton over pairs of states accepting the intersection of both languages
+   * @throws IllegalArgumentException
+   *     if the two automata use incompatible sets of atomic propositions
+   */
   public static <S1, S2> Automaton<Pair<S1, S2>, ?>
     intersection(Automaton<S1, ?> automaton1, Automaton<S2, ?> automaton2) {
 
@@ -139,6 +228,18 @@ public final class BooleanOperations {
       automaton2);
   }
 
+  /**
+   * Returns the product of a list of automata over a shared set of atomic propositions, accepting
+   * an infinite word if all operands accept it.
+   *
+   * @param automata
+   *     the operands, which must use compatible sets of atomic propositions
+   * @param <S>
+   *     the type of the states of the operands
+   * @return an automaton over lists of states accepting the intersection of all languages
+   * @throws IllegalArgumentException
+   *     if no shared set of atomic propositions exists
+   */
   public static <S> Automaton<List<S>, ?>
     intersection(List<? extends Automaton<S, ?>> automata) {
 
@@ -147,6 +248,27 @@ public final class BooleanOperations {
       automata);
   }
 
+  /**
+   * Returns the deterministic union of two deterministic automata over a shared set of atomic
+   * propositions, accepting an infinite word if one of the operands accepts it.
+   *
+   * <p>A component whose transition is undefined stays out of the product and forces the rejecting
+   * set of the corresponding operand; an operand whose acceptance condition has no rejecting set is
+   * therefore first given an empty Büchi condition. The returned automaton is only correct for
+   * deterministic operands, which is checked lazily during the exploration.
+   *
+   * @param automaton1
+   *     the first operand
+   * @param automaton2
+   *     the second operand
+   * @param <S1>
+   *     the type of the states of the first automaton
+   * @param <S2>
+   *     the type of the states of the second automaton
+   * @return an automaton over nullable pairs of states accepting the union of both languages
+   * @throws IllegalArgumentException
+   *     if the automata use incompatible sets of atomic propositions or are not deterministic
+   */
   public static <S1, S2> Automaton<NullablePair<S1, S2>, ?>
     deterministicUnion(Automaton<S1, ?> automaton1, Automaton<S2, ?> automaton2) {
 
@@ -181,6 +303,22 @@ public final class BooleanOperations {
       normalizedAutomaton2.acceptance().rejectingSet().orElseThrow());
   }
 
+  /**
+   * Returns the deterministic union of a non-empty list of deterministic automata over a shared set
+   * of atomic propositions, accepting an infinite word if one of the operands accepts it.
+   *
+   * <p>The live components are collected in a map from the index of the operand to its current
+   * state, so that components with an undefined transition simply disappear from the product.
+   *
+   * @param automata
+   *     the operands, which must be deterministic and use compatible sets of atomic propositions
+   * @param <S>
+   *     the type of the states of the operands
+   * @return an automaton over maps from operand index to state accepting the union of all languages
+   * @throws IllegalArgumentException
+   *     if the list is empty, if no shared set of atomic propositions exists, or if an operand is
+   *     not deterministic
+   */
   public static <S> Automaton<Map<Integer, S>, ?>
     deterministicUnion(List<? extends Automaton<S, ?>> automata) {
 

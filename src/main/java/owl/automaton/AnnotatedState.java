@@ -19,6 +19,16 @@
 
 package owl.automaton;
 
+/**
+ * A state of an automaton that was built on top of another automaton and keeps the original state
+ * accessible, so that a strategy or a run of the annotated automaton can be reported in terms of
+ * the underlying one.
+ */
 public interface AnnotatedState<S> {
+  /**
+   * Returns the state of the underlying automaton this state is derived from.
+   *
+   * @return the annotated state
+   */
   S state();
 }

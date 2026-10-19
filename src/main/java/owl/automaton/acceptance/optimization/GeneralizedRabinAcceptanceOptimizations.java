@@ -53,6 +53,15 @@ import owl.automaton.edge.Edge;
 import owl.collections.BitSet2;
 import owl.collections.ImmutableBitSet;
 
+/**
+ * Provides the optimizations that remove redundant colors, pairs and implications from an automaton
+ * with a (generalized) Rabin acceptance condition.
+ *
+ * <p>Every method rewrites the given automaton in place, updating both the colors of its edges and
+ * the acceptance condition, and most of them inspect only the non-transient transitions of the
+ * automaton, so that the automaton should be cleared of dead states beforehand - {@link
+ * AcceptanceOptimizations#transform} performs that step. The class is not instantiable.
+ */
 public final class GeneralizedRabinAcceptanceOptimizations {
   private static final Logger logger = Logger.getLogger(GeneralizedRabinAcceptance.class.getName());
 
@@ -617,6 +626,17 @@ public final class GeneralizedRabinAcceptanceOptimizations {
     assert automaton.acceptance().isWellFormedAutomaton(automaton);
   }
 
+  /**
+   * Merges the Büchi-type pairs of the condition, i.e., the pairs with a single {@code Inf} set
+   * whose {@code Fin} set is never used, into one pair.
+   *
+   * <p>Since the {@code Fin} set of such a pair is irrelevant, all these pairs impose the same
+   * condition and may share a color; the pairs are removed from the acceptance condition and their
+   * {@code Inf} colors are remapped onto the remaining representative pair.
+   *
+   * @param automaton
+   *     the automaton to optimize
+   */
   public static <S> void mergeBuchiTypePairs(
     MutableAutomaton<S, GeneralizedRabinAcceptance> automaton) {
     ImmutableBitSet colours = AutomatonUtil.getAcceptanceSets(automaton);

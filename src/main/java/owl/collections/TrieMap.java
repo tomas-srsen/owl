@@ -30,8 +30,21 @@ import java.util.Map;
  */
 public interface TrieMap<K, V> extends Map<List<K>, V> {
 
+  /**
+   * Tests whether some key of this trie map starts with the given prefix, without enumerating the
+   * stored keys.
+   *
+   * @param prefix
+   *     the sequence of keys to look for
+   * @return true if a stored key has {@code prefix} as a prefix
+   */
   boolean containsKeyWithPrefix(List<?> prefix);
 
+  /**
+   * Returns the immediate subtries of this map, indexed by the first key element of their keys.
+   *
+   * @return a map from the first key element to the corresponding subtrie
+   */
   Map<K, ? extends TrieMap<K, V>> subTries();
 
   /**

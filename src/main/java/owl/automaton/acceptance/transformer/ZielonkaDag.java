@@ -28,21 +28,55 @@ import owl.collections.ImmutableBitSet;
 import owl.logic.propositional.PropositionalFormula;
 import owl.logic.propositional.sat.Solver;
 
+/**
+ * Builds the Zielonka tree of an acceptance condition as a lazily expanded, shared directed acyclic
+ * graph.
+ *
+ * <p>A node is a set of colors. The children of a node are the maximal models of the condition -
+ * or, if the node already satisfies it, of its negation - restricted to the colors of the node,
+ * which yields the alternation between accepting and rejecting levels of the tree.
+ *
+ * <p>Nodes are sorted lexicographically so that the same condition always produces the same graph,
+ * and every computed node is cached.
+ */
 public final class ZielonkaDag {
 
   private final PropositionalFormula<Integer> alpha;
   private final Map<ImmutableBitSet, List<ImmutableBitSet>> dag;
 
+  /**
+   * Creates the DAG for the given acceptance expression.
+   *
+   * @param alpha
+   *     the positive Boolean expression over the acceptance set indices, typically {@link
+   *     owl.automaton.acceptance.EmersonLeiAcceptance#booleanExpression()}
+   */
   public ZielonkaDag(PropositionalFormula<Integer> alpha) {
     this.alpha = alpha;
     this.dag = new HashMap<>();
     this.dag.put(ImmutableBitSet.of(), List.of());
   }
 
+  /**
+   * Returns the acceptance expression the DAG was created for.
+   *
+   * @return the expression of the condition
+   */
   public PropositionalFormula<Integer> alpha() {
     return alpha;
   }
 
+  /**
+   * Returns the children of the given node, computing and caching them on the first request.
+   *
+   * <p>The children are the maximal models of the condition or of its negation, according to
+   * whether the node itself satisfies the condition, restricted to the colors of the node and
+   * sorted lexicographically.
+   *
+   * @param node
+   *     a set of acceptance set indices
+   * @return the children of the node, which alternate in their acceptance
+   */
   public List<ImmutableBitSet> children(ImmutableBitSet node) {
     var children = dag.get(node);
 

@@ -29,6 +29,22 @@ import java.util.stream.IntStream;
 import owl.collections.ImmutableBitSet;
 import owl.logic.propositional.PropositionalFormula;
 
+/**
+ * Represents a generalized Büchi condition, a conjunction of {@code Inf} constraints over
+ * consecutive indices starting at zero.
+ *
+ * <p>An automaton parametrized by a condition type is guaranteed that condition, and a subclass
+ * guarantees a weaker one, so an automaton can be handed to code requiring any of the conditions
+ * that its own one implies, and a construction declares its guarantee through the bound of its type
+ * parameter. The normal forms do not line up by inheritance alone: a generalized Rabin condition
+ * and a parity condition are siblings in the hierarchy and no subclass relation between them
+ * exists, so {@link owl.automaton.acceptance.OmegaAcceptanceCast} rewrites both the condition and
+ * the colors of an automaton when another view is requested.
+ *
+ * <p>The class is sealed and permits only {@link owl.automaton.acceptance.AllAcceptance} and {@link
+ * owl.automaton.acceptance.BuchiAcceptance}, so an instance over several acceptance sets is the
+ * most specific representation available for such a condition.
+ */
 public sealed class GeneralizedBuchiAcceptance extends EmersonLeiAcceptance
   permits AllAcceptance, BuchiAcceptance {
 
@@ -36,6 +52,17 @@ public sealed class GeneralizedBuchiAcceptance extends EmersonLeiAcceptance
     super(size);
   }
 
+  /**
+   * Creates the generalized Büchi condition over the requested number of acceptance sets.
+   *
+   * @param size
+   *     the number of acceptance sets
+   * @return {@link owl.automaton.acceptance.AllAcceptance#INSTANCE} for {@code size} zero, {@link
+   *     owl.automaton.acceptance.BuchiAcceptance#INSTANCE} for one, and a condition over {@code
+   *     size} acceptance sets otherwise
+   * @throws IllegalArgumentException
+   *     if {@code size} is negative
+   */
   public static GeneralizedBuchiAcceptance of(int size) {
     return switch (size) {
       case 0 -> AllAcceptance.INSTANCE;
@@ -44,6 +71,17 @@ public sealed class GeneralizedBuchiAcceptance extends EmersonLeiAcceptance
     };
   }
 
+  /**
+   * Recognizes a generalized Büchi condition in the given formula.
+   *
+   * <p>The formula has to be a conjunction of distinct, positive variables covering the indices
+   * from zero upwards without a gap; nested and negated operands are rejected.
+   *
+   * @param formula
+   *     a Boolean expression over the acceptance set indices
+   * @return the recognized condition, or {@link java.util.Optional#empty()} if the formula is not a
+   *     generalized Büchi condition
+   */
   public static Optional<? extends GeneralizedBuchiAcceptance> ofPartial(
     PropositionalFormula<Integer> formula) {
 

@@ -22,9 +22,21 @@ package owl.automaton.edge;
 import java.util.Set;
 import owl.collections.Collections3;
 
+/**
+ * Provides operations on sets of {@link owl.automaton.edge.Edge}s.
+ *
+ * <p>The class is not instantiable.
+ */
 public final class Edges {
   private Edges() {}
 
+  /**
+   * Returns the states that the given edges point to.
+   *
+   * @param edges
+   *     a set of edges
+   * @return the successors of the edges, without duplicates
+   */
   public static <S> Set<S> successors(Set<Edge<S>> edges) {
     return Collections3.transformSet(edges, Edge::successor);
   }

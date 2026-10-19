@@ -159,8 +159,18 @@ public sealed abstract class ImmutableBitSet
     return Large.of(elements);
   }
 
+  /**
+   * Returns the smallest element of this set.
+   *
+   * @return the smallest element, or an empty {@link java.util.OptionalInt} if this set is empty
+   */
   public abstract OptionalInt first();
 
+  /**
+   * Returns the largest element of this set.
+   *
+   * @return the largest element, or an empty {@link java.util.OptionalInt} if this set is empty
+   */
   public abstract OptionalInt last();
 
   /**
@@ -184,6 +194,13 @@ public sealed abstract class ImmutableBitSet
   @Override
   public abstract boolean isEmpty();
 
+  /**
+   * Tests whether the given element is contained in this set.
+   *
+   * @param element
+   *     the element to look for
+   * @return true if this set contains {@code element}
+   */
   public abstract boolean contains(int element);
 
   @Override
@@ -196,6 +213,13 @@ public sealed abstract class ImmutableBitSet
     return false;
   }
 
+  /**
+   * Tests whether this set contains every element of the given bit set.
+   *
+   * @param set
+   *     the set of elements to test
+   * @return true if every element of {@code set} is contained in this set
+   */
   public abstract boolean containsAll(BitSet set);
 
   @Override
@@ -211,11 +235,27 @@ public sealed abstract class ImmutableBitSet
     return super.containsAll(c);
   }
 
+  /**
+   * Returns a sequential stream over the elements of this set, in increasing order.
+   *
+   * @return a stream of the contained elements
+   */
   @Override
   public abstract Stream<Integer> stream();
 
+  /**
+   * Returns a sequential stream over the elements of this set, in increasing order, without boxing
+   * them.
+   *
+   * @return an {@link java.util.stream.IntStream} of the contained elements
+   */
   public abstract IntStream intStream();
 
+  /**
+   * Returns an iterator over the elements of this set, in increasing order, without boxing them.
+   *
+   * @return an unmodifiable primitive iterator over the contained elements
+   */
   public abstract PrimitiveIterator.OfInt intIterator();
 
   @Override
@@ -227,8 +267,21 @@ public sealed abstract class ImmutableBitSet
     }
   }
 
+  /**
+   * Applies the given action to every element of this set, in increasing order.
+   *
+   * @param action
+   *     the action applied to each element
+   */
   public abstract void forEach(IntConsumer action);
 
+  /**
+   * Sets every element of this set in the given target bit set, leaving its other bits untouched.
+   *
+   * @param target
+   *     the bit set to modify
+   * @return the target bit set, for chaining
+   */
   public abstract BitSet copyInto(BitSet target);
 
   public final ImmutableBitSet union(Collection<Integer> that) {

@@ -69,6 +69,16 @@ public interface Automaton<S, A extends EmersonLeiAcceptance> {
    */
   A acceptance();
 
+  /**
+   * Returns the atomic propositions that are interpreted on the valuations labelling the
+   * transitions of this automaton.
+   *
+   * <p>The order of the list fixes how a {@link java.util.BitSet} valuation is read: its {@code
+   * i}-th bit stands for the {@code i}-th atomic proposition, and only sets produced by {@link
+   * #factory()} may be used to query transitions. The list contains no duplicates.
+   *
+   * @return the ordered list of atomic propositions of this automaton
+   */
   List<String> atomicPropositions();
 
   /**
@@ -255,6 +265,19 @@ public interface Automaton<S, A extends EmersonLeiAcceptance> {
 
   // Properties
 
+  /**
+   * Checks a structural property of this automaton, as defined by the constants of {@link
+   * Property}.
+   *
+   * <p>The default implementation explores the whole automaton: completeness and determinism are
+   * derived from the state sets computed by {@link AutomatonUtil}, and {@code LIMIT_DETERMINISTIC}
+   * is answered by attempting a split of the automaton with {@link AutomatonUtil}. Implementations
+   * that cache their transition relation override this method and memoize the computed answers.
+   *
+   * @param property
+   *     the property to check
+   * @return true if this automaton satisfies the given property
+   */
   default boolean is(Property property) {
     switch (property) {
       case COMPLETE:
@@ -280,6 +303,12 @@ public interface Automaton<S, A extends EmersonLeiAcceptance> {
     }
   }
 
+  /**
+   * The structural properties of an automaton that can be queried by {@link
+   * Automaton#is(Property)}.
+   *
+   * <p>Each constant defines its own notion in its documentation.
+   */
   enum Property {
 
     /**

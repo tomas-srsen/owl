@@ -391,6 +391,27 @@ public final class Collections3 {
     return transformMap(map, transformer, BddSet::union);
   }
 
+  /**
+   * Returns a map whose keys are transformed by the given function, merging the values of all keys
+   * that become equal.
+   *
+   * <p>The result is an immutable map if it has at most one entry, and the given map is not
+   * modified.
+   *
+   * @param map
+   *     the map to transform
+   * @param transformer
+   *     the function mapping every key onto its new value
+   * @param valueMerger
+   *     the function combining the values of colliding keys
+   * @param <K1>
+   *     the type of the original keys
+   * @param <K2>
+   *     the type of the new keys
+   * @param <V>
+   *     the type of the values
+   * @return the transformed map
+   */
   public static <K1, K2, V> Map<K2, V> transformMap(Map<K1, V> map, Function<K1, K2> transformer,
     BiFunction<? super V, ? super V, ? extends V> valueMerger) {
     Map<K2, V> transformedMap = new HashMap<>();

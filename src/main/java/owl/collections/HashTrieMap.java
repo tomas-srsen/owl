@@ -58,12 +58,26 @@ public class HashTrieMap<K,V> extends AbstractMap<List<K>, V> implements TrieMap
 
   // Implement Trie methods.
 
+  /**
+   * Tests whether some key of this map starts with the given prefix, without enumerating the stored
+   * keys.
+   *
+   * @param prefix
+   *     the sequence of keys to look for
+   * @return true if a stored key has {@code prefix} as a prefix
+   */
   @Override
   public boolean containsKeyWithPrefix(List<?> prefix) {
     var subTrie = subTrieIfPresent(prefix);
     return subTrie != null && !subTrie.isEmpty();
   }
 
+  /**
+   * Returns the immediate subtries of this map, indexed by the first key element of their keys. The
+   * subtries are views, so changes to them affect this map.
+   *
+   * @return a map from the first key element to the corresponding subtrie
+   */
   @Override
   public Map<K, ? extends TrieMap<K, V>> subTries() {
     return Collections.unmodifiableMap(map);

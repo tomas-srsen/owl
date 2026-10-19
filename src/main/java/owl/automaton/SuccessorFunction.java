@@ -27,6 +27,15 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import owl.automaton.edge.Edge;
 
+/**
+ * A function mapping a state onto its successors, used by the automaton algorithms instead of a
+ * full automaton interface.
+ *
+ * <p>The static factory {@link #of(java.util.function.Function)} adapts an arbitrary function, and
+ * {@code filter} restricts the successors of an automaton to a given set of states, optionally
+ * requiring the edges to satisfy a predicate. States outside that set have no successors in the
+ * filtered function, so no exception is raised for them.
+ */
 @FunctionalInterface
 public interface SuccessorFunction<S> extends Function<S, Collection<S>> {
 
@@ -72,6 +81,15 @@ public interface SuccessorFunction<S> extends Function<S, Collection<S>> {
     };
   }
 
+  /**
+   * Adapts an arbitrary function into a successor function.
+   *
+   * @param successorFunction
+   *     the function computing the successors of a state
+   * @param <S>
+   *     the type of the states
+   * @return a successor function applying the given function
+   */
   static <S> SuccessorFunction<S> of(Function<S, ? extends Collection<S>> successorFunction) {
     return successorFunction::apply;
   }

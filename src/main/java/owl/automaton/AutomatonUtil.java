@@ -42,10 +42,27 @@ import owl.automaton.edge.Edge;
 import owl.bdd.BddSet;
 import owl.collections.ImmutableBitSet;
 
+/**
+ * Static utilities that inspect the structure of an automaton: the states which are incomplete or
+ * nondeterministic, the acceptance sets occurring on transitions, the split into the initial and
+ * the accepting component of a limit-deterministic automaton, and a budgeted test of the state-set
+ * size.
+ *
+ * <p>All methods explore the automaton completely and treat it as immutable.
+ */
 public final class AutomatonUtil {
 
   private AutomatonUtil() {}
 
+  /**
+   * Applies the given action to every edge whose source and destination lie in the same non-
+   * transient strongly connected component.
+   *
+   * @param automaton
+   *     the automaton to traverse
+   * @param action
+   *     the action to apply to each source state and edge of a non-transient component
+   */
   public static <S> void forEachNonTransientEdge(Automaton<S, ?> automaton,
     BiConsumer<S, Edge<S>> action) {
     List<Set<S>> sccs = SccDecomposition.of(automaton).sccsWithoutTransient();
@@ -88,6 +105,16 @@ public final class AutomatonUtil {
     return incompleteStates;
   }
 
+  /**
+   * Computes the states that have two distinct successors under some valuation, exploring the whole
+   * automaton.
+   *
+   * @param automaton
+   *     the automaton to inspect
+   * @param <S>
+   *     the type of the states
+   * @return the set of states whose transition relation is nondeterministic
+   */
   public static <S> Set<S> getNondeterministicStates(Automaton<S, ?> automaton) {
     Set<S> nondeterministicStates = new HashSet<>();
 
@@ -154,11 +181,31 @@ public final class AutomatonUtil {
     return Optional.of(LimitDeterministicGeneralizedBuchiAutomaton.of(automaton, initialComponent));
   }
 
+  /**
+   * The result of splitting a generalized Büchi automaton into an initial and an accepting
+   * component, i.e., a witness that the automaton is limit-deterministic.
+   *
+   * <p>The initial component consists of the states that cannot reach an accepting cycle, and every
+   * accepting run visits it only finitely often. Instances are created by {@link
+   * AutomatonUtil#ldbaSplit(Automaton)}, which only returns one if the accepting component is semi-
+   * deterministic, and are compared by value.
+   */
   @AutoValue
   public abstract static class
     LimitDeterministicGeneralizedBuchiAutomaton<S, B extends GeneralizedBuchiAcceptance> {
+    /**
+     * Returns the automaton of the split, i.e., the original automaton with the generalized Büchi
+     * acceptance condition.
+     *
+     * @return the automaton consisting of both components
+     */
     public abstract Automaton<S, B> automaton();
 
+    /**
+     * Returns the states belonging to the initial component of the split.
+     *
+     * @return the set of states of the initial component
+     */
     public abstract Set<S> initialComponent();
 
     public static <S, B extends GeneralizedBuchiAcceptance>
@@ -169,6 +216,23 @@ public final class AutomatonUtil {
     }
   }
 
+  /**
+   * Tests whether at most the given number of distinct states are reachable from the initial
+   * states, giving up as soon as the budget is exceeded.
+   *
+   * <p>Automata extending {@link AbstractMemoizingAutomaton} are handled by the more efficient
+   * overload.
+   *
+   * @param automaton
+   *     the automaton to explore
+   * @param numberOfStates
+   *     the maximal number of states that may be visited
+   * @param <S>
+   *     the type of the states
+   * @return true if the automaton has at most {@code numberOfStates} reachable states
+   * @throws IllegalArgumentException
+   *     if the budget is negative
+   */
   public static <S> boolean isLessOrEqual(Automaton<S, ?> automaton, int numberOfStates) {
     if (automaton instanceof AbstractMemoizingAutomaton) {
       return isLessOrEqual((AbstractMemoizingAutomaton<?, ?>) automaton, numberOfStates);
@@ -197,6 +261,23 @@ public final class AutomatonUtil {
     return true;
   }
 
+  /**
+   * Tests whether at most the given number of distinct states are reachable from the initial states
+   * of a memoizing automaton.
+   *
+   * <p>The work list is ordered so that states whose transition tree is already memoized are
+   * explored first, which avoids exploring more of the automaton than necessary.
+   *
+   * @param automaton
+   *     the automaton to explore
+   * @param numberOfStates
+   *     the maximal number of states that may be visited
+   * @param <S>
+   *     the type of the states
+   * @return true if the automaton has at most {@code numberOfStates} reachable states
+   * @throws IllegalArgumentException
+   *     if the budget is negative
+   */
   public static <S> boolean isLessOrEqual(
     AbstractMemoizingAutomaton<S, ?> automaton, int numberOfStates) {
 

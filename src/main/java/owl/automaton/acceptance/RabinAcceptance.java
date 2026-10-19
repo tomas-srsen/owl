@@ -46,6 +46,14 @@ public final class RabinAcceptance extends GeneralizedRabinAcceptance {
     }
   }
 
+  /**
+   * Creates the Rabin condition over {@code count} pairs, numbering their indices from zero
+   * onwards.
+   *
+   * @param count
+   *     the number of Rabin pairs
+   * @return a condition with {@code count} pairs, rejecting every run for {@code count} zero
+   */
   public static RabinAcceptance of(int count) {
     List<RabinPair> pairs = new ArrayList<>(count);
     for (int index = 0; index < count; index++) {
@@ -54,14 +62,45 @@ public final class RabinAcceptance extends GeneralizedRabinAcceptance {
     return new RabinAcceptance(pairs);
   }
 
+  /**
+   * Creates the Rabin condition over the given pairs.
+   *
+   * @param pairs
+   *     the pairs, each consisting of one {@code Fin} and one directly following {@code Inf} index
+   * @return a condition with the given pairs
+   * @throws IllegalArgumentException
+   *     if a pair has more than one {@code Inf} set or the indices are not consecutive
+   */
   public static RabinAcceptance of(List<RabinPair> pairs) {
     return new RabinAcceptance(pairs);
   }
 
+  /**
+   * Creates the Rabin condition over the given pairs.
+   *
+   * @param pairs
+   *     the pairs, each consisting of one {@code Fin} and one directly following {@code Inf} index
+   * @return a condition with the given pairs
+   * @throws IllegalArgumentException
+   *     if a pair has more than one {@code Inf} set or the indices are not consecutive
+   */
   public static RabinAcceptance of(RabinPair... pairs) {
     return of(List.of(pairs));
   }
 
+  /**
+   * Recognizes a Rabin condition in the given formula.
+   *
+   * <p>The formula has to be a disjunction of conjunctions of one negated and exactly one positive
+   * variable over consecutive indices, so that the {@code Fin} index is even and directly followed
+   * by its {@code Inf} index. A disjunct without a {@code Fin} literal is rejected, even though the
+   * parent class accepts such a pair.
+   *
+   * @param formula
+   *     a Boolean expression over the acceptance set indices
+   * @return the recognized condition, or {@link java.util.Optional#empty()} if the formula is not a
+   *     Rabin condition
+   */
   public static Optional<RabinAcceptance> ofPartial(PropositionalFormula<Integer> formula) {
 
     BitSet seenSets = new BitSet();
@@ -118,10 +157,21 @@ public final class RabinAcceptance extends GeneralizedRabinAcceptance {
     return List.of(pairs.size());
   }
 
+  /**
+   * Builds a Rabin condition pair by pair, allocating one {@code Fin} and one {@code Inf} index per
+   * pair.
+   *
+   * <p>The builder is mutable and not intended for reuse after {@link #build()}.
+   */
   public static final class Builder {
     private final List<RabinPair> pairs = new ArrayList<>(); // NOPMD
     private int sets = 0;
 
+    /**
+     * Appends a pair with a single {@code Inf} set directly after the indices used so far.
+     *
+     * @return the newly created pair
+     */
     public RabinPair add() {
       RabinPair pair = new RabinPair(sets, sets + 1);
       pairs.add(pair);
@@ -129,6 +179,11 @@ public final class RabinAcceptance extends GeneralizedRabinAcceptance {
       return pair;
     }
 
+    /**
+     * Creates the condition over the pairs added so far.
+     *
+     * @return a Rabin condition with the added pairs
+     */
     public RabinAcceptance build() {
       return of(pairs);
     }

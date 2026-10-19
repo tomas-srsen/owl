@@ -96,14 +96,48 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
     return Optional.of(ImmutableBitSet.copyOf(set));
   }
 
+  /**
+   * Creates the generalized Rabin condition over the given pairs.
+   *
+   * @param pairs
+   *     the pairs, ordering their indices as in the HOA format
+   * @return a condition with the given pairs
+   * @throws IllegalArgumentException
+   *     if a pair does not directly follow its predecessor or its {@code Fin} index exceeds its
+   *     {@code Inf} index
+   */
   public static GeneralizedRabinAcceptance of(RabinPair... pairs) {
     return of(List.of(pairs));
   }
 
+  /**
+   * Creates the generalized Rabin condition over the given pairs.
+   *
+   * @param pairs
+   *     the pairs, ordering their indices as in the HOA format
+   * @return a condition with the given pairs
+   * @throws IllegalArgumentException
+   *     if a pair does not directly follow its predecessor or its {@code Fin} index exceeds its
+   *     {@code Inf} index
+   */
   public static GeneralizedRabinAcceptance of(List<RabinPair> pairs) {
     return new GeneralizedRabinAcceptance(List.copyOf(pairs));
   }
 
+  /**
+   * Recognizes a generalized Rabin condition in the given expression.
+   *
+   * <p>The expression has to be a disjunction of conjunctions of distinct positive variables and at
+   * most one negated variable, the {@code Fin} index, over consecutive indices starting at zero.
+   * Nested operands, a missing or repeated {@code Fin} index, a gap between the {@code Fin} index
+   * and the first {@code Inf} index, and a disjunct whose {@code Inf} indices are not consecutive
+   * are rejected.
+   *
+   * @param expression
+   *     a Boolean expression over the acceptance set indices
+   * @return the recognized condition, or {@link java.util.Optional#empty()} if the expression is
+   *     not a generalized Rabin condition
+   */
   public static Optional<? extends GeneralizedRabinAcceptance> ofPartial(
     PropositionalFormula<Integer> expression) {
 
@@ -201,6 +235,19 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
     return pairs;
   }
 
+  /**
+   * Creates a condition without the acceptance sets satisfying {@code predicate}, shifting the
+   * remaining indices down so that they stay consecutive.
+   *
+   * <p>A pair is dropped entirely when its {@code Fin} index is removed, otherwise only its removed
+   * {@code Inf} indices vanish.
+   *
+   * @param predicate
+   *     tests whether the index of an acceptance set is to be removed
+   * @return a condition over the remaining indices, of type {@link
+   *     owl.automaton.acceptance.RabinAcceptance} if every remaining pair has a single {@code Inf}
+   *     set
+   */
   public GeneralizedRabinAcceptance filter(IntPredicate predicate) {
     List<RabinPair> newPairs = new ArrayList<>(pairs.size());
     int removedIndices = 0;
@@ -234,6 +281,15 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
   }
 
   // All indices in the interval ]finIndex, infIndex] are considered inf.
+  /**
+   * One pair of a generalized Rabin condition, given by the index of its {@code Fin} set and the
+   * highest index of its {@code Inf} sets.
+   *
+   * <p>All indices in the interval {@code (finIndex, infIndex]} are {@code Inf} indices of the
+   * pair, so a pair may have no {@code Inf} set at all and then only requires its {@code Fin} set
+   * to be seen finitely often. Pairs are immutable and compared lexicographically by their two
+   * indices.
+   */
   public record RabinPair(@Nonnegative int finIndex, @Nonnegative int infIndex)
     implements Comparable<RabinPair> {
 
@@ -242,18 +298,51 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
       checkArgument(infIndex >= finIndex);
     }
 
+    /**
+     * Creates the pair over the given {@code Fin} index and a single {@code Inf} set.
+     *
+     * @param finIndex
+     *     the index of the {@code Fin} set
+     * @return a pair whose {@code Inf} index is {@code finIndex + 1}
+     */
     public static RabinPair of(@Nonnegative int finIndex) {
       return ofGeneralized(finIndex, 1);
     }
 
+    /**
+     * Creates the pair over the given {@code Fin} index and the requested number of consecutive
+     * {@code Inf} sets.
+     *
+     * @param finIndex
+     *     the index of the {@code Fin} set
+     * @param infSets
+     *     the number of {@code Inf} sets, may be zero
+     * @return a pair ending at index {@code finIndex + infSets}
+     */
     public static RabinPair ofGeneralized(@Nonnegative int finIndex, @Nonnegative int infSets) {
       return new RabinPair(finIndex, finIndex + infSets);
     }
 
+    /**
+     * Tests whether the given set of indices contains the {@code Fin} index or an {@code Inf} index
+     * of this pair.
+     *
+     * @param indices
+     *     the set of indices to test
+     * @return true if the set intersects the indices of this pair
+     */
     public boolean contains(ImmutableBitSet indices) {
       return !indices.copyInto(new BitSet()).get(finIndex, infIndex + 1).isEmpty();
     }
 
+    /**
+     * Tests whether the given edge carries the {@code Fin} index or an {@code Inf} index of this
+     * pair.
+     *
+     * @param edge
+     *     the edge to test
+     * @return true if the colors of the edge intersect the indices of this pair
+     */
     public boolean contains(Edge<?> edge) {
       return edge.colours().contains(finIndex) || containsInfinite(edge);
     }
@@ -278,11 +367,23 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
       return false;
     }
 
+    /**
+     * Passes the {@code Fin} index and every {@code Inf} index of this pair to the given action.
+     *
+     * @param action
+     *     the consumer receiving the indices
+     */
     public void forEachIndex(IntConsumer action) {
       action.accept(finIndex);
       forEachInfSet(action);
     }
 
+    /**
+     * Passes every {@code Inf} index of this pair to the given action, in increasing order.
+     *
+     * @param action
+     *     the consumer receiving the indices
+     */
     public void forEachInfSet(IntConsumer action) {
       for (int i = finIndex + 1; i <= infIndex; i++) {
         action.accept(i);
@@ -300,34 +401,78 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
       return Conjunction.of(conjuncts);
     }
 
+    /**
+     * Returns the index of the {@code Fin} set of this pair.
+     *
+     * @return the {@code Fin} index
+     */
     @Nonnegative
     public int finSet() {
       return finIndex;
     }
 
+    /**
+     * Returns the index of the {@code number}-th {@code Inf} set of this pair, counted from zero.
+     *
+     * <p>The bound is checked by an {@code assert} and therefore disabled in production.
+     *
+     * @param number
+     *     the position of the {@code Inf} set within the pair
+     * @return the index of that {@code Inf} set
+     */
     @Nonnegative
     public int infSet(int number) {
       assert finIndex + number < infIndex;
       return finIndex + 1 + number;
     }
 
+    /**
+     * Returns the number of {@code Inf} sets of this pair.
+     *
+     * @return the number of {@code Inf} sets, zero for a pair consisting of a {@code Fin} set only
+     */
     @Nonnegative
     public int infSetCount() {
       return infIndex - finIndex;
     }
 
+    /**
+     * Tests whether this pair has at least one {@code Inf} set.
+     *
+     * @return true if {@link #infSetCount()} is positive
+     */
     public boolean hasInfSet() {
       return infSetCount() > 0;
     }
 
+    /**
+     * Returns the indices of the {@code Inf} sets of this pair, in increasing order.
+     *
+     * @return a stream over the {@code Inf} indices of this pair
+     */
     public IntStream infSetStream() {
       return IntStream.rangeClosed(finIndex + 1, infIndex);
     }
 
+    /**
+     * Tests whether the given index is an {@code Inf} index of this pair.
+     *
+     * @param i
+     *     the index to test
+     * @return true if {@code i} is greater than the {@code Fin} index and at most the highest
+     *     {@code Inf} index
+     */
     public boolean isInfinite(int i) {
       return finIndex < i && i <= infIndex;
     }
 
+    /**
+     * Returns the index of the only {@code Inf} set of this pair.
+     *
+     * @return the {@code Inf} index
+     * @throws IllegalStateException
+     *     if this pair has no or more than one {@code Inf} set
+     */
     public int infSet() {
       checkState(infSetCount() == 1);
       return infIndex;
@@ -357,10 +502,24 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
     }
   }
 
+  /**
+   * Builds a generalized Rabin condition pair by pair, allocating the indices in the order required
+   * by the parent condition.
+   *
+   * <p>The builder is mutable and not intended for reuse after {@link #build()}.
+   */
   public static final class Builder {
     private final List<RabinPair> pairs = new ArrayList<>();
     private int sets = 0;
 
+    /**
+     * Appends a pair with the given number of {@code Inf} sets directly after the indices used so
+     * far.
+     *
+     * @param infSets
+     *     the number of {@code Inf} sets of the new pair
+     * @return the newly created pair
+     */
     public RabinPair add(@Nonnegative int infSets) {
       RabinPair pair = new RabinPair(sets, sets + infSets);
       pairs.add(pair);
@@ -368,6 +527,11 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
       return pair;
     }
 
+    /**
+     * Creates the condition over the pairs added so far.
+     *
+     * @return a generalized Rabin condition with the added pairs
+     */
     public GeneralizedRabinAcceptance build() {
       return of(pairs);
     }

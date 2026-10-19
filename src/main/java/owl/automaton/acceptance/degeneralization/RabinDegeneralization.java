@@ -50,10 +50,39 @@ import owl.automaton.edge.Edge;
 import owl.bdd.BddSet;
 import owl.collections.ImmutableBitSet;
 
+/**
+ * Transforms an automaton with a generalized Rabin acceptance condition into an automaton with a
+ * Rabin acceptance condition.
+ *
+ * <p>For every strongly connected component, the construction guesses for each generalized pair
+ * whose {@code Inf} sets all occur in the component the order in which they are visited, and
+ * records in the state which {@code Inf} set it awaits next; the corresponding Rabin pair is marked
+ * only once the awaited order wrapped around, and entering the {@code Fin} set of a pair restarts
+ * the wait. A pair without an {@code Inf} set becomes a Rabin pair whose {@code Inf} set collects
+ * the transitions avoiding its {@code Fin} set.
+ *
+ * <p>The components are explored one by one, and only the bottom strongly connected component of an
+ * exploration represents its component while the states outside it are removed again. Transient
+ * states track nothing and their edges are re-attached at the end without acceptance marks.
+ */
 public final class RabinDegeneralization {
 
   private RabinDegeneralization() {}
 
+  /**
+   * Degeneralizes the given automaton into one with a Rabin acceptance condition.
+   *
+   * <p>An automaton whose condition already is a Rabin condition is returned as a view through
+   * {@link owl.automaton.acceptance.OmegaAcceptanceCast#cast(owl.automaton.Automaton,
+   * java.lang.Class)}. Otherwise the result is a fully explored automaton whose states are {@link
+   * DegeneralizedRabinState}s.
+   *
+   * @param automaton
+   *     the automaton to degeneralize
+   * @param <S>
+   *     the state type
+   * @return an automaton with one Rabin pair per generalized pair of the given condition
+   */
   public static <S> Automaton<?, ? extends RabinAcceptance> degeneralize(
     Automaton<S, ? extends GeneralizedRabinAcceptance> automaton) {
     if (automaton.acceptance() instanceof RabinAcceptance) {
@@ -285,8 +314,21 @@ public final class RabinDegeneralization {
     return resultAutomaton;
   }
 
+  /**
+   * A state of the degeneralized automaton, consisting of a state of the original automaton and,
+   * for every generalized pair that can accept in the component of the state, the index of the
+   * {@code Inf} set the construction currently awaits.
+   *
+   * <p>The awaited indices are relative to the pair and are not part of the acceptance condition.
+   * Instances are immutable value types with a memoized hash code.
+   */
   @AutoValue
   public abstract static class DegeneralizedRabinState<S> implements AnnotatedState<S> {
+    /**
+     * Returns the state of the backing automaton this state corresponds to.
+     *
+     * @return the annotated state
+     */
     @Override
     public abstract S state();
 

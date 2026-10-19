@@ -31,9 +31,36 @@ import javax.annotation.Nonnegative;
 import owl.collections.ImmutableBitSet;
 import owl.logic.propositional.PropositionalFormula;
 
+/**
+ * Represents a parity condition, an acceptance condition that inspects the priorities of the colors
+ * seen infinitely often and accepts according to the {@link Parity} it was created for.
+ *
+ * <p>An automaton parametrized by a condition type is guaranteed that condition, and a subclass
+ * guarantees a weaker one, so an automaton can be handed to code requiring any of the conditions
+ * that its own one implies, and a construction declares its guarantee through the bound of its type
+ * parameter. The normal forms do not line up by inheritance alone: a generalized Rabin condition
+ * and a parity condition are siblings in the hierarchy and no subclass relation between them
+ * exists, so {@link owl.automaton.acceptance.OmegaAcceptanceCast} rewrites both the condition and
+ * the colors of an automaton when another view is requested.
+ *
+ * <p>The class is final and the number of acceptance sets is the number of priorities, ranging from
+ * zero to just below {@link #acceptanceSets()}. Since {@link AllAcceptance} and {@link
+ * BuchiAcceptance} belong to another branch of the hierarchy, {@link OmegaAcceptanceCast} is needed
+ * to view an automaton with one of them as a parity automaton.
+ */
 public final class ParityAcceptance extends EmersonLeiAcceptance {
   private final Parity parity;
 
+  /**
+   * Creates the parity condition over the given number of priorities.
+   *
+   * @param colours
+   *     the number of priorities, i.e., acceptance sets
+   * @param parity
+   *     the variant of the condition deciding which priorities are accepting
+   * @throws IllegalArgumentException
+   *     if {@code colours} is negative
+   */
   public ParityAcceptance(@Nonnegative int colours, Parity parity) {
     super(colours);
     this.parity = parity;
@@ -75,18 +102,44 @@ public final class ParityAcceptance extends EmersonLeiAcceptance {
     }
   }
 
+  /**
+   * Returns the variant of the parity condition.
+   *
+   * @return the parity of this condition
+   */
   public Parity parity() {
     return parity;
   }
 
+  /**
+   * Creates a condition over the same number of priorities but the given parity.
+   *
+   * @param parity
+   *     the parity of the new condition
+   * @return a new parity condition
+   */
   public ParityAcceptance withParity(Parity parity) {
     return new ParityAcceptance(acceptanceSets(), parity);
   }
 
+  /**
+   * Creates the parity condition that rejects exactly the runs this condition accepts, by flipping
+   * even and odd.
+   *
+   * <p>The number of priorities is unchanged.
+   *
+   * @return the complementing parity condition
+   */
   public ParityAcceptance complement() {
     return new ParityAcceptance(acceptanceSets(), parity.flipEven());
   }
 
+  /**
+   * Tests whether a run that never uses a color is accepting, which is the case for {@link
+   * Parity#MIN_EVEN} and {@link Parity#MAX_ODD}.
+   *
+   * @return true if the empty set of indices is accepting
+   */
   public boolean emptyIsAccepting() {
     return parity == Parity.MIN_EVEN || parity == Parity.MAX_ODD;
   }
@@ -124,6 +177,15 @@ public final class ParityAcceptance extends EmersonLeiAcceptance {
     return parity.isAccepting(priority);
   }
 
+  /**
+   * Creates a condition with the same parity over the given number of priorities.
+   *
+   * @param colours
+   *     the number of priorities of the new condition
+   * @return a new parity condition
+   * @throws IllegalArgumentException
+   *     if {@code colours} is negative
+   */
   public ParityAcceptance withAcceptanceSets(@Nonnegative int colours) {
     return new ParityAcceptance(colours, parity);
   }
@@ -139,10 +201,27 @@ public final class ParityAcceptance extends EmersonLeiAcceptance {
     return (31 * (31 + acceptanceSets())) + parity.hashCode();
   }
 
+  /**
+   * The variant of a parity condition, determined by whether the highest or the lowest priority
+   * seen infinitely often decides acceptance and whether even or odd priorities are accepting.
+   *
+   * <p>Flipping the parity of the accepting priorities yields the condition rejecting exactly the
+   * runs the original one accepts, which is what {@link ParityAcceptance#complement()} does,
+   * whereas flipping the inspected end of the priority range does not complement a condition.
+   */
   @SuppressWarnings("MethodReturnAlwaysConstant")
   public enum Parity {
     MIN_EVEN, MIN_ODD, MAX_EVEN, MAX_ODD;
 
+    /**
+     * Returns the parity variant described by the two flags.
+     *
+     * @param max
+     *     true if the highest rather than the lowest priority decides acceptance
+     * @param even
+     *     true if even rather than odd priorities are accepting
+     * @return the corresponding parity variant
+     */
     @SuppressWarnings("BooleanParameter")
     public static Parity of(boolean max, boolean even) {
       if (max && even) {
@@ -160,6 +239,11 @@ public final class ParityAcceptance extends EmersonLeiAcceptance {
       return MIN_ODD;
     }
 
+    /**
+     * Returns the parity variant that inspects the other end of the priority range.
+     *
+     * @return this variant with {@link #max()} inverted
+     */
     public Parity flipMax() {
       return switch (this) {
         case MIN_ODD -> MAX_ODD;
@@ -169,6 +253,11 @@ public final class ParityAcceptance extends EmersonLeiAcceptance {
       };
     }
 
+    /**
+     * Returns the parity variant that accepts the other priority parity.
+     *
+     * @return this variant with {@link #even()} inverted
+     */
     public Parity flipEven() {
       return switch (this) {
         case MIN_ODD -> MIN_EVEN;
@@ -178,18 +267,39 @@ public final class ParityAcceptance extends EmersonLeiAcceptance {
       };
     }
 
+    /**
+     * Tests whether even priorities are accepting.
+     *
+     * @return true for {@link #MIN_EVEN} and {@link #MAX_EVEN}
+     */
     public boolean even() {
       return equals(MIN_EVEN) || equals(MAX_EVEN);
     }
 
+    /**
+     * Tests whether the highest rather than the lowest priority seen infinitely often decides
+     * acceptance.
+     *
+     * @return true for {@link #MAX_EVEN} and {@link #MAX_ODD}
+     */
     public boolean max() {
       return equals(MAX_EVEN) || equals(MAX_ODD);
     }
 
+    /**
+     * Returns {@code even} or {@code odd}, the name of this parity as used by the HOA output.
+     *
+     * @return the string describing {@link #even()}
+     */
     public String evenString() {
       return even() ? "even" : "odd";
     }
 
+    /**
+     * Returns {@code max} or {@code min}, the name of this parity as used by the HOA output.
+     *
+     * @return the string describing {@link #max()}
+     */
     public String maxString() {
       return max() ? "max" : "min";
     }

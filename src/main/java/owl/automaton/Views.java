@@ -53,11 +53,34 @@ import owl.collections.ImmutableBitSet;
 import owl.collections.Numbering;
 import owl.collections.Pair;
 
+/**
+ * Provides on-the-fly views on automata that change the initial states, add a sink state, filter
+ * states and edges, relabel or quotient states, and convert parity acceptance conditions.
+ *
+ * <p>Every method returns an automaton that queries its backing automaton lazily and does not copy
+ * it, so the backing automaton must not be modified while the view is in use.
+ */
 public final class Views {
 
   private Views() {
   }
 
+  /**
+   * Returns a complete view on the given automaton in which every missing transition leads to a
+   * sink state, represented by {@link java.util.Optional#empty()} and looping to itself.
+   *
+   * <p>If the acceptance condition of the automaton has no rejecting acceptance set, all acceptance
+   * sets are dropped from the edges and the view uses a co-Büchi condition instead, marking the
+   * sink state with its acceptance set. The view reports {@link Automaton.Property#COMPLETE}
+   * without exploring the automaton.
+   *
+   * @param automaton
+   *     the automaton to complete
+   * @param <S>
+   *     the type of the states
+   * @return an automaton over states of type {@link java.util.Optional}, with an initial state even
+   *     if the given automaton has none
+   */
   public static <S> Automaton<Optional<S>, ?> complete(Automaton<S, ?> automaton) {
 
     Set<Optional<S>> initialStates = automaton.initialStates().isEmpty()
@@ -117,12 +140,31 @@ public final class Views {
     };
   }
 
+  /**
+   * Completes the given Büchi automaton and casts the resulting view back to a Büchi condition.
+   *
+   * @param automaton
+   *     the complete-or-incomplete Büchi automaton to complete
+   * @param <S>
+   *     the type of the states
+   * @return a complete view on the automaton with a Büchi acceptance condition
+   */
   public static <S> Automaton<Optional<S>, ? extends BuchiAcceptance>
   completeBuchi(Automaton<S, ? extends BuchiAcceptance> automaton) {
 
     return OmegaAcceptanceCast.cast(Views.complete(automaton), BuchiAcceptance.class);
   }
 
+  /**
+   * Completes the given co-Büchi automaton and casts the resulting view back to a co-Büchi
+   * condition.
+   *
+   * @param automaton
+   *     the automaton to complete
+   * @param <S>
+   *     the type of the states
+   * @return a complete view on the automaton with a co-Büchi acceptance condition
+   */
   public static <S> Automaton<Optional<S>, ? extends CoBuchiAcceptance>
   completeCoBuchi(Automaton<S, ? extends CoBuchiAcceptance> automaton) {
 
@@ -145,6 +187,14 @@ public final class Views {
     return new AutomatonView<>(automaton, filter);
   }
 
+  /**
+   * The specification of a filtered view: an optional replacement of the initial states, an
+   * optional state filter and an optional edge filter. All three components are independent of each
+   * other and may be absent.
+   *
+   * <p>Instances are immutable and are created through {@link #builder()} or the {@code of}
+   * factories.
+   */
   @AutoValue
   public abstract static class Filter<S> {
 
@@ -157,38 +207,124 @@ public final class Views {
     @Nullable
     abstract BiPredicate<S, Edge<S>> edgeFilter();
 
+    /**
+     * Returns a builder for a filter in which every component is absent.
+     *
+     * @return a fresh builder for a filter over states of the given type
+     */
     public static <S> Builder<S> builder() {
       return new AutoValue_Views_Filter.Builder<>();
     }
 
+    /**
+     * Returns a filter that replaces the initial states and keeps only the states selected by the
+     * given predicate.
+     *
+     * @param initialStates
+     *     the initial states of the filtered automaton
+     * @param stateFilter
+     *     the predicate every retained state has to satisfy
+     * @param <S>
+     *     the type of the states
+     * @return a filter combining the given initial states and state predicate
+     */
     public static <S> Filter<S> of(Set<S> initialStates, Predicate<S> stateFilter) {
       Builder<S> builder = builder();
       return builder.initialStates(initialStates).stateFilter(stateFilter).build();
     }
 
+    /**
+     * Returns a filter that keeps only the states selected by the given predicate and leaves the
+     * initial states of the automaton untouched.
+     *
+     * @param stateFilter
+     *     the predicate every retained state has to satisfy
+     * @param <S>
+     *     the type of the states
+     * @return a filter using the given state predicate
+     */
     public static <S> Filter<S> of(Predicate<S> stateFilter) {
       Builder<S> builder = builder();
       return builder.stateFilter(stateFilter).build();
     }
 
+    /**
+     * Returns a filter that keeps only the states selected by the state predicate and the edges
+     * selected by the edge predicate.
+     *
+     * @param stateFilter
+     *     the predicate every retained state has to satisfy
+     * @param edgeFilter
+     *     the predicate every retained edge has to satisfy
+     * @param <S>
+     *     the type of the states
+     * @return a filter combining the given state and edge predicates
+     */
     public static <S> Filter<S> of(Predicate<S> stateFilter, BiPredicate<S, Edge<S>> edgeFilter) {
       Builder<S> builder = builder();
       return builder.stateFilter(stateFilter).edgeFilter(edgeFilter).build();
     }
 
+    /**
+     * A builder for {@link Views.Filter} in which unset components remain absent.
+     */
     @AutoValue.Builder
     public abstract static class Builder<S> {
 
+      /**
+       * Sets the initial states of the filtered automaton, or removes the replacement when the
+       * argument is {@code null}.
+       *
+       * @param initialStates
+       *     the initial states, or {@code null} to keep the ones of the automaton
+       * @return this builder
+       */
       public abstract Builder<S> initialStates(@Nullable Set<S> initialStates);
 
+      /**
+       * Sets the predicate every retained state has to satisfy, or removes the state filter when
+       * the argument is {@code null}.
+       *
+       * @param filter
+       *     the state predicate, or {@code null} to keep every state
+       * @return this builder
+       */
       public abstract Builder<S> stateFilter(@Nullable Predicate<S> filter);
 
+      /**
+       * Sets the predicate every retained edge has to satisfy, or removes the edge filter when the
+       * argument is {@code null}.
+       *
+       * @param filter
+       *     the edge predicate, or {@code null} to keep every edge
+       * @return this builder
+       */
       public abstract Builder<S> edgeFilter(@Nullable BiPredicate<S, Edge<S>> filter);
 
+      /**
+       * Builds the immutable filter described by this builder.
+       *
+       * @return the constructed filter
+       */
       public abstract Filter<S> build();
     }
   }
 
+  /**
+   * Returns a view on the given automaton with a different set of initial states. The states, the
+   * transition relation and the acceptance condition are those of the given automaton, restricted
+   * to the part reachable from the new initial states.
+   *
+   * @param automaton
+   *     the automaton to view
+   * @param initialStates
+   *     the new set of initial states
+   * @param <S>
+   *     the type of the states
+   * @param <A>
+   *     the type of the acceptance condition
+   * @return an automaton with the given initial states and the transitions of the given one
+   */
   public static <S, A extends EmersonLeiAcceptance> Automaton<S, A>
   replaceInitialStates(Automaton<S, ? extends A> automaton, Set<? extends S> initialStates) {
 
@@ -426,6 +562,21 @@ public final class Views {
     }
   }
 
+  /**
+   * Returns a view on the given automaton in which every state carries the acceptance marking of
+   * the edge entering it. States are pairs of the original state and the colours of the incoming
+   * edge, which makes the acceptance information of a run readable from the visited states alone.
+   *
+   * <p>The initial states carry the empty marking, since no edge enters them.
+   *
+   * @param automaton
+   *     the automaton to view
+   * @param <S>
+   *     the type of the states of the given automaton
+   * @param <A>
+   *     the type of the acceptance condition
+   * @return an automaton whose states remember the marking of their incoming edges
+   */
   public static <S, A extends EmersonLeiAcceptance> Automaton<Pair<S, ImmutableBitSet>, A>
   stateAcceptanceAutomaton(Automaton<S, ? extends A> automaton) {
 
@@ -448,6 +599,22 @@ public final class Views {
     };
   }
 
+  /**
+   * Returns a view on the given automaton whose states are integers, numbered in the order in which
+   * they are first encountered during the exploration.
+   *
+   * <p>The numbering is shared with the returned automaton, and an empty automaton over the same
+   * atomic propositions and acceptance condition is returned if the given automaton has no initial
+   * state.
+   *
+   * @param automaton
+   *     the automaton to view
+   * @param <S>
+   *     the type of the states of the given automaton
+   * @param <A>
+   *     the type of the acceptance condition
+   * @return an automaton over non-negative integers corresponding to the given one
+   */
   public static <S, A extends EmersonLeiAcceptance> Automaton<Integer, A>
   dropStateLabels(Automaton<S, ? extends A> automaton) {
 
@@ -466,6 +633,22 @@ public final class Views {
         mapping);
   }
 
+  /**
+   * Returns a view on the given parity automaton that uses the requested min/max variant of parity
+   * acceptance by shifting every acceptance marking by one and adding a fresh acceptance set.
+   *
+   * <p>The automaton is returned unchanged if it already uses the requested parity.
+   *
+   * @param automaton
+   *     the parity automaton to convert
+   * @param toParity
+   *     the parity variant the resulting automaton should use
+   * @param <S>
+   *     the type of the states
+   * @return an automaton with the requested parity acceptance condition
+   * @throws UnsupportedOperationException
+   *     if the maximal priority of the two parity variants differs
+   */
   public static <S> Automaton<S, ParityAcceptance> convertParity(
       Automaton<S, ? extends ParityAcceptance> automaton, ParityAcceptance.Parity toParity) {
 

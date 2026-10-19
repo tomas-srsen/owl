@@ -23,7 +23,20 @@ import com.google.common.base.Preconditions;
 import java.util.List;
 import owl.collections.ImmutableBitSet;
 
+/**
+ * An ultimately periodic infinite word, given by a finite prefix and a non-empty period that is
+ * repeated forever.
+ *
+ * <p>Both components are lists of {@link ImmutableBitSet}s, each of them encoding the set of atomic
+ * propositions holding in one position of the word, and are copied defensively on construction.
+ */
 public record UltimatelyPeriodicWord(List<ImmutableBitSet> prefix, List<ImmutableBitSet> period) {
+  /**
+   * Copies the given prefix and period.
+   *
+   * @throws IllegalArgumentException
+   *     if the period is empty
+   */
   public UltimatelyPeriodicWord {
     prefix = List.copyOf(prefix);
     period = List.copyOf(period);

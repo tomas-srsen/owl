@@ -20,11 +20,12 @@
 /**
  * Contains the representation of a single transition of an automaton.
  *
- * <p>An {@link owl.automaton.edge.Edge} combines a successor state with the label of the
- * transition, which is either a set of colors or a propositional formula, and - for symbolic
- * automata - a {@link owl.bdd.BddSet}. {@link owl.automaton.edge.Edges} provides the corresponding
- * transformations, in particular for lifting a transformation of the label or of the successor to a
- * whole edge.
+ * <p>An {@link owl.automaton.edge.Edge} combines a successor state with the acceptance marks of the
+ * transition, a set of color indices consulted by the {@link
+ * owl.automaton.acceptance.EmersonLeiAcceptance} of the automaton. The valuation of a transition is
+ * not part of the edge; it is supplied separately by the automaton, which groups edges into a
+ * {@link owl.bdd.MtBdd} over the valuations of its atomic propositions. {@link
+ * owl.automaton.edge.Edges} provides the corresponding helper operations.
  */
 @EverythingIsNonnullByDefault
 package owl.automaton.edge;

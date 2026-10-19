@@ -23,6 +23,12 @@ import java.util.Set;
 import owl.automaton.acceptance.EmersonLeiAcceptance;
 import owl.automaton.algorithm.SccDecomposition;
 
+/**
+ * Optimizes an automaton whose states implement {@link AnnotatedState} by choosing an initial state
+ * that annotates the same state of a smaller automaton.
+ *
+ * <p>The class is not instantiable.
+ */
 public final class AnnotatedStateOptimisation {
 
   private AnnotatedStateOptimisation() {}
