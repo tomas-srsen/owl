@@ -19,10 +19,26 @@
 
 package owl.bdd;
 
+/**
+ * Bundle of the two factories that are needed to work with symbolic automata and symbolic formulas.
+ *
+ * <p>Instances only group an {@link EquivalenceClassFactory}, which provides the propositional
+ * <p>variables, with the {@link BddSetFactory}, which builds sets over them; both halves therefore
+ * <p>belong together and must not be mixed with the corresponding part of another instance.
+ */
 public final class Factories {
+  /**
+   * The factory providing the propositional variables and the encoding of formulas.
+   */
   public final EquivalenceClassFactory eqFactory;
+  /**
+   * The factory building sets of valuations over the variables of {@link #eqFactory}.
+   */
   public final BddSetFactory vsFactory;
 
+  /**
+   * Creates a new bundle from the given, mutually compatible factories.
+   */
   public Factories(EquivalenceClassFactory eqFactory, BddSetFactory vsFactory) {
     this.eqFactory = eqFactory;
     this.vsFactory = vsFactory;

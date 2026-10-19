@@ -42,10 +42,26 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import owl.bdd.BddSet;
 
+/**
+ * Static utilities for collections: persistent {@code add} operations, views, and predicates.
+ *
+ * <p>The {@code add} methods leave the argument untouched and return an unmodifiable collection
+ * <p>containing the extra element, which keeps chained construction of small, immutable collections
+ * <p>allocation-cheap.
+ */
 @SuppressWarnings("PMD.ClassNamingConventions")
 public final class Collections3 {
   private Collections3() {}
 
+  /**
+   * Returns an unmodifiable list containing the elements of {@code list} followed by {@code
+   * element}.
+   *
+   * @param list
+   *     the collection to copy, not modified
+   * @param element
+   *     the element to append
+   */
   public static <E> List<E> add(List<? extends E> list, E element) {
     if (list.isEmpty()) {
       return List.of(element);
@@ -76,6 +92,10 @@ public final class Collections3 {
     };
   }
 
+  /**
+   * Returns an unmodifiable map containing the entries of {@code map} plus the given mapping; the
+   * given map is not modified.
+   */
   public static <K, V> Map<K, V> add(Map<K, V> map, K key, V value) {
     checkArgument(!map.containsKey(key), "duplicate key: %s", key);
 
@@ -122,6 +142,10 @@ public final class Collections3 {
     };
   }
 
+  /**
+   * Returns an unmodifiable set containing the elements of {@code set} plus the given element; the
+   * given set is not modified.
+   */
   public static <E> Set<E> add(Set<E> set, E element) {
     if (set.contains(element)) {
       return set;
@@ -176,6 +200,12 @@ public final class Collections3 {
     };
   }
 
+  /**
+   * Applies {@code action} to the elements of both iterables taken pairwise.
+   *
+   * @throws IllegalArgumentException
+   *     if the two iterables have different length
+   */
   public static <E1, E2> void forEachPair(Iterable<E1> iterable1, Iterable<E2> iterable2,
     BiConsumer<? super E1, ? super E2> action) {
     Iterator<E1> iterator1 = iterable1.iterator();
@@ -188,6 +218,9 @@ public final class Collections3 {
     checkArgument(!iterator1.hasNext() && !iterator2.hasNext(), "Length mismatch.");
   }
 
+  /**
+   * Returns true if all elements of the given list are pairwise different.
+   */
   public static <E> boolean isDistinct(List<E> list) {
     Set<E> set = new HashSet<>(list.size());
 
@@ -200,6 +233,9 @@ public final class Collections3 {
     return true;
   }
 
+  /**
+   * Returns true if all values of the given map are pairwise different.
+   */
   public static <K, V> boolean hasDistinctValues(Map<K, V> map) {
     Set<V> uniqueValues = new HashSet<>(map.size());
 
@@ -212,6 +248,9 @@ public final class Collections3 {
     return true;
   }
 
+  /**
+   * Returns a singleton set containing the element, or an empty set if the element is null.
+   */
   public static <E> Set<E> ofNullable(@Nullable E element) {
     return element == null ? Set.of() : Set.of(element);
   }
@@ -343,6 +382,10 @@ public final class Collections3 {
     return transformedList;
   }
 
+  /**
+   * Returns a map obtained by applying the given function to every key; collisions are resolved
+   * arbitrarily.
+   */
   public static <K1, K2> Map<K2, BddSet> transformMap(Map<K1, BddSet> map,
     Function<K1, K2> transformer) {
     return transformMap(map, transformer, BddSet::union);
@@ -410,6 +453,12 @@ public final class Collections3 {
     return transformedSet;
   }
 
+  /**
+   * Compares two sets of comparable elements lexicographically by their sorted contents.
+   *
+   * @return a negative value, zero, or a positive value as the first set is smaller than, equal to,
+   * <p>or greater than the second one.
+   */
   public static <E extends Comparable<? super E>> int compare(
     Set<? extends E> s1, Set<? extends E> s2) {
     var a1 = s1.toArray(Comparable[]::new);

@@ -22,30 +22,64 @@ package owl.collections;
 import com.google.auto.value.AutoOneOf;
 import java.util.function.Function;
 
+/**
+ * A value that is one of two types: a {@code left} of type {@code A} or a {@code right} of type
+ * {@code B}.
+ *
+ * <p>Unlike {@link Pair} both components never exist at the same time. Use {@link #type()} to
+ * <p>distinguish the two cases, or {@link #map(java.util.function.Function,
+ * <p>java.util.function.Function)} to collapse them into a single result.
+ */
 @AutoOneOf(Either.Type.class)
 public abstract class Either<A, B> {
   Either() {
     // Constructor should only be visible to package.
   }
 
+  /**
+   * Indicates which side of the {@link Either} carries the value.
+   */
   public enum Type {
     LEFT, RIGHT
   }
 
+  /**
+   * Returns which side of this either holds a value.
+   */
   public abstract Type type();
 
+  /**
+   * Returns the left value.
+   */
   public abstract A left();
 
+  /**
+   * Returns the right value.
+   */
   public abstract B right();
 
+  /**
+   * Creates an {@code Either} holding the given value on the left.
+   */
   public static <A, B> Either<A, B> left(A value) {
     return AutoOneOf_Either.left(value);
   }
 
+  /**
+   * Creates an {@code Either} holding the given value on the right.
+   */
   public static <A, B> Either<A, B> right(B value) {
     return AutoOneOf_Either.right(value);
   }
 
+  /**
+   * Applies the function matching this side and returns its result.
+   *
+   * @param left
+   *     the function to apply if this either holds a left value
+   * @param right
+   *     the function to apply if this either holds a right value
+   */
   public final <C> C map(Function<? super A, ? extends C> left,
     Function<? super B, ? extends C> right) {
     switch (type()) {

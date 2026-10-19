@@ -19,6 +19,9 @@
 
 package owl.util;
 
+/**
+ * Support code for manually grown arrays.
+ */
 public final class ArraysSupport {
 
   /**
@@ -31,6 +34,22 @@ public final class ArraysSupport {
 
   private ArraysSupport() {}
 
+  /**
+   * Returns the new length of an array that has to grow by at least {@code minGrowth}.
+   *
+   * <p>Preferred growth is used whenever the result stays within {@link #MAX_ARRAY_LENGTH}, and the
+   * <p>maximum length itself is returned otherwise.
+   *
+   * @param oldLength
+   *     the current length of the array
+   * @param minGrowth
+   *     the number of free slots that must be created
+   * @param prefGrowth
+   *     the number of free slots that would be convenient
+   * @throws OutOfMemoryError
+   *     if even the minimum growth cannot be satisfied
+   * @return the new length, never below {@code oldLength + minGrowth}
+   */
   public static int newLength(int oldLength, int minGrowth, int prefGrowth) {
     assert oldLength >= 0;
     assert minGrowth > 0;

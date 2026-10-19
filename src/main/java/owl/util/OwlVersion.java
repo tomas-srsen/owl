@@ -21,6 +21,9 @@ package owl.util;
 
 import owl.thirdparty.picocli.CommandLine;
 
+/**
+ * Reports the name and version of the running owl component, as recorded in the jar manifest.
+ */
 public final class OwlVersion implements CommandLine.IVersionProvider {
 
   // Fall-back strings if MANIFEST cannot be accessed correctly.
@@ -29,6 +32,9 @@ public final class OwlVersion implements CommandLine.IVersionProvider {
 
   private OwlVersion() {}
 
+  /**
+   * Returns the single line printed by the {@code --version} option of the command line interface.
+   */
   @Override
   public String[] getVersion() throws Exception {
     var nameAndVersion = getNameAndVersion();
@@ -62,5 +68,8 @@ public final class OwlVersion implements CommandLine.IVersionProvider {
     return new NameAndVersion(mainName, version);
   }
 
+  /**
+   * The implementation title and version taken from the manifest.
+   */
   public record NameAndVersion(String name, String version) {}
 }

@@ -31,6 +31,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Clause form of a propositional formula, prepared for submission to a SAT solver.
+ *
+ * <p>The encoding is the structure-preserving one of Plaisted and Greenbaum: each conjunction and
+ * <p>disjunction of the negation normal form gets its own auxiliary variable, yielding a CNF that
+ * is
+ * <p>equisatisfiable with the original formula rather than equivalent to it. Original variables are
+ * <p>numbered {@code 1..n} according to {@link #variableMapping}, auxiliary variables occupy the
+ * <p>range described by {@link #tsetinVariablesLowerBound} and {@link #tsetinVariablesUpperBound}.
+ */
 public final class ConjunctiveNormalForm<V> {
 
   /**
@@ -41,8 +51,18 @@ public final class ConjunctiveNormalForm<V> {
    * -1 -2 0 1 2 0 2 3 0 ...
    */
   public final List<int[]> clauses;
+  /**
+   * Bijection between the variables of the encoded formula and the indices used in {@link
+   * #clauses}.
+   */
   public final ImmutableBiMap<V, Integer> variableMapping;
+  /**
+   * Inclusive lower bound of the indices of the auxiliary variables introduced by the encoding.
+   */
   public final int tsetinVariablesLowerBound; // inclusive
+  /**
+   * Exclusive upper bound of the indices of the auxiliary variables introduced by the encoding.
+   */
   public final int tsetinVariablesUpperBound; // exclusive
 
   /**
@@ -57,6 +77,14 @@ public final class ConjunctiveNormalForm<V> {
     variableMapping = temporaryMapping.variables;
   }
 
+  /**
+   * Checks whether every clause is satisfied by the given assignment.
+   *
+   * <p>The bit at index {@code i-1} holds the value of the variable with index {@code i}, so the
+   * <p>assignment covers original as well as auxiliary variables.
+   *
+   * @return true if all clauses contain a literal that is satisfied
+   */
   public boolean evaluate(BitSet assignment) {
     for (int[] clause : clauses) {
       boolean clauseValue = false;

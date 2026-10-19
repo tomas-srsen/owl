@@ -26,6 +26,12 @@ import java.lang.annotation.RetentionPolicy;
 import javax.annotation.Nonnull;
 import javax.annotation.meta.TypeQualifierDefault;
 
+/**
+ * Marks a package so that every field, method return value, and parameter in it is assumed to be
+ * non-null unless annotated otherwise; see {@link javax.annotation.Nullable} for the escape hatch.
+ *
+ * <p>This is a marker annotation for static analysis and carries no meaning at runtime.
+ */
 @Documented
 @Nonnull
 @TypeQualifierDefault({ElementType.FIELD, ElementType.METHOD, ElementType.PARAMETER})

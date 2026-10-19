@@ -25,21 +25,42 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Bijective numbering of an expanding set of objects with consecutive integers starting at zero.
+ *
+ * <p>Numbering is the standard way of turning states, edges, or propositions into indices for
+ * <p>arrays and bit sets. {@link #lookup(Object)} assigns the next free index to a previously
+ * unseen
+ * <p>element, so indices reflect the order in which the elements were first seen.
+ */
 public class Numbering<E> {
 
   private final Map<E, Integer> mapping;
   private final List<E> reverseMapping;
 
+  /**
+   * Creates an empty numbering.
+   */
   public Numbering() {
     mapping = new HashMap<>();
     reverseMapping = new ArrayList<>();
   }
 
+  /**
+   * Creates an empty numbering with room for the expected number of elements.
+   */
   public Numbering(int initialCapacity) {
     mapping = new HashMap<>(initialCapacity);
     reverseMapping = new ArrayList<>(initialCapacity);
   }
 
+  /**
+   * Returns the index of the given element, assigning the next free index to it if it was not seen
+   * before.
+   *
+   * @param element
+   *     the element to number
+   */
   public int lookup(E element) {
     Integer number = mapping.get(element);
 
@@ -52,6 +73,12 @@ public class Numbering<E> {
     return number;
   }
 
+  /**
+   * Returns the element carrying the given index.
+   *
+   * @throws IllegalArgumentException
+   *     if no element has been assigned the given index
+   */
   public E lookup(int index) {
     if (reverseMapping.size() <= index) {
       throw new IllegalArgumentException("no mapping defined");
@@ -60,6 +87,9 @@ public class Numbering<E> {
     return reverseMapping.get(index);
   }
 
+  /**
+   * Returns an unmodifiable view of the element-to-index mapping built so far.
+   */
   public Map<E, Integer> asMap() {
     return Collections.unmodifiableMap(mapping);
   }

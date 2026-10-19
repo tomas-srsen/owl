@@ -33,20 +33,37 @@ import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * Static helpers for {@link java.util.BitSet}, which the library uses as its mutable set of small
+ * integers.
+ *
+ * <p>{@code java.util.BitSet} does not implement {@link java.util.Set}; the {@code asSet} methods
+ * <p>provide a view when a collection is required, and {@code copyOf}/{@code of} bridge to and from
+ * <p>the immutable {@link ImmutableBitSet}.
+ */
 public final class BitSet2 {
 
   private BitSet2() {}
 
+  /**
+   * Returns an empty bit set.
+   */
   public static BitSet of() {
     return new BitSet();
   }
 
+  /**
+   * Returns a bit set containing the single given index.
+   */
   public static BitSet of(int e0) {
     BitSet bitSet = new BitSet();
     bitSet.set(e0);
     return bitSet;
   }
 
+  /**
+   * Returns a bit set containing the two given indices.
+   */
   public static BitSet of(int e0, int e1) {
     if (e0 == e1) {
       throw new IllegalArgumentException("duplicate element: " + e0);
@@ -58,6 +75,9 @@ public final class BitSet2 {
     return bitSet;
   }
 
+  /**
+   * Returns a bit set containing the given indices.
+   */
   public static BitSet of(int... elements) {
     BitSet bitSet = new BitSet(elements.length);
 
@@ -72,6 +92,9 @@ public final class BitSet2 {
     return bitSet;
   }
 
+  /**
+   * Returns a shallow copy of the given bit set.
+   */
   public static BitSet copyOf(BitSet bitSet) {
     if (bitSet.getClass() == BitSet.class) {
       return (BitSet) bitSet.clone();
@@ -83,10 +106,16 @@ public final class BitSet2 {
     return copy;
   }
 
+  /**
+   * Returns a mutable bit set holding the same indices as the given immutable set.
+   */
   public static BitSet copyOf(ImmutableBitSet set) {
     return set.copyInto(new BitSet());
   }
 
+  /**
+   * Returns a bit set holding the indices contained in the given collection.
+   */
   public static BitSet copyOf(Collection<Integer> set) {
     BitSet bitSet = new BitSet(set.size());
     set.forEach(bitSet::set);
@@ -162,18 +191,27 @@ public final class BitSet2 {
     return BitSet.valueOf(new long[] {i});
   }
 
+  /**
+   * Returns the union of the two bit sets without modifying either of them.
+   */
   public static BitSet union(BitSet a, BitSet b) {
     BitSet ret = (BitSet) a.clone();
     ret.or(b);
     return ret;
   }
 
+  /**
+   * Returns the intersection of the two bit sets without modifying either of them.
+   */
   public static BitSet intersection(BitSet a, BitSet b) {
     BitSet ret = (BitSet) a.clone();
     ret.and(b);
     return ret;
   }
 
+  /**
+   * Returns the difference of the two bit sets without modifying either of them.
+   */
   public static BitSet without(BitSet a, BitSet b) {
     BitSet ret = (BitSet) a.clone();
     ret.andNot(b);
@@ -343,6 +381,11 @@ public final class BitSet2 {
     return () -> new PowerBitSetIterator(ImmutableBitSet.range(0, i));
   }
 
+  /**
+   * Returns all subsets of the given bit set.
+   *
+   * @return each {@code next()}-call constructs a fresh BitSet.
+   */
   public static Iterable<BitSet> powerSet(BitSet basis) {
     int length = basis.length();
 

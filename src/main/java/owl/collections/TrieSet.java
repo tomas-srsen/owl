@@ -23,10 +23,24 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * A set of lists, organised as a trie so that membership and lookup by prefix are cheap.
+ *
+ * <p>Keys are {@code List<E>} and share storage along common prefixes. {@link
+ * <p>#containsKeyWithPrefix(java.util.List)} decides whether any key starts with a prefix without
+ * <p>enumerating the keys below it, which is what makes the structure useful for symbolic
+ * <p>reachability checks.
+ */
 public interface TrieSet<E> extends Set<List<E>> {
 
+  /**
+   * Returns true if some element of this set starts with the given prefix.
+   */
   boolean containsKeyWithPrefix(List<?> prefix);
 
+  /**
+   * Returns the sub-trie of this set for each possible first element of a key.
+   */
   Map<E, ? extends TrieSet<E>> subTries();
 
   /**

@@ -32,6 +32,18 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
+/**
+ * Central catalogue of the publications cited by this library.
+ *
+ * <p>Each entry is a pair of constants: a citation key such as {@code CAV_16_CITEKEY} holding the
+ * <p>short string used in the literature, and a {@link Publication} {@code CAV_16} holding the
+ * <p>bibliographic details. Javadoc elsewhere in the library refers to a paper by combining both,
+ * <p>e.g. {@value owl.Bibliography#CAV_16_CITEKEY} ({@link owl.Bibliography#CAV_16}).
+ *
+ * <p>Every {@code Publication} declared here is collected into {@link #INDEX} at class
+ * <p>initialization time by reflection over the declared fields, so adding a paper only requires
+ * <p>adding the two constants.
+ */
 public class Bibliography {
 
   // Authors (sorted alphabetically)
@@ -290,6 +302,12 @@ public class Bibliography {
   );
 
   // This field is initialised with values obtained through reflection.
+  /**
+   * Maps every citation key occurring in this class to its publication.
+   *
+   * <p>Keys that would be ambiguous are disambiguated by appending a lower-case letter, e.g.,
+   * <p>{@code LP19a} and {@code LP19b} for two papers by the same authors in the same year.
+   */
   public static final Map<String, Publication> INDEX;
 
   static {
@@ -348,19 +366,44 @@ public class Bibliography {
 
   private Bibliography() {}
 
+  /**
+   * A publication referenced from the documentation or from the implementation of an algorithm.
+   *
+   * <p>Instances are immutable and are only created from within {@link Bibliography}, which keeps
+   * <p>the catalogue consistent with the citation keys it exposes.
+   */
   @AutoValue
   public abstract static class Publication {
 
+    /**
+     * Returns the authors, in the order in which they appear on the paper.
+     */
     public abstract List<String> authors();
 
+    /**
+     * Returns the title of the publication.
+     */
     public abstract String title();
 
+    /**
+     * Returns the venue the publication was published in, or a placeholder for a report or a
+     * preprint.
+     */
     public abstract String venue();
 
+    /**
+     * Returns the year of publication.
+     */
     public abstract int year();
 
+    /**
+     * Returns the DOI of the publication if it has one.
+     */
     public abstract Optional<String> doi();
 
+    /**
+     * Returns the DBLP key of the publication if it is indexed there.
+     */
     public abstract Optional<String> dblpKey();
 
     private static Publication of(List<String> authors, String title, String venue, int year,

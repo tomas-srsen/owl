@@ -25,19 +25,38 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
+/**
+ * An immutable pair of two non-null objects.
+ *
+ * <p>Pairs are value-based and provide {@code equals}, {@code hashCode}, and a lexicographic
+ * <p>{@code compareTo} when the components are comparable. Use {@link NullablePair} if a component
+ * <p>may be absent.
+ */
 @AutoValue
 public abstract class Pair<A, B> {
 
+  /**
+   * Returns the first component.
+   */
   public abstract A fst();
 
+  /**
+   * Returns the second component.
+   */
   public abstract B snd();
 
+  /**
+   * Returns a pair of the two non-null components.
+   */
   public static <A, B> Pair<A, B> of(A fst, B snd) {
     Objects.requireNonNull(fst);
     Objects.requireNonNull(snd);
     return new AutoValue_Pair<>(fst, snd);
   }
 
+  /**
+   * Returns the Cartesian product of the two sets as pairs.
+   */
   public static <A, B> Set<Pair<A, B>> allPairs(Set<? extends A> fstSet, Set<? extends B> sndSet) {
     Set<Pair<A, B>> pairs = new HashSet<>();
 
@@ -50,6 +69,9 @@ public abstract class Pair<A, B> {
     return pairs;
   }
 
+  /**
+   * Returns a pair with the two components exchanged.
+   */
   public Pair<B, A> swap() {
     return Pair.of(snd(), fst());
   }

@@ -25,15 +25,31 @@ import java.util.Set;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 
+/**
+ * An immutable pair in which either component may be {@code null}.
+ *
+ * <p>{@link Pair} cannot represent a missing component, so this type is used where {@code null}
+ * <p>is the idiomatic way of saying "absent". Both components remain {@code null}-tolerant, so
+ * <p>callers have to check them before use.
+ */
 @AutoValue
 public abstract class NullablePair<A, B> {
 
+  /**
+   * Returns the first component, possibly null.
+   */
   @Nullable
   public abstract A fst();
 
+  /**
+   * Returns the second component, possibly null.
+   */
   @Nullable
   public abstract B snd();
 
+  /**
+   * Returns a pair of the two components, both of which may be null.
+   */
   public static <A, B> NullablePair<A, B> of(@Nullable A fst, @Nullable B snd) {
     return new AutoValue_NullablePair<>(fst, snd);
   }

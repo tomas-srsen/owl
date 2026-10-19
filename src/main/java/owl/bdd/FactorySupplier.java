@@ -22,6 +22,15 @@ package owl.bdd;
 import java.util.List;
 import owl.bdd.jbdd.JBddSupplier;
 
+/**
+ * Provides the symbolic factories for a given set of atomic propositions.
+ *
+ * <p>The interface hides which BDD library is used underneath; {@link #defaultSupplier()} returns
+ * <p>the supplier built into the distribution. All other methods are defined in terms of
+ * <p>{@link #getBddSetFactory()} and {@link #getEquivalenceClassFactory(java.util.List,
+ * <p>owl.bdd.EquivalenceClassFactory.Encoding)}, so an implementation only has to provide those
+ * two.
+ */
 public interface FactorySupplier {
 
   static FactorySupplier defaultSupplier() {

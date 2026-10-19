@@ -23,14 +23,25 @@ import com.google.common.math.Stats;
 import java.math.BigInteger;
 import java.util.Arrays;
 
+/**
+ * Small collection of descriptive statistics over {@code int} samples, used when reporting the
+ * results of benchmark runs.
+ */
 public final class Statistics {
 
   private Statistics() {}
 
+  /**
+   * Returns the arithmetic mean of the given values, or {@code NaN} if there are none.
+   */
   public static double arithmeticMean(int... values) {
     return Arrays.stream(values).summaryStatistics().getAverage();
   }
 
+  /**
+   * Returns the geometric mean of the given values, or {@code NaN} if there are none. The product
+   * is computed exactly, so large values do not overflow.
+   */
   public static double geometricMean(int... values) {
     if (values.length == 0) {
       return Double.NaN;
@@ -45,6 +56,10 @@ public final class Statistics {
     return Math.pow(Math.E, Math.log(product.doubleValue()) / (double) values.length);
   }
 
+  /**
+   * Returns the median of the given values, or {@code NaN} if there are none. For an even number of
+   * values the mean of the two middle ones is returned.
+   */
   public static double median(int... values) {
     if (values.length == 0) {
       return Double.NaN;
@@ -62,6 +77,10 @@ public final class Statistics {
     }
   }
 
+  /**
+   * Returns the population standard deviation of the given values, or {@code NaN} if there are
+   * none.
+   */
   public static double standardDeviation(int... values) {
     if (values.length == 0) {
       return Double.NaN;
