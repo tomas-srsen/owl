@@ -90,6 +90,13 @@ public final class Negation extends Formula.PropositionalOperator {
     return new Negation(operand().substitute(substitution));
   }
 
+  /**
+   * Returns the formula this negation is applied to.
+   *
+   * @return the negated operand
+   * @throws AssertionError
+   *     if this formula does not have exactly one operand
+   */
   public Formula operand() {
     assert operands.size() == 1;
     return operands.get(0);

@@ -41,8 +41,9 @@ import owl.ltl.visitors.Visitor;
  *
  * <p>A formula is an immutable tree over the Boolean operators and the temporal operators {@code
  * X}, {@code F}, {@code G}, {@code U}, {@code W}, {@code M}, and {@code R}; the operator classes
- * are nested in this class. Formulas created through the factories of the operator classes are
- * shared, so structurally equal formulas usually coincide as objects.
+ * are nested in this class. Formulas are value objects: equality and hash code are structural, and
+ * only {@link BooleanConstant} and the cached instances behind {@link Literal#of(int)} are shared
+ * between calls.
  *
  * <p>Formulas are compared by height, by operator class, and finally by the operands in order, so
  * that the order is total and consistent with {@link #equals}.

@@ -34,6 +34,9 @@ import java.util.Set;
 @SuppressWarnings("ImmutableEnumChecker")
 public enum SyntacticFragment {
 
+  /**
+   * The fragment of all formulas, including those using {@link Negation} and {@link Biconditional}.
+   */
   ALL(Set.of(
     // Boolean Operators
     Biconditional.class,
@@ -47,6 +50,10 @@ public enum SyntacticFragment {
     FOperator.class, UOperator.class, MOperator.class,
     GOperator.class, WOperator.class, ROperator.class)),
 
+  /**
+   * The negation normal form, i.e., every operator class except {@link Negation} and {@link
+   * Biconditional}.
+   */
   NNF(Set.of(
     // Boolean Operators
     BooleanConstant.class, Conjunction.class, Disjunction.class,
@@ -56,6 +63,10 @@ public enum SyntacticFragment {
     FOperator.class, UOperator.class, MOperator.class,
     GOperator.class, WOperator.class, ROperator.class)),
 
+  /**
+   * The fragment of the negation normal form restricted to the temporal operators {@code X}, {@code
+   * F}, {@code G}, {@code U}, and {@code M}, i.e., excluding both release operators.
+   */
   @SuppressWarnings("SpellCheckingInspection")
   FGMU(Set.of(
     // Boolean Operators
@@ -66,6 +77,10 @@ public enum SyntacticFragment {
     FOperator.class, UOperator.class, MOperator.class,
     GOperator.class)),
 
+  /**
+   * The fragment of the negation normal form restricted to the temporal operators {@code X}, {@code
+   * F}, and {@code G}.
+   */
   FGX(Set.of(
     // Boolean Operators
     BooleanConstant.class, Conjunction.class, Disjunction.class,
@@ -73,6 +88,10 @@ public enum SyntacticFragment {
     // Temporal Operators
     Literal.class, XOperator.class, FOperator.class, GOperator.class)),
 
+  /**
+   * The fragment of propositional formulas, i.e., the Boolean combinations of literals without any
+   * temporal operator.
+   */
   SINGLE_STEP(Set.of(
     // Boolean Operators
     BooleanConstant.class, Conjunction.class, Disjunction.class,

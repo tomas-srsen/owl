@@ -46,6 +46,12 @@ public class LatexPrintVisitor implements Visitor<String> {
 
   private final List<String> alphabet;
 
+  /**
+   * Creates a visitor that prints literals under the names of the given alphabet.
+   *
+   * @param alphabet
+   *     the names of the atomic propositions, indexed by their index in the formula
+   */
   public LatexPrintVisitor(List<String> alphabet) {
     this.alphabet = List.copyOf(alphabet);
   }

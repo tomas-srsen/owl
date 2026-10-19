@@ -42,10 +42,32 @@ import owl.ltl.visitors.Visitor;
  */
 public final class Disjunction extends Formula.NaryPropositionalOperator {
 
+  /**
+   * Creates the disjunction over the given disjuncts.
+   *
+   * <p>The operands are sorted by {@link Formula#compareTo} and deduplicated, but no further
+   * simplification is performed: the result may still contain the constant {@code false} or fewer
+   * than two operands.
+   *
+   * @param disjuncts
+   *     the disjuncts, pairwise distinct
+   * @throws IllegalArgumentException
+   *     if two given disjuncts are equal
+   */
   public Disjunction(Formula... disjuncts) {
     this(sortedList(Set.of(disjuncts)), null);
   }
 
+  /**
+   * Creates the disjunction over the given disjuncts.
+   *
+   * <p>The operands are sorted by {@link Formula#compareTo} and deduplicated, but no further
+   * simplification is performed: the result may still contain the constant {@code false} or fewer
+   * than two operands.
+   *
+   * @param disjuncts
+   *     the disjuncts
+   */
   public Disjunction(Collection<? extends Formula> disjuncts) {
     this(sortedList(new HashSet<>(disjuncts)), null);
   }

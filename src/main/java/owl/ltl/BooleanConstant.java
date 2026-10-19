@@ -40,6 +40,9 @@ public final class BooleanConstant extends Formula.PropositionalOperator {
    * The constant true.
    */
   public static final BooleanConstant TRUE = new BooleanConstant(true);
+  /**
+   * The truth value carried by this constant.
+   */
   public final boolean value;
 
   private BooleanConstant(boolean value) {

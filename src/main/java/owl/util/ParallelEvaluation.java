@@ -39,6 +39,22 @@ public final class ParallelEvaluation {
 
   private ParallelEvaluation() {}
 
+  /**
+   * Runs all given suppliers in parallel on a cached thread pool, evaluating the first one on the
+   * calling thread, and collects the values of those that produced a result.
+   *
+   * <p>The results are returned in the order of the given suppliers, and a supplier failing with an
+   * exception makes this method fail.
+   *
+   * @param suppliers
+   *     the computations to run in parallel, of which the first one is evaluated on the calling
+   *     thread
+   * @param <T>
+   *     the type of the computed values
+   * @return the present results of all suppliers
+   * @throws RuntimeException
+   *     if one of the computations failed
+   */
   public static <T> List<T> evaluate(List<? extends Supplier<Optional<T>>> suppliers) {
     ExecutorService executorService = Executors.newCachedThreadPool();
     List<Future<Optional<? extends T>>> futures = new ArrayList<>();
@@ -64,6 +80,18 @@ public final class ParallelEvaluation {
     return results;
   }
 
+  /**
+   * Returns the automaton with the fewest states, breaking ties in favour of the one with fewer
+   * acceptance sets and, if still tied, in favour of the earlier one in the list.
+   *
+   * @param automata
+   *     the automata to choose from, all with the same acceptance condition
+   * @param <A>
+   *     the type of the acceptance condition
+   * @return the smallest of the given automata
+   * @throws NoSuchElementException
+   *     if the given list is empty
+   */
   public static <A extends EmersonLeiAcceptance> Automaton<?, A> takeSmallest(
     List<? extends Automaton<?, A>> automata) {
 
@@ -96,6 +124,18 @@ public final class ParallelEvaluation {
     return smallestAutomaton;
   }
 
+  /**
+   * Returns the automaton with the fewest states from a list whose elements may have different
+   * state types.
+   *
+   * @param automata
+   *     the automata to choose from
+   * @param <A>
+   *     the type of the acceptance condition
+   * @return the smallest of the given automata
+   * @throws NoSuchElementException
+   *     if the given list is empty
+   */
   @SuppressWarnings({"unchecked", "raw"})
   public static <A extends EmersonLeiAcceptance> Automaton<?, ? extends A>
     takeSmallestWildcardStateType(

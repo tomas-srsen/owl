@@ -58,6 +58,12 @@ public abstract class Converter implements Visitor<Formula>, UnaryOperator<Formu
     this(fragment.classes());
   }
 
+  /**
+   * Creates a converter supporting exactly the given operator classes.
+   *
+   * @param supportedCases
+   *     the supported operator classes
+   */
   protected Converter(Set<Class<? extends Formula>> supportedCases) {
     this.supportedCases = Set.copyOf(supportedCases);
   }

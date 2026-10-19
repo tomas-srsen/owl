@@ -42,6 +42,12 @@ public class UnabbreviateVisitor extends Converter {
 
   private final Set<Class<? extends Formula>> classes;
 
+  /**
+   * Creates a visitor that rewrites away every operator class missing from the given set.
+   *
+   * @param classes
+   *     the operator classes to keep; the release operators outside this set are expanded
+   */
   public UnabbreviateVisitor(Set<Class<? extends Formula>> classes) {
     super(SyntacticFragment.NNF);
     this.classes = Set.copyOf(classes);

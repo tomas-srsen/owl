@@ -292,10 +292,29 @@ public final class SyntacticFragments {
    */
   @AutoValue
   public abstract static class FormulaClass {
+    /**
+     * Returns the kind of this class.
+     *
+     * @return the sigma, delta, or pi kind of this class
+     */
     public abstract Type type();
 
+    /**
+     * Returns the level of this class in the Chrobak hierarchy.
+     *
+     * @return the level of this class, starting at zero
+     */
     public abstract int level();
 
+    /**
+     * Creates the class of the given kind and level.
+     *
+     * @param type
+     *     the kind of the class
+     * @param level
+     *     the level in the hierarchy
+     * @return the class of the given kind and level
+     */
     public static FormulaClass of(Type type, int level) {
       return new AutoValue_SyntacticFragments_FormulaClass(type, level);
     }

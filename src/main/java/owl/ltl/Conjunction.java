@@ -43,10 +43,32 @@ import owl.ltl.visitors.Visitor;
  */
 public final class Conjunction extends Formula.NaryPropositionalOperator {
 
+  /**
+   * Creates the conjunction over the given conjuncts.
+   *
+   * <p>The operands are sorted by {@link Formula#compareTo} and deduplicated, but no further
+   * simplification is performed: the result may still contain the constant {@code true} or fewer
+   * than two operands.
+   *
+   * @param conjuncts
+   *     the conjuncts, pairwise distinct
+   * @throws IllegalArgumentException
+   *     if two given conjuncts are equal
+   */
   public Conjunction(Formula... conjuncts) {
     this(sortedList(Set.of(conjuncts)), null);
   }
 
+  /**
+   * Creates the conjunction over the given conjuncts.
+   *
+   * <p>The operands are sorted by {@link Formula#compareTo} and deduplicated, but no further
+   * simplification is performed: the result may still contain the constant {@code true} or fewer
+   * than two operands.
+   *
+   * @param conjuncts
+   *     the conjuncts
+   */
   public Conjunction(Collection<? extends Formula> conjuncts) {
     this(sortedList(new HashSet<>(conjuncts)), null);
   }

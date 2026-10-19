@@ -35,6 +35,14 @@ import owl.ltl.XOperator;
  */
 public abstract class PropositionalVisitor<T> implements Visitor<T> {
 
+  /**
+   * Handles every temporal operator uniformly, treating it as an atom of the propositional
+   * skeleton.
+   *
+   * @param formula
+   *     the temporal operator to visit
+   * @return the value computed for the operator
+   */
   protected abstract T visit(Formula.TemporalOperator formula);
 
   @Override

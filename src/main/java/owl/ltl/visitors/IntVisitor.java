@@ -43,6 +43,14 @@ import owl.ltl.XOperator;
  */
 @SuppressWarnings({"checkstyle:LeftCurly", "checkstyle:RightCurly",
                     "checkstyle:EmptyLineSeparator"})
+/**
+ * A visitor that computes an {@code int} from a formula, dispatching on the operator class at its
+ * root.
+ *
+ * <p>Every {@code visit} method has a default implementation throwing an {@link
+ * UnsupportedOperationException}, so an implementation only overrides the operator classes it
+ * supports; {@link #applyAsInt(Formula)} may therefore fail on an unsupported operator.
+ */
 public interface IntVisitor extends ToIntFunction<Formula> {
 
   /**

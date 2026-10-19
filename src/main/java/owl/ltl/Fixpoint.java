@@ -28,6 +28,12 @@ package owl.ltl;
  */
 public sealed interface Fixpoint {
 
+  /**
+   * Returns this operator viewed as a {@link Formula.TemporalOperator}.
+   *
+   * <p>The fixpoint interfaces are implemented by the temporal operator classes themselves, so this
+   * is a plain upcast of {@code this}.
+   */
   default Formula.TemporalOperator widen() {
     return (Formula.TemporalOperator) this;
   }

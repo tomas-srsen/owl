@@ -32,6 +32,12 @@ import owl.ltl.visitors.Visitor;
  */
 public final class Biconditional extends Formula.PropositionalOperator {
 
+  /**
+   * Creates the syntactic equivalence of the two given formulas.
+   *
+   * <p>Unlike {@link #of(Formula, Formula)}, the constructor does not examine the operands and
+   * therefore always creates a biconditional.
+   */
   public Biconditional(Formula leftOperand, Formula rightOperand) {
     super(Biconditional.class, List.of(leftOperand, rightOperand));
   }
@@ -134,11 +140,25 @@ public final class Biconditional extends Formula.PropositionalOperator {
     return "(" + leftOperand() + " <-> " + rightOperand() + ')';
   }
 
+  /**
+   * Returns the left operand of this equivalence.
+   *
+   * @return the formula appearing on the left
+   * @throws AssertionError
+   *     if this formula does not have exactly two operands
+   */
   public Formula leftOperand() {
     assert operands.size() == 2;
     return operands.get(0);
   }
 
+  /**
+   * Returns the right operand of this equivalence.
+   *
+   * @return the formula appearing on the right
+   * @throws AssertionError
+   *     if this formula does not have exactly two operands
+   */
   public Formula rightOperand() {
     assert operands.size() == 2;
     return operands.get(1);
