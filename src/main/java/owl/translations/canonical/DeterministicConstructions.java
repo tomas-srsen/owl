@@ -82,6 +82,16 @@ import owl.ltl.rewriter.SimplifierRepository;
 import owl.ltl.visitors.Converter;
 import owl.translations.BlockingElements;
 
+/**
+ * Canonical deterministic automata for the fragments of LTL that admit them.
+ *
+ * <p>States are {@link owl.ltl.EquivalenceClass}es of formulas in canonical form, and transitions
+ * are obtained by taking the temporal step of a class with respect to a valuation and unfolding the
+ * result. Each nested construction targets one fragment and chooses the acceptance condition that
+ * keeps the automaton small: {@code Safety} and {@code CoSafety} for the respective fragments,
+ * breakpoint and round-robin variants for formulas that decompose into a safety and a co-safety
+ * part.
+ */
 public final class DeterministicConstructions {
 
   private static final boolean DISABLE_EXPENSIVE_ASSERT = true;
@@ -225,6 +235,12 @@ public final class DeterministicConstructions {
     protected abstract Edge<EquivalenceClass> buildEdge(EquivalenceClass successor);
   }
 
+  /**
+   * Deterministic co-Büchi automaton for a co-safety formula.
+   *
+   * <p>Accepting states are the classes implying {@code true}: a run is rejecting as soon as it
+   * reaches one, so the automaton accepts exactly the words with a good prefix.
+   */
   public static final class CoSafety extends Looping<BuchiAcceptance> {
 
     private CoSafety(Factories factories, Formula formula) {
@@ -249,6 +265,12 @@ public final class DeterministicConstructions {
     }
   }
 
+  /**
+   * Deterministic automaton with trivial acceptance for a safety formula.
+   *
+   * <p>The construction is complete apart from the sink for false, which is omitted: a word is
+   * accepted if the run over it never gets stuck.
+   */
   public static final class Safety extends Looping<AllAcceptance> {
 
     private Safety(Factories factories, Formula formula) {
@@ -276,6 +298,12 @@ public final class DeterministicConstructions {
     }
   }
 
+  /**
+   * Deterministic automaton tracking a single step of the canonical limit construction.
+   *
+   * <p>Used as a component by other constructions when the automaton has to follow the remainder of
+   * a formula without imposing any acceptance condition on it.
+   */
   public static final class Tracking extends Base<EquivalenceClass, AllAcceptance> {
 
     public Tracking(Factories factories) {
@@ -329,6 +357,13 @@ public final class DeterministicConstructions {
     }
   }
 
+  /**
+   * Deterministic automaton for an alternating cycle of GF-co-safety formulas.
+   *
+   * <p>The construction runs the sum of the conjuncts in the order recorded by {@link
+   * RoundRobinState} and accepts with a generalized Büchi condition once every summand has been
+   * visited. States carry the unfolding of one formula, plus an index into the set of conjuncts.
+   */
   public static class GfCoSafety
       extends Base<RoundRobinState<EquivalenceClass>, GeneralizedBuchiAcceptance> {
 
@@ -464,6 +499,12 @@ public final class DeterministicConstructions {
     }
   }
 
+  /**
+   * Deterministic co-Büchi automaton for a formula that splits into two co-safety parts.
+   *
+   * <p>Implements the breakpoint construction of the second author: the state stores the set of
+   * active obligations together with those that have already been fulfilled.
+   */
   public static final class CoSafetySafety
       extends Base<BreakpointStateAccepting, CoBuchiAcceptance> {
 
@@ -595,6 +636,10 @@ public final class DeterministicConstructions {
     }
   }
 
+  /**
+   * State of {@link CoSafetySafety}: the obligations that are still active and those that have been
+   * fulfilled.
+   */
   @AutoValue
   public abstract static class BreakpointStateAccepting {
 
@@ -628,6 +673,12 @@ public final class DeterministicConstructions {
     }
   }
 
+  /**
+   * Deterministic Büchi automaton for a formula that splits into a safety and a co-safety part.
+   *
+   * <p>Dual to {@link CoSafetySafety}: states store the obligations of the safety component that
+   * could still be violated together with the ones already violated.
+   */
   public static final class SafetyCoSafety extends Base<BreakpointStateRejecting, BuchiAcceptance> {
 
     public final SuspensionCheck suspensionCheck;
@@ -789,6 +840,10 @@ public final class DeterministicConstructions {
     }
   }
 
+  /**
+   * State of {@link SafetyCoSafety}: the obligations that are still active and those that have
+   * already been violated.
+   */
   @AutoValue
   public abstract static class BreakpointStateRejecting {
 
@@ -826,6 +881,10 @@ public final class DeterministicConstructions {
     }
   }
 
+  /**
+   * Decides whether a canonical limit class may extend an obligation of a given component, and is
+   * therefore used to prune states of the breakpoint constructions.
+   */
   public static final class SuspensionCheck {
 
     private final Set<TemporalOperator> blockingCoSafety;
@@ -867,6 +926,13 @@ public final class DeterministicConstructions {
     }
   }
 
+  /**
+   * Deterministic co-Büchi automaton for two co-safety parts, scheduled round-robin.
+   *
+   * <p>Same language as {@link CoSafetySafety}, but the obligations of both summands are advanced
+   * in a round-robin fashion, which avoids the exponential blow-up of the breakpoint construction
+   * at the cost of carrying the profile of currently pending operators in the state.
+   */
   public static final class CoSafetySafetyRoundRobin
       extends Base<BreakpointStateAcceptingRoundRobin, CoBuchiAcceptance> {
 
@@ -1224,6 +1290,10 @@ public final class DeterministicConstructions {
     }
   }
 
+  /**
+   * State of {@link CoSafetySafetyRoundRobin}: active obligations, fulfilled obligations, and the
+   * profile of the temporal operators that still have to be unfolded.
+   */
   @AutoValue
   public abstract static class BreakpointStateAcceptingRoundRobin {
 
@@ -1279,6 +1349,11 @@ public final class DeterministicConstructions {
     }
   }
 
+  /**
+   * Deterministic Büchi automaton for a safety and a co-safety part, scheduled round-robin.
+   *
+   * <p>Dual to {@link CoSafetySafetyRoundRobin}.
+   */
   public static final class SafetyCoSafetyRoundRobin
       extends Base<BreakpointStateRejectingRoundRobin, BuchiAcceptance> {
 
@@ -1640,6 +1715,10 @@ public final class DeterministicConstructions {
     }
   }
 
+  /**
+   * State of {@link SafetyCoSafetyRoundRobin}: active obligations, violated obligations, and the
+   * profile of the temporal operators that still have to be unfolded.
+   */
   @AutoValue
   public abstract static class BreakpointStateRejectingRoundRobin {
 

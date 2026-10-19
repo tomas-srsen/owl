@@ -21,22 +21,41 @@ package owl.game.output;
 
 import com.google.auto.value.AutoValue;
 
+/**
+ * An {@link Aig} together with a flag saying whether it is negated: a literal over circuits, as
+ * produced and consumed by the AIGER machinery.
+ */
 @AutoValue
 public abstract class LabelledAig {
+  /**
+   * Returns the circuit this literal refers to.
+   */
   public abstract Aig aig();
 
+  /**
+   * Returns true if this literal is the negation of {@link #aig()}.
+   */
   public abstract boolean isNegated();
 
 
+  /**
+   * Returns the unnegated literal over the given circuit.
+   */
   public static LabelledAig of(Aig aig) {
     return of(aig, false);
   }
 
+  /**
+   * Returns the literal over the given circuit, negated if requested.
+   */
   public static LabelledAig of(Aig aig, boolean negated) {
     return new AutoValue_LabelledAig(aig, negated);
   }
 
 
+  /**
+   * Returns the negation of this literal.
+   */
   public LabelledAig flip() {
     return of(aig(), !this.isNegated());
   }

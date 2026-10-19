@@ -43,10 +43,26 @@ import owl.ltl.XOperator;
 import owl.ltl.rewriter.NormalForms;
 import owl.ltl.visitors.Visitor;
 
+/**
+ * Enumerates the fixpoint selections the master theorem has to consider for a formula.
+ *
+ * <p>With {@code all} set, every subset of the fixpoints occurring in the formula is returned.
+ * Otherwise the formula is decomposed into a disjunction of clauses and only the minimal selections
+ * contributing to each clause are kept, which is usually far fewer.
+ */
 public final class Selector {
 
   private Selector() {}
 
+  /**
+   * Returns the asymmetric selections for the given formula.
+   *
+   * <p>An asymmetric selection contains greatest fixpoints only; the safety part of the
+   * construction is fixed by the formula itself.
+   *
+   * @param all
+   *     whether to return all subsets rather than the minimal ones
+   */
   public static Set<Fixpoints> selectAsymmetric(Formula formula, boolean all) {
     if (all) {
       return Sets.powerSet(selectGreatestFixpoints(formula))
@@ -62,6 +78,15 @@ public final class Selector {
     }
   }
 
+  /**
+   * Returns the symmetric selections for the given formula.
+   *
+   * <p>A symmetric selection may contain both least and greatest fixpoints, so both parts of the
+   * construction are contributed by the selection.
+   *
+   * @param all
+   *     whether to return all subsets rather than the minimal ones
+   */
   public static Set<Fixpoints> selectSymmetric(Formula formula, boolean all) {
     if (all) {
       return Sets.powerSet(selectAllFixpoints(formula))

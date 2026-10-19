@@ -31,6 +31,10 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
+/**
+ * Collects the parts of a sequential circuit and prints them in the AIGER format: {@code aag} for
+ * the ASCII and {@code aig} for the binary variant.
+ */
 public class AigerPrinter implements AigConsumer {
   private final boolean binaryOutput;
   private final List<String> inputNames;
@@ -40,6 +44,12 @@ public class AigerPrinter implements AigConsumer {
   private final List<String> outputNames;
   private final List<String> comments;
 
+  /**
+   * Creates an empty printer.
+   *
+   * @param binaryOutput
+   *     whether to emit the binary rather than the ASCII encoding
+   */
   public AigerPrinter(boolean binaryOutput) {
     this.binaryOutput = binaryOutput;
     this.inputNames = new ArrayList<>();
@@ -133,6 +143,9 @@ public class AigerPrinter implements AigConsumer {
     comments.add(comment);
   }
 
+  /**
+   * Writes the collected circuit to the given stream, closing it afterwards.
+   */
   public void print(OutputStream os) {
     PrintWriter writer = new PrintWriter(new BufferedWriter(new OutputStreamWriter(os,
       StandardCharsets.UTF_8)));
@@ -140,6 +153,9 @@ public class AigerPrinter implements AigConsumer {
     writer.flush();
   }
 
+  /**
+   * Writes the collected circuit to the given writer.
+   */
   public void print(PrintWriter writer) {
     // compute variable indices
     BiMap<Aig, Integer> index = HashBiMap.create();

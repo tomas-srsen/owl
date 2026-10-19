@@ -30,6 +30,13 @@ import owl.collections.BitSet2;
 import owl.collections.Numbering;
 import owl.collections.Pair;
 
+/**
+ * Adjacency-matrix representation of a Büchi automaton over a fixed numbering of its states.
+ *
+ * <p>For every valuation of the atomic propositions and every state, the set of successors and the
+ * subset of them reached along an accepting transition are precomputed as bit sets, which turns the
+ * inner loops of the subset-construction-based determinization into bit operations.
+ */
 @SuppressWarnings("PMD.LooseCoupling")
 public final class NbaAdjMat<S> {
 
@@ -44,16 +51,34 @@ public final class NbaAdjMat<S> {
   private final ArrayList<ArrayList<Pair<BitSet,BitSet>>> mat;
 
   //underlying NBA
+  /**
+   * Returns the automaton this matrix was built from.
+   */
   public Automaton<S, ? extends BuchiAcceptance> original() {
     return this.aut;
   }
 
   //bijection between bits and states
+  /**
+   * Returns the bijection between states and the bit indices used by the matrix.
+   */
   public Numbering<S> stateMap() {
     return this.stateMap;
   }
 
   //returns map from sym -> state -> (allSuccs, accSuccs)
+  /**
+   * Precomputes the successor sets of the given automaton.
+   *
+   * @param automaton
+   *     the automaton to represent
+   * @param sMap
+   *     numbering of its states used as bit indices
+   * @param aSinks
+   *     states that are absorbing for the purpose of the optimization, may be empty
+   * @param extIncl
+   *     language-inclusion information gathered so far, may be empty
+   */
   public NbaAdjMat(
     Automaton<S, ? extends BuchiAcceptance> automaton,
     Numbering<S> sMap,
@@ -92,6 +117,16 @@ public final class NbaAdjMat<S> {
     });
   }
 
+  /**
+   * Returns the successors of a single state under a single valuation.
+   *
+   * @param st
+   *     the index of the state
+   * @param sym
+   *     the valuation encoded as an integer
+   *
+   * @return the set of all successors and the subset of them reached acceptingly
+   */
   public Pair<BitSet,BitSet> succ(int st, int sym) {
     return mat.get(sym).get(st);
   }

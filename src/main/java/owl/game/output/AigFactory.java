@@ -23,32 +23,57 @@ import java.util.BitSet;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Creates {@link LabelledAig}s over a fixed set of variables, sharing sub-circuits.
+ *
+ * <p>Circuits already constructed for the same arguments are reused, which keeps the graphs handed
+ * to {@link AigerPrinter} small.
+ */
 public final class AigFactory {
   /* To avoid constructing too many AIGs for the same function, we shall keep
    * track of those we have already constructed.
    */
   private final Map<Aig, Aig> cache = new HashMap<>();
 
+  /**
+   * Creates an empty factory.
+   */
   public AigFactory() {
     cache.put(Aig.FALSE, Aig.FALSE);
   }
 
+  /**
+   * Returns the literal over the variable with the given index.
+   */
   public LabelledAig getNode(int variable) {
     return createNode(variable);
   }
 
+  /**
+   * Returns the constantly true literal.
+   */
   public LabelledAig getTrue() {
     return not(LabelledAig.of(Aig.FALSE));
   }
 
+  /**
+   * Returns the constantly false literal.
+   */
   public LabelledAig getFalse() {
     return LabelledAig.of(Aig.FALSE);
   }
 
+  /**
+   * Returns the conjunction of the two literals.
+   */
   public LabelledAig conjunction(LabelledAig left, LabelledAig right) {
     return createNode(left, right);
   }
 
+  /**
+   * Returns the conjunction of the positive literals for the set indices of the given bit set and
+   * the negative ones for the unset indices below its size.
+   */
   public LabelledAig cube(BitSet b) {
     LabelledAig product = getTrue();
     for (int i = 0; i <= b.size(); i++) {
@@ -58,10 +83,16 @@ public final class AigFactory {
     return product;
   }
 
+  /**
+   * Returns the disjunction of the two literals, expressed via De Morgan's law.
+   */
   public LabelledAig disjunction(LabelledAig left, LabelledAig right) {
     return createNode(left.flip(), right.flip()).flip();
   }
 
+  /**
+   * Returns the negation of the given literal.
+   */
   public LabelledAig not(LabelledAig a) {
     return a.flip();
   }

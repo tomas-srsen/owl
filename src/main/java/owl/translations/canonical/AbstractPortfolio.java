@@ -26,6 +26,13 @@ import owl.automaton.acceptance.EmersonLeiAcceptance;
 import owl.automaton.acceptance.OmegaAcceptanceCast;
 import owl.ltl.LabelledFormula;
 
+/**
+ * Base class for portfolios that hand a formula to the construction best suited to its syntactic
+ * fragment.
+ *
+ * <p>Subclasses return an empty optional when no construction can deal with the formula and an
+ * automaton whose acceptance is an instance of the bound given at construction time otherwise.
+ */
 public abstract class AbstractPortfolio<A extends EmersonLeiAcceptance>
   implements Function<LabelledFormula, Optional<Automaton<?, ? extends A>>> {
 

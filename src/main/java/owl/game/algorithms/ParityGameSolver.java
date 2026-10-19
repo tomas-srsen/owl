@@ -26,11 +26,33 @@ import java.util.Set;
 import owl.automaton.acceptance.ParityAcceptance;
 import owl.game.Game;
 
+/**
+ * Computes the winner, or the full winning regions, of a parity game.
+ *
+ * <p>Implementations provided here are {@link ZielonkaGameSolver}, which solves games locally, and
+ * {@link OinkGameSolver}, which delegates to an external executable.
+ */
 public interface ParityGameSolver {
+  /**
+   * Returns true if player 2 has a strategy to satisfy the acceptance condition from every initial
+   * state.
+   *
+   * @param game
+   *     the game to decide
+   */
   <S> boolean realizable(Game<S, ? extends ParityAcceptance> game);
 
+  /**
+   * Computes the winning region of each player.
+   *
+   * @param game
+   *     the game to solve
+   */
   <S> WinningRegions<S> solve(Game<S, ? extends ParityAcceptance> game);
 
+  /**
+   * The set of states from which each of the two players can force a win.
+   */
   final class WinningRegions<S> {
     final Set<S> player1;
     final Set<S> player2;
@@ -57,14 +79,28 @@ public interface ParityGameSolver {
       return PLAYER_1 == o ? this.player1 : this.player2;
     }
 
+    /**
+     * Returns the states won by player 2, the owner of the even priorities.
+     */
     public Set<S> playerEven() {
       return this.player2;
     }
 
+    /**
+     * Returns the states won by player 1, the owner of the odd priorities.
+     */
     public Set<S> playerOdd() {
       return this.player1;
     }
 
+    /**
+     * Creates a result in which the given states are won by the given player.
+     *
+     * @param region
+     *     the winning states
+     * @param owner
+     *     the player winning them
+     */
     public static <S> WinningRegions<S> of(Set<S> region, Game.Owner owner) {
       return new WinningRegions<>(region, owner);
     }

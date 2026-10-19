@@ -23,13 +23,33 @@ import com.google.auto.value.AutoValue;
 import java.util.Objects;
 import javax.annotation.Nonnegative;
 
+/**
+ * State of a construction that advances several summands in turn: pairs the current summand with
+ * the state used inside it.
+ */
 @AutoValue
 public abstract class RoundRobinState<E> {
+  /**
+   * Returns the index of the summand that is currently scheduled.
+   */
   @Nonnegative
   public abstract int index();
 
+  /**
+   * Returns the state of the currently scheduled summand.
+   */
   public abstract E state();
 
+  /**
+   * Creates the state scheduling the summand with the given index.
+   *
+   * @param index
+   *     a nonnegative summand index
+   * @param state
+   *     the state of that summand
+   * @throws IndexOutOfBoundsException
+   *     if the index is negative
+   */
   public static <E> RoundRobinState<E> of(int index, E state) {
     Objects.checkIndex(index, Integer.MAX_VALUE);
     return new AutoValue_RoundRobinState<>(index, state);

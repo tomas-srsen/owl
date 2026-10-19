@@ -44,6 +44,13 @@ import owl.ltl.LabelledFormula;
 import owl.ltl.visitors.PrintVisitor;
 import owl.thirdparty.jhoafparser.parser.generated.ParseException;
 
+/**
+ * Runs a translator living outside of owl and reads back the automaton it produces.
+ *
+ * <p>The formula is printed in the standard LTL syntax and passed to the process either on standard
+ * input or by substituting the placeholder {@code %f} in the command line; the process is expected
+ * to print an automaton in the HOA format to its standard output.
+ */
 public class ExternalTranslator implements Function<LabelledFormula, Automaton<Integer, ?>> {
   private static final Logger logger = Logger.getLogger(ExternalTranslator.class.getName());
   private static final Pattern splitPattern = Pattern.compile("\\s+");
@@ -51,10 +58,29 @@ public class ExternalTranslator implements Function<LabelledFormula, Automaton<I
   private final List<String> command;
   private final InputMode inputMode;
 
+  /**
+   * Creates a translator running the given whitespace-separated command.
+   *
+   * @param command
+   *     the command line of the external translator
+   * @param inputMode
+   *     how the formula reaches the process
+   */
   public ExternalTranslator(String command, InputMode inputMode) {
     this(List.of(splitPattern.split(command)), inputMode);
   }
 
+  /**
+   * Creates a translator running the given command.
+   *
+   * @param command
+   *     the executable followed by its arguments
+   * @param inputMode
+   *     how the formula reaches the process
+   * @throws IllegalArgumentException
+   *     if the input mode is {@link InputMode#REPLACE} but the command contains no {@code %f}
+   *     placeholder
+   */
   public ExternalTranslator(List<String> command, InputMode inputMode) {
     this.inputMode = inputMode;
     this.command = List.copyOf(command);
@@ -64,6 +90,16 @@ public class ExternalTranslator implements Function<LabelledFormula, Automaton<I
     }
   }
 
+  /**
+   * Runs the external translator on the given formula.
+   *
+   * <p>The states of the returned automaton are the numbers assigned by the HOA reader. A live
+   * process is destroyed after the automaton has been read.
+   *
+   * @return the automaton printed by the external translator
+   * @throws CompletionException
+   *     if the process failed or its output could not be parsed
+   */
   @Override
   public Automaton<Integer, ?> apply(LabelledFormula formula) {
     ProcessBuilder processBuilder;
@@ -114,6 +150,9 @@ public class ExternalTranslator implements Function<LabelledFormula, Automaton<I
     }
   }
 
+  /**
+   * How the formula to be translated is passed to the external process.
+   */
   public enum InputMode {
     STDIN, REPLACE
   }

@@ -36,11 +36,26 @@ import owl.bdd.MtBdd;
 import owl.collections.Collections3;
 import owl.collections.Either;
 
+/**
+ * Constructions that modify an arbitrary automaton rather than a formula.
+ */
 public final class GenericConstructions {
 
   private GenericConstructions() {
   }
 
+  /**
+   * Returns an automaton accepting the same language, but only after the given number of extra
+   * initial steps.
+   *
+   * <p>The delaying prefix is represented by the left projections of the state type, the states of
+   * the original automaton by the right ones.
+   *
+   * @param steps
+   *     the number of steps to prepend, at least one
+   * @throws IllegalArgumentException
+   *     if {@code steps} is not positive
+   */
   public static <S, A extends EmersonLeiAcceptance> Automaton<Either<Integer, S>, A> delay(
       Automaton<S, A> automaton, int steps) {
     Preconditions.checkArgument(steps > 0, "steps needs to be positive.");

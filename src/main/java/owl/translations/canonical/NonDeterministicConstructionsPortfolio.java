@@ -33,6 +33,10 @@ import owl.ltl.LabelledFormula;
 import owl.ltl.SyntacticFragments;
 import owl.ltl.XOperator;
 
+/**
+ * Selects a non-deterministic canonical construction according to the syntactic fragment of the
+ * formula, mirroring {@link DeterministicConstructionsPortfolio}.
+ */
 public final class NonDeterministicConstructionsPortfolio<A extends EmersonLeiAcceptance>
   extends AbstractPortfolio<A> {
 

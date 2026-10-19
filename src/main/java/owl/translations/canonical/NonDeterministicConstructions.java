@@ -66,6 +66,14 @@ import owl.ltl.rewriter.SyntacticSimplifier;
 import owl.ltl.visitors.Converter;
 import owl.ltl.visitors.PropositionalVisitor;
 
+/**
+ * Canonical alternating and non-deterministic automata for the fragments of LTL that admit them.
+ *
+ * <p>States are formulas: the initial state is the formula itself and a successor is obtained by
+ * unfolding and taking the temporal step, keeping the disjuncts as separate states. As in the
+ * deterministic case, the acceptance condition is chosen per fragment; unfolding with suspension
+ * drops obligations that have already been satisfied.
+ */
 public final class NonDeterministicConstructions {
 
   private NonDeterministicConstructions() {
@@ -297,6 +305,9 @@ public final class NonDeterministicConstructions {
     }
   }
 
+  /**
+   * Non-deterministic co-Büchi automaton for a co-safety formula, accepting via the good prefixes.
+   */
   public static final class CoSafety extends NonLooping<BuchiAcceptance> {
 
     private CoSafety(Factories factories, Formula formula) {
@@ -316,6 +327,9 @@ public final class NonDeterministicConstructions {
     }
   }
 
+  /**
+   * Non-deterministic automaton with trivial acceptance for a safety formula.
+   */
   public static final class Safety extends NonLooping<AllAcceptance> {
 
     private final Formula initialFormula;
@@ -341,6 +355,10 @@ public final class NonDeterministicConstructions {
     }
   }
 
+  /**
+   * Non-deterministic automaton tracking one step of the canonical limit construction without
+   * imposing acceptance.
+   */
   public static final class Tracking extends NonLooping<AllAcceptance> {
 
     public Tracking(Factories factories, Formula formula) {
@@ -353,6 +371,12 @@ public final class NonDeterministicConstructions {
     }
   }
 
+  /**
+   * Non-deterministic Büchi automaton for an FG-safety formula.
+   *
+   * <p>The automaton is terminal: all states except the initial ones are accepting, so it accepts
+   * words whose suffix satisfies the safety obligation.
+   */
   public static final class FgSafety extends Terminal<BuchiAcceptance> {
 
     private final FOperator initialState;
@@ -385,6 +409,10 @@ public final class NonDeterministicConstructions {
     }
   }
 
+  /**
+   * Non-deterministic automaton for an alternating cycle of GF-co-safety formulas, with a
+   * generalized Büchi condition and states of the form {@link RoundRobinState}.
+   */
   public static final class GfCoSafety
       extends Base<RoundRobinState<Formula>, GeneralizedBuchiAcceptance> {
 

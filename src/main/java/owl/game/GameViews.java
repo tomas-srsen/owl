@@ -51,25 +51,56 @@ import owl.bdd.MtBdd;
 import owl.collections.BitSet2;
 import owl.collections.Collections3;
 
+/**
+ * Views modifying a game, or turning an automaton into one, without copying it.
+ *
+ * <p>{@code filter} restricts a game to a subset of its states and edges while retaining the
+ * original ownership, and {@code split} derives a game from an automaton by declaring part of its
+ * atomic propositions to be controlled by player 1. Views are lazy; combine them with {@link
+ * GameFactory#copyOf(Game)} before solving.
+ */
 public final class GameViews {
 
   private GameViews() {}
 
+  /**
+   * Returns a view of the game restricted to the given states, keeping all their edges.
+   *
+   * @param states the predicate deciding which states to keep
+   */
   public static <S, A extends EmersonLeiAcceptance> Game<S, A> filter(Game<S, A> game,
     Predicate<S> states) {
     return new FilteredGame<>(game, states, x -> true);
   }
 
+  /**
+   * Returns a view of the game restricted to the given states and edges.
+   *
+   * @param states the predicate deciding which states to keep
+   * @param edgeFilter the predicate deciding which outgoing edges to keep
+   */
   public static <S, A extends EmersonLeiAcceptance> Game<S, A> filter(Game<S, A> game,
     Predicate<S> states, Predicate<Edge<S>> edgeFilter) {
     return new FilteredGame<>(game, states, edgeFilter);
   }
 
+  /**
+   * Returns the game in which player 1 chooses the given atomic propositions and player 2 the
+   * remaining ones, after which the automaton performs its transition.
+   *
+   * @param firstPropositions the propositions controlled by player 1
+   */
   public static <S, A extends EmersonLeiAcceptance> Game<Node<S>, A>
     split(Automaton<S, A> automaton, Collection<String> firstPropositions) {
     return new ForwardingGame<>(automaton, firstPropositions::contains);
   }
 
+  /**
+   * Returns the game in which player 1 chooses the propositions satisfying the given predicate and
+   * player 2 the remaining ones.
+   *
+   * @param firstPropositions the predicate deciding which propositions player 1 controls
+   */
   public static <S, A extends EmersonLeiAcceptance> Game<Node<S>, A>
     split(Automaton<S, A> automaton, Predicate<String> firstPropositions) {
     return new ForwardingGame<>(automaton, firstPropositions);
@@ -163,6 +194,12 @@ public final class GameViews {
     }
   }
 
+  /**
+   * Returns a view of the game with the given initial states.
+   *
+   * @param initialStates
+   *     the states the game should start in
+   */
   public static <S, A extends EmersonLeiAcceptance> Game<S, A> replaceInitialStates(
     Game<S, ? extends A> game, Set<S> initialStates) {
     Set<S> immutableInitialStates = Set.copyOf(initialStates);
@@ -376,6 +413,9 @@ public final class GameViews {
    */
   @AutoValue
   public abstract static class Node<S> implements AnnotatedState<S> {
+    /**
+     * Returns the underlying state of the automaton the game was derived from.
+     */
     @Override
     public abstract S state();
 

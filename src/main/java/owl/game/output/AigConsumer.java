@@ -19,12 +19,45 @@
 
 package owl.game.output;
 
+/**
+ * Sink for a sequential circuit described as inputs, latches with next-state functions, and outputs
+ * with boolean functions over them.
+ */
 public interface AigConsumer {
+  /**
+   * Registers a primary input.
+   *
+   * @param name
+   *     a name for the input, ignored by some implementations
+   *
+   * @return the index the input was given
+   */
   int addInput(String name);
 
+  /**
+   * Registers a latch together with the function computing its next value.
+   *
+   * @param name
+   *     a name for the latch, ignored by some implementations
+   * @param circuit
+   *     the next-state function
+   *
+   * @return the index the latch was given
+   */
   int addLatch(String name, LabelledAig circuit);
 
+  /**
+   * Registers an output together with its boolean function.
+   *
+   * @param name
+   *     a name for the output
+   * @param circuit
+   *     the function defining the output
+   */
   void addOutput(String name, LabelledAig circuit);
 
+  /**
+   * Adds a comment to be emitted with the circuit, if the implementation supports comments.
+   */
   void addComment(String comment);
 }

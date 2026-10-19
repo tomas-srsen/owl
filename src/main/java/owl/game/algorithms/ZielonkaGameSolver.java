@@ -31,6 +31,13 @@ import owl.automaton.edge.Edge;
 import owl.game.Game;
 import owl.game.GameViews;
 
+/**
+ * Recursive solver for parity games after Zielonka.
+ *
+ * <p>Splits the game along the attractor of the extremal priority and recurses on the remaining
+ * subgame, solving games of small treewidth quickly and without any external dependency. States not
+ * reached by the recursion are assigned to the player favored by the extremal priority.
+ */
 public final class ZielonkaGameSolver implements ParityGameSolver {
 
   // The convention here is that player 2 wants to satisfy the parity condition

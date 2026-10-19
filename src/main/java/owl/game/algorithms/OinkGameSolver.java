@@ -50,6 +50,13 @@ import owl.automaton.edge.Edge;
 import owl.game.Game;
 import owl.game.GameViews;
 
+/**
+ * Solver that delegates a parity game to the external {@code oink} executable.
+ *
+ * <p>The game is exported through {@link owl.game.PgSolverFormat}, the solution is read back from
+ * standard output. Check for the presence of the executable with {@link #checkOinkExecutable()}
+ * before using this solver.
+ */
 public final class OinkGameSolver implements ParityGameSolver {
   private static final Logger logger = Logger.getLogger(OinkGameSolver.class.getName());
   private static final String OINK_EXECUTABLE_NAME = "oink";
@@ -58,15 +65,24 @@ public final class OinkGameSolver implements ParityGameSolver {
    * Abstracts potential errors when executing oink to solve a game.
    */
   public static class OinkExecutionException extends RuntimeException {
+    /**
+     * Creates an exception with the given message.
+     */
     public OinkExecutionException(String message) {
       super(message);
     }
 
+    /**
+     * Creates an exception with the given message and cause.
+     */
     public OinkExecutionException(String message, Throwable cause) {
       super(message, cause);
     }
   }
 
+  /**
+   * Returns true if an executable named {@code oink} occurs on the {@code PATH}.
+   */
   public static boolean checkOinkExecutable() {
     return Stream.of(System.getenv("PATH").split(Pattern.quote(File.pathSeparator)))
       .map(Paths::get)
@@ -74,6 +90,19 @@ public final class OinkGameSolver implements ParityGameSolver {
         && Files.isExecutable(path.resolve(OINK_EXECUTABLE_NAME)));
   }
 
+  /**
+   * Writes the game in the input format of oink and returns the mapping needed to interpret its
+   * output.
+   *
+   * @param game
+   *     the game to export; it must have a single initial state and {@code MAX_EVEN} acceptance
+   * @param writer
+   *     the destination of the exported game
+   *
+   * @return the state that each identifier of the exported game stands for
+   * @throws IllegalArgumentException
+   *     if the game has several initial states or an unsupported acceptance condition
+   */
   public static <S> Map<Integer, S> toOinkInstance(
     Game<S, ? extends ParityAcceptance> game, PrintWriter writer) {
     Map<PriorityState<S>, Integer> oinkNumbering = new HashMap<>();

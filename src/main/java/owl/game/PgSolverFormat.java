@@ -39,10 +39,31 @@ import owl.automaton.acceptance.ParityAcceptance;
 import owl.automaton.acceptance.ParityAcceptance.Parity;
 import owl.automaton.edge.Edge;
 
+/**
+ * Exports a parity game in the textual format understood by external parity-game solvers.
+ *
+ * <p>Since the format attaches priorities to states rather than to transitions, the priority with
+ * which a state is entered is part of the exported state; the exported game is therefore larger
+ * than the original one.
+ */
 public final class PgSolverFormat {
 
   private PgSolverFormat() {}
 
+  /**
+   * Writes the given game to the given output, optionally including state names.
+   *
+   * <p>Only games with a single initial state and {@code MAX_EVEN} acceptance are supported.
+   *
+   * @param game
+   *     the game to export
+   * @param output
+   *     the destination
+   * @param names
+   *     whether to annotate the states with their {@code toString} representation
+   * @throws IllegalArgumentException
+   *     if the game has several initial states or an unsupported acceptance condition
+   */
   public static <S> void write(
     Game<S, ? extends ParityAcceptance> game, PrintWriter output, boolean names) {
 

@@ -49,9 +49,20 @@ import owl.ltl.rewriter.SimplifierRepository;
 import owl.translations.canonical.DeterministicConstructions;
 import owl.translations.canonical.NonDeterministicConstructions;
 
+/**
+ * Result of evaluating one symmetric fixpoint selection in the canonical limit.
+ *
+ * <p>Unlike the asymmetric case both sides are contributed by the selection: every selected least
+ * fixpoint yields a safety component of the form {@code F phi}, and every selected greatest
+ * fixpoint yields a GF-co-safety component. Evaluating a selection may produce several results,
+ * since a single selection can split into different combinations of components.
+ */
 public final class SymmetricEvaluatedFixpoints
     implements Comparable<SymmetricEvaluatedFixpoints>, LtlLanguageExpressible {
 
+  /**
+   * The selection that was evaluated.
+   */
   public final Fixpoints fixpoints;
 
   /**
@@ -77,6 +88,18 @@ public final class SymmetricEvaluatedFixpoints
     this.language = language;
   }
 
+  /**
+   * Evaluates the given selection on the given formula.
+   *
+   * @param formula
+   *     the formula to evaluate the selection on
+   * @param fixpoints
+   *     the selection to evaluate
+   * @param factories
+   *     the factories providing variables and sets
+   *
+   * @return every combination of safety and GF-co-safety components the selection yields
+   */
   public static Set<SymmetricEvaluatedFixpoints> build(
       Formula formula, Fixpoints fixpoints, Factories factories) {
     var unusedFixpoints = new HashSet<>(fixpoints.fixpoints());
@@ -246,14 +269,23 @@ public final class SymmetricEvaluatedFixpoints
     return Objects.hash(fixpoints, almostAlways, infinitelyOften);
   }
 
+  /**
+   * Returns true if the selection contributed no component at all.
+   */
   public boolean isEmpty() {
     return almostAlways.isEmpty() && infinitelyOften.isEmpty();
   }
 
+  /**
+   * Returns true if the selection denotes a safety language.
+   */
   public boolean isSafety() {
     return infinitelyOften.isEmpty();
   }
 
+  /**
+   * Returns true if the selection denotes a liveness language.
+   */
   public boolean isLiveness() {
     return almostAlways.isEmpty();
   }
@@ -270,6 +302,14 @@ public final class SymmetricEvaluatedFixpoints
 
   // Automata Classes
 
+  /**
+   * Builds the deterministic automata witnessing the language of this selection.
+   *
+   * @param factories
+   *     the factories providing variables and sets
+   * @param generalized
+   *     whether the GF-co-safety automaton may use a generalized Büchi condition
+   */
   public DeterministicAutomata deterministicAutomata(Factories factories, boolean generalized) {
     var safetyAutomaton = DeterministicConstructions.Safety.of(factories,
         Conjunction.of(almostAlways.stream().map(Formula.UnaryTemporalOperator::operand)), false);
@@ -283,6 +323,14 @@ public final class SymmetricEvaluatedFixpoints
     return new DeterministicAutomata(gfCoSafetyAutomaton, safetyAutomaton);
   }
 
+  /**
+   * Builds the non-deterministic automata witnessing the language of this selection.
+   *
+   * @param factories
+   *     the factories providing variables and sets
+   * @param generalized
+   *     whether the GF-co-safety automaton may use a generalized Büchi condition
+   */
   public NonDeterministicAutomata nonDeterministicAutomata(
       Factories factories, boolean generalized) {
 
@@ -297,6 +345,10 @@ public final class SymmetricEvaluatedFixpoints
     return new NonDeterministicAutomata(gfCoSafetyAutomaton, safetyAutomaton);
   }
 
+  /**
+   * The deterministic automata obtained from a selection: a safety automaton, and a GF-co-safety
+   * automaton which is null whenever the selection has no liveness part.
+   */
   public static final class DeterministicAutomata {
 
     @Nullable
@@ -311,6 +363,9 @@ public final class SymmetricEvaluatedFixpoints
     }
   }
 
+  /**
+   * The non-deterministic counterpart of {@link DeterministicAutomata}.
+   */
   public static final class NonDeterministicAutomata {
 
     @Nullable

@@ -38,8 +38,35 @@ import owl.game.output.AigFactory;
 import owl.game.output.AigPrintable;
 import owl.game.output.LabelledAig;
 
+/**
+ * A two-player game of infinite duration played on the graph of an automaton.
+ *
+ * <p>Every state belongs to exactly one of the two players, who alternate in moving a token along
+ * the edges. {@link Owner#PLAYER_1} moves first and tries to violate the acceptance condition,
+ * {@link Owner#PLAYER_2} tries to satisfy it; consequently a game is winning for player 2 exactly
+ * when the corresponding specification is realizable. Games are complete: every state has a
+ * successor for every move of its owner.
+ *
+ * <p>Besides the automaton interface a game exposes the owner of a state, the variables each player
+ * controls, and the moves available at a state. Use {@link
+ * owl.game.GameViews#split(owl.automaton.Automaton, java.util.Collection)} to turn an automaton
+ * into a game by partitioning its atomic propositions.
+ */
 public interface Game<S, A extends EmersonLeiAcceptance> extends Automaton<S, A>, AigPrintable {
 
+  /**
+   * Returns the one-step attractor of the given set for the given player.
+   *
+   * <p>Contains the predecessors of the set that the player either controls or over which the
+   * opponent has no move leaving the set; the given states themselves are excluded.
+   *
+   * @param states
+   *     the target set
+   * @param owner
+   *     the player attracting to it
+   *
+   * @return the newly attracted states
+   */
   default Set<S> getAttractor(Collection<S> states, Owner owner) {
     // Does not contain the states itself.
     Set<S> attractor = new HashSet<>();
@@ -54,6 +81,16 @@ public interface Game<S, A extends EmersonLeiAcceptance> extends Automaton<S, A>
     return attractor;
   }
 
+  /**
+   * Returns the attractor of the given set for the given player, iterated to a fixpoint.
+   *
+   * @param states
+   *     the target set
+   * @param owner
+   *     the player attracting to it
+   *
+   * @return the target set together with all states the player can force into it
+   */
   default Set<S> getAttractorFixpoint(Collection<S> states, Owner owner) {
     Set<S> attractor = new HashSet<>(states);
     boolean continueIteration = true;
@@ -65,14 +102,36 @@ public interface Game<S, A extends EmersonLeiAcceptance> extends Automaton<S, A>
     return attractor;
   }
 
+  /**
+   * Returns the player that decides about the successor of the given state.
+   */
   Owner owner(S state);
 
+  /**
+   * Returns the states owned by the given player.
+   */
   default Set<S> states(Owner owner) {
     return Sets.filter(states(), x -> owner(x) == owner);
   }
 
+  /**
+   * Returns the valuation of the variables of the given owner that is associated with this state,
+   * as the set of indices into {@link #variables(Owner)} that are set.
+   *
+   * @param state
+   *     the state to inspect
+   * @param owner
+   *     the player whose variables are of interest
+   */
   BitSet choice(S state, Owner owner);
 
+  /**
+   * Encodes the game as a sequential circuit and hands it to the given consumer.
+   *
+   * <p>States and inputs of the owner are represented by latches and inputs respectively, while the
+   * latch and output functions are the disjunctions of the valuations enabling a transition. Only
+   * defined for complete games with a single initial state.
+   */
   @Override
   default void feedTo(AigConsumer consumer) {
     List<String> inputNames = variables(Owner.PLAYER_1);
@@ -140,6 +199,9 @@ public interface Game<S, A extends EmersonLeiAcceptance> extends Automaton<S, A>
     return predecessors(Set.of(state), owner);
   }
 
+  /**
+   * Returns the union of the predecessors of all given states.
+   */
   default Set<S> predecessors(Iterable<S> states) {
     Set<S> predecessors = new HashSet<>();
     states.forEach(x -> predecessors.addAll(predecessors(x)));
@@ -154,6 +216,9 @@ public interface Game<S, A extends EmersonLeiAcceptance> extends Automaton<S, A>
     return successors(Set.of(state), owner);
   }
 
+  /**
+   * Returns the union of the successors of all given states.
+   */
   default Set<S> successors(Iterable<S> states) {
     Set<S> successors = new HashSet<>();
     states.forEach(x -> successors.addAll(successors(x)));
@@ -164,8 +229,16 @@ public interface Game<S, A extends EmersonLeiAcceptance> extends Automaton<S, A>
     return Sets.filter(successors(states), x -> owner == owner(x));
   }
 
+  /**
+   * Returns the variables controlled by the given player, ordered by their index.
+   */
   List<String> variables(Owner owner);
 
+  /**
+   * The two players of a game. {@link #PLAYER_1} tries to refute the acceptance condition and
+   * {@link #PLAYER_2} to satisfy it; {@code PLAYER_2} is the even player of a parity game and the
+   * system in the circuit encoding of {@link Game#feedTo}.
+   */
   enum Owner {
     /**
      * This player wants to dissatisfy the acceptance condition.
@@ -176,14 +249,23 @@ public interface Game<S, A extends EmersonLeiAcceptance> extends Automaton<S, A>
      */
     PLAYER_2;
 
+    /**
+     * Returns the other player.
+     */
     public Owner opponent() {
       return this == PLAYER_1 ? PLAYER_2 : PLAYER_1;
     }
 
+    /**
+     * Returns true if this is {@link Owner#PLAYER_2}, the player that owns the even priorities.
+     */
     public boolean isEven() {
       return PLAYER_2 == this;
     }
 
+    /**
+     * Returns true if this is {@link Owner#PLAYER_1}, the player that owns the odd priorities.
+     */
     public boolean isOdd() {
       return PLAYER_1 == this;
     }

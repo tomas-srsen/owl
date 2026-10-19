@@ -19,6 +19,9 @@
 
 package owl.game.output;
 
+/**
+ * A structure that can describe itself as a sequential circuit.
+ */
 public interface AigPrintable {
   void feedTo(AigConsumer consumer);
 }

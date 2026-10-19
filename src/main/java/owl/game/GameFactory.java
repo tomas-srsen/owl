@@ -36,9 +36,22 @@ import owl.automaton.acceptance.EmersonLeiAcceptance;
 import owl.automaton.edge.Edge;
 import owl.bdd.BddSet;
 
+/**
+ * Materialises a game into an immutable, explicitly represented copy.
+ *
+ * <p>The copy stores states, edges, colours, and valuations in a Guava value graph, which trades
+ * the symbolic representation for fast and repeated traversal; it is the representation consumed by
+ * the game solvers exporting to external formats.
+ */
 public final class GameFactory {
   private GameFactory() {}
 
+  /**
+   * Returns an explicit, immutable copy of the given game.
+   *
+   * @param game
+   *     a complete game, only checked by an assertion
+   */
   public static <S, A extends EmersonLeiAcceptance> Game<S, A> copyOf(Game<S, A> game) {
     assert game.is(Property.COMPLETE) : "Only defined for complete game.";
     return new ImmutableGame<>(game);

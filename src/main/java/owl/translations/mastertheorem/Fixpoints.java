@@ -35,13 +35,35 @@ import owl.ltl.ROperator;
 import owl.ltl.UOperator;
 import owl.ltl.WOperator;
 
+/**
+ * A selection of fixpoints for the master theorem: a set of least and a set of greatest temporal
+ * operators.
+ *
+ * <p>The selection determines which subformulas are treated as the safety and which as the liveness
+ * component of the resulting automaton. {@link Selector} enumerates the selections worth trying for
+ * a formula.
+ */
 @AutoValue
 public abstract class Fixpoints implements Comparable<Fixpoints> {
 
+  /**
+   * Returns the selected least fixpoints, i.e., the occurrences of F, U, and M.
+   */
   public abstract Set<? extends Fixpoint.LeastFixpoint> leastFixpoints();
 
+  /**
+   * Returns the selected greatest fixpoints, i.e., the occurrences of G, R, and W.
+   */
   public abstract Set<? extends Fixpoint.GreatestFixpoint> greatestFixpoints();
 
+  /**
+   * Creates the selection consisting of the given fixpoints.
+   *
+   * @param leastFixpoints
+   *     the selected occurrences of F, U, and M
+   * @param greatestFixpoints
+   *     the selected occurrences of G, R, and W
+   */
   public static Fixpoints of(Collection<? extends Fixpoint.LeastFixpoint> leastFixpoints,
     Collection<? extends Fixpoint.GreatestFixpoint> greatestFixpoints) {
 
@@ -50,6 +72,10 @@ public abstract class Fixpoints implements Comparable<Fixpoints> {
       Set.copyOf(greatestFixpoints));
   }
 
+  /**
+   * Creates the selection consisting of the given temporal operators, split according to their
+   * fixpoint type.
+   */
   public static Fixpoints of(Collection<? extends Formula.TemporalOperator> fixpoints) {
     Set<Fixpoint.LeastFixpoint> leastFixpoints = new HashSet<>();
     Set<Fixpoint.GreatestFixpoint> greatestFixpoints = new HashSet<>();
@@ -67,6 +93,12 @@ public abstract class Fixpoints implements Comparable<Fixpoints> {
       Set.of(greatestFixpoints.toArray(Fixpoint.GreatestFixpoint[]::new)));
   }
 
+  /**
+   * Returns true if the given collection contains every fixpoint of this selection.
+   *
+   * @param formulas
+   *     the fixpoints obtained from a formula, typically after a rewrite
+   */
   public boolean allFixpointsPresent(
     Collection<? extends Formula.TemporalOperator> formulas) {
     Set<Fixpoint> waitingFixpoints = new HashSet<>(leastFixpoints());
@@ -83,6 +115,9 @@ public abstract class Fixpoints implements Comparable<Fixpoints> {
   @Override
   public abstract boolean equals(Object o);
 
+  /**
+   * Returns the union of the selected least and greatest fixpoints.
+   */
   @Memoized
   public Set<Fixpoint> fixpoints() {
     return Set.copyOf(Sets.union(leastFixpoints(), greatestFixpoints()));
@@ -92,6 +127,11 @@ public abstract class Fixpoints implements Comparable<Fixpoints> {
   @Override
   public abstract int hashCode();
 
+  /**
+   * Returns an equivalent selection in which the fixpoints that are implied by others are dropped.
+   *
+   * <p>Avoids constructing automata for selections that provably yield the same or a larger result.
+   */
   @Memoized
   public Fixpoints simplified() {
     Set<FOperator> fOperators = new HashSet<>();

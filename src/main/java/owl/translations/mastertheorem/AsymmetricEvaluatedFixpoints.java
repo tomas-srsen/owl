@@ -44,15 +44,38 @@ import owl.ltl.SyntacticFragments;
 import owl.translations.canonical.DeterministicConstructions;
 
 // TODO: migrate to record / AutoValue.
+/**
+ * Result of evaluating one asymmetric fixpoint selection in the canonical limit.
+ *
+ * <p>The selected greatest fixpoints are partitioned according to the fragment they fall into:
+ * safety, co-safety, and GF-co-safety. The first two parts are conjoined into a safety formula, the
+ * third one drives a generalized Büchi automaton, and the combination of both describes the
+ * language of the formula. A selection whose parts are inconsistent evaluates to no object at all.
+ */
 public final class AsymmetricEvaluatedFixpoints
     implements Comparable<AsymmetricEvaluatedFixpoints>, LtlLanguageExpressible {
 
+  /**
+   * The selection that was evaluated.
+   */
   public final Fixpoints fixpoints;
 
+  /**
+   * The selected greatest fixpoints that are safety formulas.
+   */
   public final Set<GOperator> gSafety;
+  /**
+   * The selected greatest fixpoints that are co-safety formulas.
+   */
   public final Set<GOperator> gCoSafety;
+  /**
+   * The selected greatest fixpoints that are GF-co-safety formulas.
+   */
   public final Set<GOperator> gfCoSafety;
 
+  /**
+   * The canonical limit class describing the language of the selection.
+   */
   public final EquivalenceClass language;
 
   private AsymmetricEvaluatedFixpoints(Fixpoints fixpoints, Set<GOperator> gSafety,
@@ -175,14 +198,23 @@ public final class AsymmetricEvaluatedFixpoints
     return Objects.hash(fixpoints, gSafety, gCoSafety, gfCoSafety);
   }
 
+  /**
+   * Returns true if the selection denotes a safety language.
+   */
   public boolean isSafety() {
     return gCoSafety.isEmpty() && gfCoSafety.isEmpty();
   }
 
+  /**
+   * Returns true if the selection denotes a liveness language.
+   */
   public boolean isLiveness() {
     return gSafety.isEmpty() && gCoSafety.isEmpty();
   }
 
+  /**
+   * Returns the language of the selection.
+   */
   @Override
   public EquivalenceClass language() {
     return language;
@@ -196,6 +228,15 @@ public final class AsymmetricEvaluatedFixpoints
 
   // Automata Classes
 
+  /**
+   * Builds the deterministic automata witnessing the language of this selection.
+   *
+   * @param factories
+   *     the factories providing variables and sets
+   * @param generalized
+   *     whether the GF-co-safety automaton may use a generalized Büchi condition
+   * @return the safety and, if needed, GF-co-safety automaton to be intersected
+   */
   public AsymmetricEvaluatedFixpoints.DeterministicAutomata deterministicAutomata(
       Factories factories, boolean generalized) {
 

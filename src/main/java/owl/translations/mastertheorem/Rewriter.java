@@ -37,6 +37,15 @@ import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 import owl.ltl.visitors.Visitor;
 
+/**
+ * Rewrites a formula relative to a fixpoint selection into the formula describing one side of the
+ * master-theorem construction.
+ *
+ * <p>{@link ToCoSafety} turns every selected greatest fixpoint into a co-safety formula and returns
+ * the conjunction of the results, {@link ToSafety} dually turns every selected least fixpoint into
+ * a safety formula. Both propagate constants eagerly instead of using a general converter, since
+ * introducing fresh variables makes the BDDs of the subsequent construction blow up.
+ */
 public class Rewriter {
 
   // Converter is rewriting too much and this causes a blow-up in the BDDs later, since new
@@ -70,6 +79,10 @@ public class Rewriter {
     }
   }
 
+  /**
+   * Rewrites a formula into the conjunction of co-safety formulas obtained from its selected
+   * greatest fixpoints.
+   */
   public static final class ToCoSafety extends ConstantPropagatingConverter {
     private final Set<GOperator> gOperators;
     private final Set<ROperator> rOperators;
@@ -102,6 +115,9 @@ public class Rewriter {
       this.wOperators = Set.of(wOperators.toArray(WOperator[]::new));
     }
 
+    /**
+     * Applies the rewrite to the given formula and returns the resulting co-safety formula.
+     */
     @Override
     public Formula apply(Formula formula) {
       var coSafety = formula.accept(this);
@@ -192,6 +208,10 @@ public class Rewriter {
     }
   }
 
+  /**
+   * Rewrites a formula into the conjunction of safety formulas obtained from its selected least
+   * fixpoints.
+   */
   public static final class ToSafety extends ConstantPropagatingConverter {
     private final Set<FOperator> fOperators;
     private final Set<MOperator> mOperators;

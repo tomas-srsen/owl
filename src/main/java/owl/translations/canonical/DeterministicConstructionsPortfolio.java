@@ -46,6 +46,14 @@ import owl.ltl.LabelledFormula;
 import owl.ltl.SyntacticFragments;
 import owl.ltl.XOperator;
 
+/**
+ * Selects a deterministic canonical construction according to the syntactic fragment of the
+ * formula.
+ *
+ * <p>Safety and co-safety formulas are handed to the matching construction, conjunctions and
+ * disjunctions of such formulas to the composed round-robin variants. The nested methods expose the
+ * individual choices for direct use.
+ */
 public final class DeterministicConstructionsPortfolio<A extends EmersonLeiAcceptance>
   extends AbstractPortfolio<A> {
 
