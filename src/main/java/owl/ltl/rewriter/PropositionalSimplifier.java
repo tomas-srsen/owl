@@ -46,7 +46,7 @@ import owl.ltl.visitors.PropositionalVisitor;
  * structure untouched.
  *
  * <p>The rewriter flattens nested conjunctions and disjunctions, removes redundant operands, and
- * <p>short-circuits on the Boolean constants.
+ * short-circuits on the Boolean constants.
  */
 public class PropositionalSimplifier extends Converter {
 

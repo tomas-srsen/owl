@@ -36,13 +36,13 @@ import javax.annotation.Nullable;
  * Central catalogue of the publications cited by this library.
  *
  * <p>Each entry is a pair of constants: a citation key such as {@code CAV_16_CITEKEY} holding the
- * <p>short string used in the literature, and a {@link Publication} {@code CAV_16} holding the
- * <p>bibliographic details. Javadoc elsewhere in the library refers to a paper by combining both,
- * <p>e.g. {@value owl.Bibliography#CAV_16_CITEKEY} ({@link owl.Bibliography#CAV_16}).
+ * short string used in the literature, and a {@link Publication} {@code CAV_16} holding the
+ * bibliographic details. Javadoc elsewhere in the library refers to a paper by combining both, e.g.
+ * {@value owl.Bibliography#CAV_16_CITEKEY} ({@link owl.Bibliography#CAV_16}).
  *
  * <p>Every {@code Publication} declared here is collected into {@link #INDEX} at class
- * <p>initialization time by reflection over the declared fields, so adding a paper only requires
- * <p>adding the two constants.
+ * initialization time by reflection over the declared fields, so adding a paper only requires
+ * adding the two constants.
  */
 public class Bibliography {
 
@@ -306,7 +306,7 @@ public class Bibliography {
    * Maps every citation key occurring in this class to its publication.
    *
    * <p>Keys that would be ambiguous are disambiguated by appending a lower-case letter, e.g.,
-   * <p>{@code LP19a} and {@code LP19b} for two papers by the same authors in the same year.
+   * {@code LP19a} and {@code LP19b} for two papers by the same authors in the same year.
    */
   public static final Map<String, Publication> INDEX;
 
@@ -370,7 +370,7 @@ public class Bibliography {
    * A publication referenced from the documentation or from the implementation of an algorithm.
    *
    * <p>Instances are immutable and are only created from within {@link Bibliography}, which keeps
-   * <p>the catalogue consistent with the citation keys it exposes.
+   * the catalogue consistent with the citation keys it exposes.
    */
   @AutoValue
   public abstract static class Publication {

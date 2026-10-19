@@ -47,7 +47,7 @@ import owl.ltl.visitors.PropositionalVisitor;
  * treating the temporal subformulas as atoms.
  *
  * <p>The clauses are obtained over a set of literals that may be extended by synthetic literals,
- * <p>which is how the encodings of the master theorem keep the result small.
+ * which is how the encodings of the master theorem keep the result small.
  */
 public final class NormalForms {
   public static final Function<Formula.NaryPropositionalOperator, Set<Formula>>
@@ -71,7 +71,7 @@ public final class NormalForms {
    * Computes a formula in conjunctive normal form that is equivalent to the given one.
    *
    * @param formula
-   * <p>the formula to transform
+   *     the formula to transform
    * @return an equivalent formula in conjunctive normal form
    */
   public static Formula toCnfFormula(Formula formula) {
@@ -84,7 +84,7 @@ public final class NormalForms {
    * Computes the clauses of a conjunctive normal form of the given formula.
    *
    * @param formula
-   * <p>the formula to transform
+   *     the formula to transform
    * @return a set of clauses, each a set of literals whose disjunction is equivalent to the input
    */
   public static Set<Set<Formula>> toCnf(Formula formula) {
@@ -103,7 +103,7 @@ public final class NormalForms {
    * Computes a formula in disjunctive normal form that is equivalent to the given one.
    *
    * @param formula
-   * <p>the formula to transform
+   *     the formula to transform
    * @return an equivalent formula in disjunctive normal form
    */
   public static Formula toDnfFormula(Formula formula) {
@@ -116,7 +116,7 @@ public final class NormalForms {
    * Computes the terms of a disjunctive normal form of the given formula.
    *
    * @param formula
-   * <p>the formula to transform
+   *     the formula to transform
    * @return a set of terms, each a set of literals whose conjunction is equivalent to the input
    */
   public static Set<Set<Formula>> toDnf(Formula formula) {

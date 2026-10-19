@@ -29,8 +29,8 @@ import java.util.Map;
  * Bijective numbering of an expanding set of objects with consecutive integers starting at zero.
  *
  * <p>Numbering is the standard way of turning states, edges, or propositions into indices for
- * <p>arrays and bit sets. {@link #lookup(Object)} assigns the next free index to a previously
- * unseen
+ * arrays and bit sets. {@link #lookup(Object)} assigns the next free index to a previously unseen
+ *
  * <p>element, so indices reflect the order in which the elements were first seen.
  */
 public class Numbering<E> {

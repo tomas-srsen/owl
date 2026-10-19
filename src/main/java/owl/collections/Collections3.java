@@ -46,8 +46,8 @@ import owl.bdd.BddSet;
  * Static utilities for collections: persistent {@code add} operations, views, and predicates.
  *
  * <p>The {@code add} methods leave the argument untouched and return an unmodifiable collection
- * <p>containing the extra element, which keeps chained construction of small, immutable collections
- * <p>allocation-cheap.
+ * containing the extra element, which keeps chained construction of small, immutable collections
+ * allocation-cheap.
  */
 @SuppressWarnings("PMD.ClassNamingConventions")
 public final class Collections3 {
@@ -457,7 +457,7 @@ public final class Collections3 {
    * Compares two sets of comparable elements lexicographically by their sorted contents.
    *
    * @return a negative value, zero, or a positive value as the first set is smaller than, equal to,
-   * <p>or greater than the second one.
+   *     or greater than the second one.
    */
   public static <E extends Comparable<? super E>> int compare(
     Set<? extends E> s1, Set<? extends E> s2) {

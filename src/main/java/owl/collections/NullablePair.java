@@ -28,9 +28,9 @@ import javax.annotation.Nullable;
 /**
  * An immutable pair in which either component may be {@code null}.
  *
- * <p>{@link Pair} cannot represent a missing component, so this type is used where {@code null}
- * <p>is the idiomatic way of saying "absent". Both components remain {@code null}-tolerant, so
- * <p>callers have to check them before use.
+ * <p>{@link Pair} cannot represent a missing component, so this type is used where {@code null} is
+ * the idiomatic way of saying "absent". Both components remain {@code null}-tolerant, so callers
+ * have to check them before use.
  */
 @AutoValue
 public abstract class NullablePair<A, B> {

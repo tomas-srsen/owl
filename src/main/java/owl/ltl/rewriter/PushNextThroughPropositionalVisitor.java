@@ -47,7 +47,7 @@ public final class PushNextThroughPropositionalVisitor implements BinaryVisitor<
    * Pushes every {@code X} of the given formula through the Boolean operators below it.
    *
    * @param formula
-   * <p>the formula to rewrite
+   *     the formula to rewrite
    * @return an equivalent formula in which the {@code X} operators occur as deep as possible
    */
   public static Formula apply(Formula formula) {

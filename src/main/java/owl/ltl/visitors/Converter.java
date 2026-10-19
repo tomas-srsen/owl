@@ -41,8 +41,8 @@ import owl.ltl.XOperator;
  * Rewrites a formula into an equivalent formula by rewriting every operand bottom-up.
  *
  * <p>The class implements a visit method for every operator that recurses into the operands and
- * <p>rebuilds the operator with {@code of}. Subclasses override single cases in order to rewrite
- * <p>specific shapes, and restrict the operators they expect through the constructor.
+ * rebuilds the operator with {@code of}. Subclasses override single cases in order to rewrite
+ * specific shapes, and restrict the operators they expect through the constructor.
  */
 public abstract class Converter implements Visitor<Formula>, UnaryOperator<Formula> {
 
@@ -52,7 +52,7 @@ public abstract class Converter implements Visitor<Formula>, UnaryOperator<Formu
    * Creates a converter that expects the operators of the given fragment.
    *
    * @param fragment
-   * <p>the syntactic fragment the input formula lies in
+   *     the syntactic fragment the input formula lies in
    */
   protected Converter(SyntacticFragment fragment) {
     this(fragment.classes());

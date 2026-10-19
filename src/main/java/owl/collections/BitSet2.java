@@ -38,8 +38,8 @@ import java.util.stream.Stream;
  * integers.
  *
  * <p>{@code java.util.BitSet} does not implement {@link java.util.Set}; the {@code asSet} methods
- * <p>provide a view when a collection is required, and {@code copyOf}/{@code of} bridge to and from
- * <p>the immutable {@link ImmutableBitSet}.
+ * provide a view when a collection is required, and {@code copyOf}/{@code of} bridge to and from
+ * the immutable {@link ImmutableBitSet}.
  */
 public final class BitSet2 {
 

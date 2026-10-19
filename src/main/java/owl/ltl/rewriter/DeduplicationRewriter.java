@@ -43,7 +43,7 @@ import owl.ltl.visitors.Visitor;
  * subformulas are processed only once.
  *
  * <p>The rewriter caches the result for every subformula it has seen, which keeps the rewriting
- * <p>linear in the size of the DAG of the input rather than in the size of its syntax tree.
+ * linear in the size of the DAG of the input rather than in the size of its syntax tree.
  */
 public final class DeduplicationRewriter implements Visitor<Formula>, UnaryOperator<Formula> {
   // TODO Static + Concurrent / Cache?
@@ -56,7 +56,7 @@ public final class DeduplicationRewriter implements Visitor<Formula>, UnaryOpera
    * Rewrites the given formula into an equal formula without repeated subformulas.
    *
    * @param formula
-   * <p>the formula to deduplicate
+   *     the formula to deduplicate
    * @return an equal formula sharing all repeated subformulas
    */
   public static Formula deduplicate(Formula formula) {

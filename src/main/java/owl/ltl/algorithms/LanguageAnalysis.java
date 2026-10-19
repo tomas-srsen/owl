@@ -45,7 +45,7 @@ public final class LanguageAnalysis {
    * Tests whether some omega-word satisfies the given formula.
    *
    * @param formula
-   * <p>the formula to test
+   *     the formula to test
    * @return true if the language of the formula is not empty
    */
   public static boolean isSatisfiable(Formula formula) {
@@ -68,7 +68,7 @@ public final class LanguageAnalysis {
    * Tests whether no omega-word satisfies the given formula.
    *
    * @param formula
-   * <p>the formula to test
+   *     the formula to test
    * @return true if the language of the formula is empty
    */
   public static boolean isUnsatisfiable(Formula formula) {
@@ -79,7 +79,7 @@ public final class LanguageAnalysis {
    * Tests whether every omega-word satisfies the given formula.
    *
    * @param formula
-   * <p>the formula to test
+   *     the formula to test
    * @return true if the formula is satisfied by all omega-words
    */
   public static boolean isUniversal(Formula formula) {
@@ -90,9 +90,9 @@ public final class LanguageAnalysis {
    * Tests whether the two given formulas have the same language.
    *
    * @param formula1
-   * <p>the first formula
+   *     the first formula
    * @param formula2
-   * <p>the second formula
+   *     the second formula
    * @return true if the two formulas are equivalent
    */
   public static boolean isEqual(Formula formula1, Formula formula2) {

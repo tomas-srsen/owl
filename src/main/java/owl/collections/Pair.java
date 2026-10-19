@@ -28,9 +28,9 @@ import java.util.function.Function;
 /**
  * An immutable pair of two non-null objects.
  *
- * <p>Pairs are value-based and provide {@code equals}, {@code hashCode}, and a lexicographic
- * <p>{@code compareTo} when the components are comparable. Use {@link NullablePair} if a component
- * <p>may be absent.
+ * <p>Pairs are value-based and provide {@code equals}, {@code hashCode}, and a lexicographic {@code
+ * compareTo} when the components are comparable. Use {@link NullablePair} if a component may be
+ * absent.
  */
 @AutoValue
 public abstract class Pair<A, B> {

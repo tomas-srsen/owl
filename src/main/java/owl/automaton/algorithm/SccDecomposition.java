@@ -91,9 +91,9 @@ public abstract class SccDecomposition<S> {
    * #acceptingSccs()}, and {@link #rejectingSccs()} throw on the result.
    *
    * @param initialStates
-   * <p>the states the traversal starts from
+   *     the states the traversal starts from
    * @param successorFunction
-   * <p>the function returning the successors of a state
+   *     the function returning the successors of a state
    * @return the decomposition of the given graph
    */
   public static <S> SccDecomposition<S> of(

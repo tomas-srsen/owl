@@ -27,8 +27,8 @@ import owl.ltl.LabelledFormula;
  * The formula simplifications that owl can apply before a translation.
  *
  * <p>Each constant names one simplification pipeline; {@link #apply} runs it on a formula. The
- * <p>simplifications are sound, i.e., they return an equivalent formula, but they may change the
- * <p>syntactic fragment of the input.
+ * simplifications are sound, i.e., they return an equivalent formula, but they may change the
+ * syntactic fragment of the input.
  */
 public enum SimplifierRepository {
 

@@ -56,9 +56,9 @@ public final class FormulaIsomorphism {
    * Computes a renaming of the atomic propositions that maps the first formula onto the second one.
    *
    * @param formula1
-   * <p>the first formula
+   *     the first formula
    * @param formula2
-   * <p>the second formula
+   *     the second formula
    * @return an array mapping every index of the first formula to the index of its image, or {@code
    *     null} if the formulas are not isomorphic
    */

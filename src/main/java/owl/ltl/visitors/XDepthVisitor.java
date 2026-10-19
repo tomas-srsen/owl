@@ -42,7 +42,7 @@ public class XDepthVisitor implements IntVisitor {
    * Computes the next-time depth of the given formula.
    *
    * @param formula
-   * <p>the formula to measure
+   *     the formula to measure
    * @return the number of stacked {@code X} operators
    */
   @Nonnegative

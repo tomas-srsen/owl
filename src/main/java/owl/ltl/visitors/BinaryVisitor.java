@@ -35,24 +35,24 @@ import owl.ltl.UOperator;
 import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 
-@SuppressWarnings({"checkstyle:LeftCurly", "checkstyle:RightCurly",
-                    "checkstyle:EmptyLineSeparator"})
 /**
- * Dispatches over the operator of a formula together with one additional parameter of type
- * {@code P}, and computes a value of type {@code R}.
+ * Dispatches over the operator of a formula together with one additional parameter of type {@code
+ * P}, and computes a value of type {@code R}.
  *
  * <p>Like {@link Visitor}, every {@code visit} method throws by default so that an implementation
- * <p>overrides only the operators it handles.
+ * overrides only the operators it handles.
  */
+@SuppressWarnings({"checkstyle:LeftCurly", "checkstyle:RightCurly",
+                    "checkstyle:EmptyLineSeparator"})
 public interface BinaryVisitor<P, R> extends BiFunction<Formula, P, R> {
 
   /**
    * Applies this visitor to the given formula together with the given parameter.
    *
    * @param formula
-   * <p>the formula to visit
+   *     the formula to visit
    * @param p
-   * <p>the additional parameter
+   *     the additional parameter
    * @return the computed value
    */
   @Override

@@ -27,9 +27,9 @@ import java.util.Set;
  * A set of lists, organised as a trie so that membership and lookup by prefix are cheap.
  *
  * <p>Keys are {@code List<E>} and share storage along common prefixes. {@link
- * <p>#containsKeyWithPrefix(java.util.List)} decides whether any key starts with a prefix without
- * <p>enumerating the keys below it, which is what makes the structure useful for symbolic
- * <p>reachability checks.
+ * #containsKeyWithPrefix(java.util.List)} decides whether any key starts with a prefix without
+ * enumerating the keys below it, which is what makes the structure useful for symbolic reachability
+ * checks.
  */
 public interface TrieSet<E> extends Set<List<E>> {
 

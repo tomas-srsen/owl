@@ -38,7 +38,7 @@ public final class ArraysSupport {
    * Returns the new length of an array that has to grow by at least {@code minGrowth}.
    *
    * <p>Preferred growth is used whenever the result stays within {@link #MAX_ARRAY_LENGTH}, and the
-   * <p>maximum length itself is returned otherwise.
+   * maximum length itself is returned otherwise.
    *
    * @param oldLength
    *     the current length of the array

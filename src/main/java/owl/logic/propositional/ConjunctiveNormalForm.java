@@ -35,11 +35,11 @@ import java.util.Map;
  * Clause form of a propositional formula, prepared for submission to a SAT solver.
  *
  * <p>The encoding is the structure-preserving one of Plaisted and Greenbaum: each conjunction and
- * <p>disjunction of the negation normal form gets its own auxiliary variable, yielding a CNF that
- * is
+ * disjunction of the negation normal form gets its own auxiliary variable, yielding a CNF that is
+ *
  * <p>equisatisfiable with the original formula rather than equivalent to it. Original variables are
- * <p>numbered {@code 1..n} according to {@link #variableMapping}, auxiliary variables occupy the
- * <p>range described by {@link #tsetinVariablesLowerBound} and {@link #tsetinVariablesUpperBound}.
+ * numbered {@code 1..n} according to {@link #variableMapping}, auxiliary variables occupy the range
+ * described by {@link #tsetinVariablesLowerBound} and {@link #tsetinVariablesUpperBound}.
  */
 public final class ConjunctiveNormalForm<V> {
 
@@ -81,7 +81,7 @@ public final class ConjunctiveNormalForm<V> {
    * Checks whether every clause is satisfied by the given assignment.
    *
    * <p>The bit at index {@code i-1} holds the value of the variable with index {@code i}, so the
-   * <p>assignment covers original as well as auxiliary variables.
+   * assignment covers original as well as auxiliary variables.
    *
    * @return true if all clauses contain a literal that is satisfied
    */

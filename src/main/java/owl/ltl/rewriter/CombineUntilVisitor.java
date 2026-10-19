@@ -40,7 +40,7 @@ public class CombineUntilVisitor extends Converter {
    * Combines the conjuncts that are {@code U} formulas sharing the same right operand.
    *
    * @param conjunction
-   * <p>the conjunction to rewrite
+   *     the conjunction to rewrite
    * @return an equivalent conjunction with as few {@code U} operators as possible
    */
   @Override

@@ -50,9 +50,9 @@ import owl.ltl.visitors.Visitor;
  * Simplifies a formula by syntactic rewrite rules that exploit the semantics of the temporal
  * operators.
  *
- * <p>The rules are applied bottom-up and subsume the propositional laws of
- * <p>{@link PropositionalSimplifier}; they recognise, for instance, absorption and the idempotence
- * of
+ * <p>The rules are applied bottom-up and subsume the propositional laws of {@link
+ * PropositionalSimplifier}; they recognise, for instance, absorption and the idempotence of
+ *
  * <p>{@code F} and {@code G}.
  */
 public final class SyntacticSimplifier implements Visitor<Formula>, UnaryOperator<Formula> {

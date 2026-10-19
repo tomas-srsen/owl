@@ -63,9 +63,9 @@ public final class PrintVisitor implements Visitor<String> {
    * Prints the formula of the given input, naming its atomic propositions.
    *
    * @param formula
-   * <p>the input to print
+   *     the input to print
    * @param parenthesize
-   * <p>if true, parenthesize every operator
+   *     if true, parenthesize every operator
    * @return the printed formula
    */
   public static String toString(LabelledFormula formula, boolean parenthesize) {

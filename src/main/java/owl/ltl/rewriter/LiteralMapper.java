@@ -31,7 +31,7 @@ import owl.ltl.visitors.Converter;
  * Shifts the atomic propositions of a formula to a contiguous range of indices.
  *
  * <p>Indices that the formula does not use are dropped, and the resulting mapping records for every
- * <p>original index the new one, or {@link #UNDEFINED}.
+ * original index the new one, or {@link #UNDEFINED}.
  */
 public final class LiteralMapper {
   /**
@@ -46,7 +46,7 @@ public final class LiteralMapper {
    * Renumbers the atomic propositions of the given input so that they form a contiguous range.
    *
    * @param labelledFormula
-   * <p>the input to renumber
+   *     the input to renumber
    * @return the renumbered input together with the mapping from old to new indices
    */
   public static ShiftedLabelledFormula shiftLiterals(LabelledFormula labelledFormula) {

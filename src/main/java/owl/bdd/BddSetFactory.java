@@ -29,11 +29,11 @@ import owl.logic.propositional.PropositionalFormula;
  * Creates and combines {@link BddSet}s, the symbolic representation of sets of valuations.
  *
  * <p>A set of valuations is represented by a binary decision diagram over the propositional
- * <p>variables of an {@link EquivalenceClassFactory}. Every factory instance is bound to such a
- * <p>variable universe, so sets produced by different factories must not be combined.
+ * variables of an {@link EquivalenceClassFactory}. Every factory instance is bound to such a
+ * variable universe, so sets produced by different factories must not be combined.
  *
- * <p>Obtain an instance through {@link FactorySupplier#getBddSetFactory()} or via
- * <p>{@link Factories#vsFactory}.
+ * <p>Obtain an instance through {@link FactorySupplier#getBddSetFactory()} or via {@link
+ * Factories#vsFactory}.
  */
 public interface BddSetFactory {
 

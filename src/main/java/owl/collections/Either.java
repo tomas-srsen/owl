@@ -27,8 +27,8 @@ import java.util.function.Function;
  * {@code B}.
  *
  * <p>Unlike {@link Pair} both components never exist at the same time. Use {@link #type()} to
- * <p>distinguish the two cases, or {@link #map(java.util.function.Function,
- * <p>java.util.function.Function)} to collapse them into a single result.
+ * distinguish the two cases, or {@link #map(java.util.function.Function,
+ * java.util.function.Function)} to collapse them into a single result.
  */
 @AutoOneOf(Either.Type.class)
 public abstract class Either<A, B> {
