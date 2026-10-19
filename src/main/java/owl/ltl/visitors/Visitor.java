@@ -37,8 +37,22 @@ import owl.ltl.XOperator;
 
 @SuppressWarnings({"checkstyle:LeftCurly", "checkstyle:RightCurly",
                     "checkstyle:EmptyLineSeparator"})
+/**
+ * Dispatches over the operator of a formula and computes a value of type {@code R}.
+ *
+ * <p>Every {@code visit} method has a default implementation that throws an exception, so an
+ * <p>implementation only overrides the operators it actually handles. Applying the visitor to a
+ * <p>formula performs the dynamic dispatch.
+ */
 public interface Visitor<R> extends Function<Formula, R> {
 
+  /**
+   * Applies this visitor to the given formula by dispatching on its operator.
+   *
+   * @param formula
+   * <p>the formula to visit
+   * @return the computed value
+   */
   @Override
   default R apply(Formula formula)                 { return formula.accept(this); }
 

@@ -30,6 +30,14 @@ import owl.ltl.SyntacticFragment;
 import owl.ltl.UOperator;
 import owl.ltl.WOperator;
 
+/**
+ * Rewrites the operators of a given set into a chosen set of primitives.
+ *
+ * <p>The operators {@code W}, {@code M} and {@code R} are the ones that can be eliminated: each is
+ * <p>replaced by the combination of the remaining operators given by its definition, while the
+ * other
+ * <p>operators are only rewritten bottom-up.
+ */
 public class UnabbreviateVisitor extends Converter {
 
   private final Set<Class<? extends Formula>> classes;

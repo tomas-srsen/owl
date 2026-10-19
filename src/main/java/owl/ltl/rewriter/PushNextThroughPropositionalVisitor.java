@@ -35,10 +35,21 @@ import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 import owl.ltl.visitors.BinaryVisitor;
 
+/**
+ * Pushes the {@code X} operators of a formula downwards through the Boolean operators, so that
+ * they end up directly in front of a literal or a temporal operator.
+ */
 public final class PushNextThroughPropositionalVisitor implements BinaryVisitor<Integer, Formula> {
   public static final PushNextThroughPropositionalVisitor INSTANCE
     = new PushNextThroughPropositionalVisitor();
 
+  /**
+   * Pushes every {@code X} of the given formula through the Boolean operators below it.
+   *
+   * @param formula
+   * <p>the formula to rewrite
+   * @return an equivalent formula in which the {@code X} operators occur as deep as possible
+   */
   public static Formula apply(Formula formula) {
     return formula.accept(INSTANCE, 0);
   }

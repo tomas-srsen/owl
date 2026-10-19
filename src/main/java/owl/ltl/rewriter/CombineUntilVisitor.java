@@ -27,11 +27,22 @@ import owl.ltl.SyntacticFragment;
 import owl.ltl.UOperator;
 import owl.ltl.visitors.Converter;
 
+/**
+ * Rewrites a conjunction of formulas of the form {@code (left U right)} into a single formula
+ * {@code (and left U or right)} whenever all right operands coincide.
+ */
 public class CombineUntilVisitor extends Converter {
   protected CombineUntilVisitor() {
     super(SyntacticFragment.ALL);
   }
 
+  /**
+   * Combines the conjuncts that are {@code U} formulas sharing the same right operand.
+   *
+   * @param conjunction
+   * <p>the conjunction to rewrite
+   * @return an equivalent conjunction with as few {@code U} operators as possible
+   */
   @Override
   public Formula visit(Conjunction conjunction) {
     Set<UOperator> candidates = new HashSet<>();

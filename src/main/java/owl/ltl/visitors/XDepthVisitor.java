@@ -29,10 +29,22 @@ import owl.ltl.GOperator;
 import owl.ltl.Literal;
 import owl.ltl.XOperator;
 
+/**
+ * Computes the next-time depth of a formula, i.e., the largest number of {@code X} operators
+ * stacked in front of a subformula whose own next-time depth matters. Operators that forget the
+ * past reset the depth to zero.
+ */
 public class XDepthVisitor implements IntVisitor {
 
   private static final XDepthVisitor INSTANCE = new XDepthVisitor();
 
+  /**
+   * Computes the next-time depth of the given formula.
+   *
+   * @param formula
+   * <p>the formula to measure
+   * @return the number of stacked {@code X} operators
+   */
   @Nonnegative
   public static int getDepth(Formula formula) {
     return formula.accept(INSTANCE);

@@ -29,10 +29,25 @@ import owl.ltl.Formula;
 import owl.ltl.LabelledFormula;
 import owl.translations.LtlTranslationRepository;
 
+/**
+ * Decides basic properties of the language of a formula by translating it and testing the resulting
+ * automaton for emptiness.
+ *
+ * <p>The analysis is complete but expensive: every call runs a translation, so it should not be
+ * used
+ * <p>inside a construction loop.
+ */
 public final class LanguageAnalysis {
 
   private LanguageAnalysis() {}
 
+  /**
+   * Tests whether some omega-word satisfies the given formula.
+   *
+   * @param formula
+   * <p>the formula to test
+   * @return true if the language of the formula is not empty
+   */
   public static boolean isSatisfiable(Formula formula) {
     if (formula instanceof Disjunction) {
       return formula.operands.stream().anyMatch(LanguageAnalysis::isSatisfiable);
@@ -49,14 +64,37 @@ public final class LanguageAnalysis {
     return !LanguageEmptiness.isEmpty(translation.apply(labelledFormula));
   }
 
+  /**
+   * Tests whether no omega-word satisfies the given formula.
+   *
+   * @param formula
+   * <p>the formula to test
+   * @return true if the language of the formula is empty
+   */
   public static boolean isUnsatisfiable(Formula formula) {
     return !isSatisfiable(formula);
   }
 
+  /**
+   * Tests whether every omega-word satisfies the given formula.
+   *
+   * @param formula
+   * <p>the formula to test
+   * @return true if the formula is satisfied by all omega-words
+   */
   public static boolean isUniversal(Formula formula) {
     return isUnsatisfiable(formula.not());
   }
 
+  /**
+   * Tests whether the two given formulas have the same language.
+   *
+   * @param formula1
+   * <p>the first formula
+   * @param formula2
+   * <p>the second formula
+   * @return true if the two formulas are equivalent
+   */
   public static boolean isEqual(Formula formula1, Formula formula2) {
     return !isSatisfiable(Biconditional.of(formula1, formula2.not()));
   }

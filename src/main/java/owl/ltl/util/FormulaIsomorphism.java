@@ -40,10 +40,28 @@ import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 import owl.ltl.visitors.BinaryVisitor;
 
+/**
+ * Computes a bijection between the atomic propositions of two formulas under which they become
+ * equal, if such a bijection exists.
+ *
+ * <p>Formulas that differ in the number of their propositions or in their height are rejected
+ * before
+ * <p>the search starts.
+ */
 public final class FormulaIsomorphism {
 
   private FormulaIsomorphism() {}
 
+  /**
+   * Computes a renaming of the atomic propositions that maps the first formula onto the second one.
+   *
+   * @param formula1
+   * <p>the first formula
+   * @param formula2
+   * <p>the second formula
+   * @return an array mapping every index of the first formula to the index of its image, or {@code
+   *     null} if the formulas are not isomorphic
+   */
   @SuppressWarnings("PMD.ReturnEmptyArrayRatherThanNull")
   @Nullable
   public static int[] compute(Formula formula1, Formula formula2) {

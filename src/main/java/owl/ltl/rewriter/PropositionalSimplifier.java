@@ -41,8 +41,18 @@ import owl.ltl.algorithms.LanguageAnalysis;
 import owl.ltl.visitors.Converter;
 import owl.ltl.visitors.PropositionalVisitor;
 
+/**
+ * Simplifies a formula by applying the laws of propositional logic while leaving the temporal
+ * structure untouched.
+ *
+ * <p>The rewriter flattens nested conjunctions and disjunctions, removes redundant operands, and
+ * <p>short-circuits on the Boolean constants.
+ */
 public class PropositionalSimplifier extends Converter {
 
+  /**
+   * The singleton instance; the rewriter is stateless and can be shared.
+   */
   public static final PropositionalSimplifier INSTANCE = new PropositionalSimplifier();
 
   private static final boolean DISABLE_EXPENSIVE_ASSERT = true;

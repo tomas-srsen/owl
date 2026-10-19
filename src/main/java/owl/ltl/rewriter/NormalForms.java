@@ -42,6 +42,13 @@ import owl.ltl.Literal;
 import owl.ltl.SyntacticFragments;
 import owl.ltl.visitors.PropositionalVisitor;
 
+/**
+ * Transforms a formula into a conjunctive or a disjunctive normal form over propositional logic,
+ * treating the temporal subformulas as atoms.
+ *
+ * <p>The clauses are obtained over a set of literals that may be extended by synthetic literals,
+ * <p>which is how the encodings of the master theorem keep the result small.
+ */
 public final class NormalForms {
   public static final Function<Formula.NaryPropositionalOperator, Set<Formula>>
     SYNTHETIC_CO_SAFETY_LITERAL = x -> x.operands.stream()
@@ -60,12 +67,26 @@ public final class NormalForms {
 
   private NormalForms() {}
 
+  /**
+   * Computes a formula in conjunctive normal form that is equivalent to the given one.
+   *
+   * @param formula
+   * <p>the formula to transform
+   * @return an equivalent formula in conjunctive normal form
+   */
   public static Formula toCnfFormula(Formula formula) {
     return toCnf(formula).stream()
       .map(Disjunction::of)
       .reduce(BooleanConstant.TRUE, Conjunction::of);
   }
 
+  /**
+   * Computes the clauses of a conjunctive normal form of the given formula.
+   *
+   * @param formula
+   * <p>the formula to transform
+   * @return a set of clauses, each a set of literals whose disjunction is equivalent to the input
+   */
   public static Set<Set<Formula>> toCnf(Formula formula) {
     return toCnf(formula, x -> Set.of());
   }
@@ -78,12 +99,26 @@ public final class NormalForms {
     return new ClausesView(cnf, visitor.literals());
   }
 
+  /**
+   * Computes a formula in disjunctive normal form that is equivalent to the given one.
+   *
+   * @param formula
+   * <p>the formula to transform
+   * @return an equivalent formula in disjunctive normal form
+   */
   public static Formula toDnfFormula(Formula formula) {
     return toDnf(formula).stream()
       .map(Conjunction::of)
       .reduce(BooleanConstant.FALSE, Disjunction::of);
   }
 
+  /**
+   * Computes the terms of a disjunctive normal form of the given formula.
+   *
+   * @param formula
+   * <p>the formula to transform
+   * @return a set of terms, each a set of literals whose conjunction is equivalent to the input
+   */
   public static Set<Set<Formula>> toDnf(Formula formula) {
     return toDnf(formula, x -> Set.of());
   }

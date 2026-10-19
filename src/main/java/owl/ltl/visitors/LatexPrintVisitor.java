@@ -38,6 +38,10 @@ import owl.ltl.UOperator;
 import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 
+/**
+ * Prints a formula as a LaTeX string, using the mathematical symbols for the temporal operators and
+ * subscripted indices for the atomic propositions of the given alphabet.
+ */
 public class LatexPrintVisitor implements Visitor<String> {
 
   private final List<String> alphabet;

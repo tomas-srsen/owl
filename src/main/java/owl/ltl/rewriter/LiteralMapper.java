@@ -27,12 +27,28 @@ import owl.ltl.Literal;
 import owl.ltl.SyntacticFragment;
 import owl.ltl.visitors.Converter;
 
+/**
+ * Shifts the atomic propositions of a formula to a contiguous range of indices.
+ *
+ * <p>Indices that the formula does not use are dropped, and the resulting mapping records for every
+ * <p>original index the new one, or {@link #UNDEFINED}.
+ */
 public final class LiteralMapper {
+  /**
+   * The value recorded for an atomic proposition that does not occur in the formula.
+   */
   public static final int UNDEFINED = -1;
 
   private LiteralMapper() {}
 
   // TODO: move this to LabelledFormula.
+  /**
+   * Renumbers the atomic propositions of the given input so that they form a contiguous range.
+   *
+   * @param labelledFormula
+   * <p>the input to renumber
+   * @return the renumbered input together with the mapping from old to new indices
+   */
   public static ShiftedLabelledFormula shiftLiterals(LabelledFormula labelledFormula) {
     var formula = labelledFormula.formula();
     var atomicPropositions = labelledFormula.atomicPropositions();

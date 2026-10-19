@@ -27,6 +27,10 @@ import owl.ltl.SyntacticFragment;
 import owl.ltl.UOperator;
 import owl.ltl.visitors.Converter;
 
+/**
+ * Rewrites a formula {@code ((a && b) U c)} into the equivalent {@code ((a U c) && (b U c))},
+ * which pushes the strong until operator below a conjunction.
+ */
 public class SplitUntilVisitor extends Converter {
 
   protected SplitUntilVisitor() {

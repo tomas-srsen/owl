@@ -38,6 +38,13 @@ import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 import owl.ltl.visitors.Visitor;
 
+/**
+ * Rewrites a formula into an equal formula in which every subformula is shared, so that repeated
+ * subformulas are processed only once.
+ *
+ * <p>The rewriter caches the result for every subformula it has seen, which keeps the rewriting
+ * <p>linear in the size of the DAG of the input rather than in the size of its syntax tree.
+ */
 public final class DeduplicationRewriter implements Visitor<Formula>, UnaryOperator<Formula> {
   // TODO Static + Concurrent / Cache?
   private final Map<Formula, Formula> map = new HashMap<>();
@@ -45,6 +52,13 @@ public final class DeduplicationRewriter implements Visitor<Formula>, UnaryOpera
   private DeduplicationRewriter() {}
 
 
+  /**
+   * Rewrites the given formula into an equal formula without repeated subformulas.
+   *
+   * @param formula
+   * <p>the formula to deduplicate
+   * @return an equal formula sharing all repeated subformulas
+   */
   public static Formula deduplicate(Formula formula) {
     return formula.accept(new DeduplicationRewriter());
   }

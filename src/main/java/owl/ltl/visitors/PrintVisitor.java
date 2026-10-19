@@ -40,6 +40,13 @@ import owl.ltl.UOperator;
 import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 
+/**
+ * Prints a formula as a string in the syntax accepted by the parser.
+ *
+ * <p>The visitor optionally parenthesises every operator and prints atomic propositions by their
+ * name
+ * <p>when a list of names is available.
+ */
 public final class PrintVisitor implements Visitor<String> {
   private final boolean parenthesize;
   @Nullable
@@ -52,6 +59,15 @@ public final class PrintVisitor implements Visitor<String> {
     this.parenthesize = parenthesize;
   }
 
+  /**
+   * Prints the formula of the given input, naming its atomic propositions.
+   *
+   * @param formula
+   * <p>the input to print
+   * @param parenthesize
+   * <p>if true, parenthesize every operator
+   * @return the printed formula
+   */
   public static String toString(LabelledFormula formula, boolean parenthesize) {
     PrintVisitor visitor = new PrintVisitor(parenthesize, formula.atomicPropositions());
     return formula.formula().accept(visitor);

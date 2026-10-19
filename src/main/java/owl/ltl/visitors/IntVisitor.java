@@ -37,8 +37,21 @@ import owl.ltl.XOperator;
 
 @SuppressWarnings({"checkstyle:LeftCurly", "checkstyle:RightCurly",
                     "checkstyle:EmptyLineSeparator"})
+/**
+ * Dispatches over the operator of a formula and computes an {@code int}, avoiding the boxing that
+ * a {@link Visitor} with return type {@link Integer} would require.
+ *
+ * <p>Every {@code visit} method throws by default.
+ */
 public interface IntVisitor extends ToIntFunction<Formula> {
 
+  /**
+   * Applies this visitor to the given formula by dispatching on its operator.
+   *
+   * @param value
+   * <p>the formula to visit
+   * @return the computed value
+   */
   @Override
   default int applyAsInt(Formula value)              { return value.accept(this); }
 
