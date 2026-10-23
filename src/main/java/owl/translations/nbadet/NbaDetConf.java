@@ -37,9 +37,9 @@ import owl.collections.Pair;
 import owl.command.AutomatonConversionCommands;
 
 /**
- * The configuration of one run of the {@link NbaDet} determinisation: the input automaton as an
+ * The configuration of one run of the {@link NbaDet} determinization: the input automaton as an
  * adjacency matrix, the switches of the {@code nba2dpa} command controlling the construction, and
- * the state sets the optimisations work on.
+ * the state sets the optimizations work on.
  *
  * <p>Instances are immutable and are assembled from an input automaton, its known language
  * inclusions, and the command-line arguments by {@link #prepare}. {@link
@@ -48,7 +48,7 @@ import owl.command.AutomatonConversionCommands;
 @AutoValue
 public abstract class NbaDetConf<S> {
   /**
-   * Selects how the determinisation merges the components of a rank once a component becomes
+   * Selects how the determinization merges the components of a rank once a component becomes
    * saturated, and how far it collapses the ranks afterwards.
    */
   public enum UpdateMode {
@@ -109,22 +109,22 @@ public abstract class NbaDetConf<S> {
   public abstract SubsumedStatesMap extMask();  //stores inclusions used for powersets
 
   /**
-   * Returns the language inclusions the construction uses inside the determinised states, namely
+   * Returns the language inclusions the construction uses inside the determinized states, namely
    * the inclusions whose two states lie in the same strongly connected component.
    *
    * <p>The map is empty unless {@code --use-sim-internal} is set.
    *
-   * @return the inclusions usable inside the determinised states
+   * @return the inclusions usable inside the determinized states
    */
   public abstract SubsumedStatesMap intMask();  //stores inclusions used in detstates
 
   //precomputed BitSets for various SCCs and their unions used for optimizations
   /**
-   * Returns the state sets the determinisation components are built from: the rejecting states, the
+   * Returns the state sets the determinization components are built from: the rejecting states, the
    * accepting states, and the groups of accepting, deterministic, and remaining strongly connected
    * components.
    *
-   * @return the state sets of the determinisation components
+   * @return the state sets of the determinization components
    */
   public abstract NbaDetConfSets sets();
 
@@ -195,10 +195,10 @@ public abstract class NbaDetConf<S> {
   }
 
   /**
-   * Assembles the configuration of one determinisation run.
+   * Assembles the configuration of one determinization run.
    *
    * <p>The strongly connected components of the input automaton and its accepting pseudo-sinks are
-   * computed, the given inclusions are filtered down to the ones the two optimisations may use, and
+   * computed, the given inclusions are filtered down to the ones the two optimizations may use, and
    * the states are numbered for the adjacency matrix.
    *
    * @param <S>
@@ -209,7 +209,7 @@ public abstract class NbaDetConf<S> {
    *     the language inclusions between states of {@code aut}, typically obtained by simulating it
    * @param args
    *     the switches controlling the construction
-   * @return the configuration to run the determinisation with
+   * @return the configuration to run the determinization with
    */
   public static <S> NbaDetConf<S> prepare(
       Automaton<S, ? extends BuchiAcceptance> aut,

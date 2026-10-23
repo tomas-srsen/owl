@@ -73,7 +73,7 @@ import owl.translations.mastertheorem.Selector;
 import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
 
 /**
- * Constructs a symmetric limit-deterministic (generalised) Büchi automaton for an LTL formula,
+ * Constructs a symmetric limit-deterministic (generalized) Büchi automaton for an LTL formula,
  * following the translation of {@value owl.Bibliography#DISSERTATION_19_CITEKEY} that was sketched
  * in {@value owl.Bibliography#LICS_18_CITEKEY}.
  *
@@ -338,14 +338,14 @@ public final class SymmetricLDBAConstruction<B extends GeneralizedBuchiAcceptanc
 
   /**
    * Constructs a limit-deterministic automaton and contracts initial-component states that
-   * recognise a safety language and have a counterpart in the accepting component.
+   * recognize a safety language and have a counterpart in the accepting component.
    *
    * <p>The counterpart must have no liveness component; edges pointing to such an initial-component
    * state are redirected to it and the automaton is trimmed afterwards.
    *
    * @param formula
    *     the LTL formula to translate
-   * @return a mutable limit-deterministic automaton with deduplicated states recognising safety
+   * @return a mutable limit-deterministic automaton with deduplicated states recognizing safety
    *     languages
    */
   public MutableAutomaton<Either<Map<Integer, EquivalenceClass>, SymmetricProductState>, B>

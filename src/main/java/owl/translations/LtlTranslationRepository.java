@@ -1163,7 +1163,7 @@ public final class LtlTranslationRepository {
     MS17(Bibliography.GANDALF_17_CITEKEY),
     /**
      * Rewrites the formula into the normal form of {@value owl.Bibliography#LICS_20_CITEKEY}
-     * ({@link owl.Bibliography#LICS_20}) and applies a specialised product construction, as
+     * ({@link owl.Bibliography#LICS_20}) and applies a specialized product construction, as
      * described in {@value owl.Bibliography#UNDER_SUBMISSION_21_CITEKEY} ({@link
      * owl.Bibliography#UNDER_SUBMISSION_21}), by way of {@link
      * owl.translations.ltl2dela.NormalformDELAConstruction}.

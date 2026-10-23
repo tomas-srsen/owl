@@ -32,7 +32,7 @@ import java.util.stream.Stream;
  * A {@link TrieSet} storing its sequences in a {@link HashTrieMap}, with a dummy value associated
  * with every stored sequence.
  *
- * <p>The sequences are organised element-wise in a trie, which makes prefix queries cheap; {@code
+ * <p>The sequences are organized element-wise in a trie, which makes prefix queries cheap; {@code
  * null} elements are not supported.
  */
 public class HashTrieSet<E> extends AbstractSet<List<E>> implements TrieSet<E> {

@@ -34,7 +34,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 
 /**
- * A map whose keys are sequences, which are organised element-wise in a trie so that prefix queries
+ * A map whose keys are sequences, which are organized element-wise in a trie so that prefix queries
  * are cheap.
  *
  * <p>Neither {@code null} keys nor {@code null} values are supported. A value is stored at the node

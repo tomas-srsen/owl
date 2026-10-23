@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A trie map assigns a value to sequences of keys, which are organised element-wise in a trie so
+ * A trie map assigns a value to sequences of keys, which are organized element-wise in a trie so
  * that prefix queries are cheap.
  *
  * <p>Neither {@code null} keys nor {@code null} values are supported. {@link HashTrieMap} is the

@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Classifies a formula according to its position in the Chrobak hierarchy and recognises the
+ * Classifies a formula according to its position in the Chrobak hierarchy and recognizes the
  * syntactic patterns that admit a cheaper translation.
  *
  * <p>A {@link FormulaClass} is a pair of a {@link Type} and a level. The operators {@code F},

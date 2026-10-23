@@ -663,7 +663,7 @@ public final class CAutomaton {
    * @param cDeterministicAutomaton
    *     handle of the automaton
    * @param state
-   *     index of the state whose successors are serialised, {@link CInterface#owlInitialState()}
+   *     index of the state whose successors are serialized, {@link CInterface#owlInitialState()}
    *     for the initial state
    * @param cTreeBuffer
    *     vector the decision tree is written into

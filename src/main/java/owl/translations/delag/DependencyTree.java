@@ -48,7 +48,7 @@ import owl.translations.delag.ProductState.Builder;
 // TODO: Port to standard tree datastructure
 /**
  * The decomposition of a formula into the components the delag construction tracks, structured as a
- * tree of conjunctions and disjunctions over leaves that recognise a safety, a co-safety, an {@code
+ * tree of conjunctions and disjunctions over leaves that recognize a safety, a co-safety, an {@code
  * FG}, a {@code GF}, or a fallback language.
  *
  * <p>The tree yields the Emerson-Lei acceptance expression of the constructed automaton and

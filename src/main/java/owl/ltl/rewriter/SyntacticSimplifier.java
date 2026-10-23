@@ -51,7 +51,7 @@ import owl.ltl.visitors.Visitor;
  * operators.
  *
  * <p>The rules are applied bottom-up and subsume the propositional laws of {@link
- * PropositionalSimplifier}; they recognise, for instance, absorption and the idempotence of
+ * PropositionalSimplifier}; they recognize, for instance, absorption and the idempotence of
  *
  * <p>{@code F} and {@code G}.
  */

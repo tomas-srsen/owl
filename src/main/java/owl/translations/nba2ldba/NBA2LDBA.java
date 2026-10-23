@@ -69,7 +69,7 @@ public final class NBA2LDBA
    * @param automaton
    *     the automaton to transform, whose acceptance must be castable to Büchi or generalized Büchi
    *     acceptance
-   * @return a limit-deterministic automaton recognising the same language
+   * @return a limit-deterministic automaton recognizing the same language
    */
   @Override
   public Automaton<?, ? extends BuchiAcceptance> apply(Automaton<?, ?> automaton) {

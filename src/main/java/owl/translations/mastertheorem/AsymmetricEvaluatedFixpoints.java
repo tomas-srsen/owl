@@ -291,13 +291,13 @@ public final class AsymmetricEvaluatedFixpoints
   public static final class DeterministicAutomata {
 
     /**
-     * The automaton recognising the GF-co-safety part of the selection, or {@code null} if the
+     * The automaton recognizing the GF-co-safety part of the selection, or {@code null} if the
      * selection has no liveness part that is not covered by {@link #fCoSafety}.
      */
     @Nullable
     public final DeterministicConstructions.GfCoSafety gfCoSafetyAutomaton;
     /**
-     * The automaton recognising the safety part of the selection.
+     * The automaton recognizing the safety part of the selection.
      */
     public final DeterministicConstructions.Safety safetyAutomaton;
 
@@ -308,7 +308,7 @@ public final class AsymmetricEvaluatedFixpoints
      */
     public final List<EquivalenceClass> coSafety;
     /**
-     * The GF-co-safety operators that {@link #gfCoSafetyAutomaton} does not recognise, one
+     * The GF-co-safety operators that {@link #gfCoSafetyAutomaton} does not recognize, one
      * equivalence class per operator, in increasing order.
      */
     public final List<EquivalenceClass> fCoSafety;

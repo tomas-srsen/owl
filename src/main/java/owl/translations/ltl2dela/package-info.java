@@ -23,7 +23,7 @@
  * owl.Bibliography#UNDER_SUBMISSION_21}).
  *
  * <p>{@link owl.translations.ltl2dela.NormalformDELAConstruction} rewrites the formula locally into
- * the delta-2 normal form and then applies a specialised product construction, so that each
+ * the delta-2 normal form and then applies a specialized product construction, so that each
  * temporal subformula can be translated directly into a deterministic Büchi or co-Büchi automaton.
  */
 @EverythingIsNonnullByDefault

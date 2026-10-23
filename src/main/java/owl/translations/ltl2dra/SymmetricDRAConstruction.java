@@ -52,7 +52,7 @@ import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
 
 /**
  * Determinizes the symmetric limit-deterministic Büchi automaton of {@link
- * owl.translations.ltl2ldba.SymmetricLDBAConstruction} into a deterministic (generalised) Rabin
+ * owl.translations.ltl2ldba.SymmetricLDBAConstruction} into a deterministic (generalized) Rabin
  * automaton by a ranking, as described in {@value owl.Bibliography#DISSERTATION_19_CITEKEY} and
  * {@value owl.Bibliography#LICS_18_CITEKEY}.
  *
@@ -94,7 +94,7 @@ public final class SymmetricDRAConstruction<R extends GeneralizedRabinAcceptance
    * @param optimizeInitialState
    *     if true, replace the initial state by another occurrence of it inside a non-transient
    *     component whenever that yields a smaller automaton
-   * @return a function mapping a formula onto a deterministic (generalised) Rabin automaton
+   * @return a function mapping a formula onto a deterministic (generalized) Rabin automaton
    */
   public static <R extends GeneralizedRabinAcceptance> SymmetricDRAConstruction<R>
     of(Class<R> clazz, boolean optimizeInitialState) {
@@ -102,7 +102,7 @@ public final class SymmetricDRAConstruction<R extends GeneralizedRabinAcceptance
   }
 
   /**
-   * Constructs the deterministic (generalised) Rabin automaton for the given formula.
+   * Constructs the deterministic (generalized) Rabin automaton for the given formula.
    *
    * <p>The returned automaton explores its states lazily and is not completed; a missing edge
    * stands for a rejecting sink.

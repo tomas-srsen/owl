@@ -75,7 +75,7 @@ public final class BooleanOperations {
    *     the automaton to complement
    * @param <S>
    *     the type of the states
-   * @return a view on the automaton with a dualised acceptance condition
+   * @return a view on the automaton with a dualized acceptance condition
    */
   public static <S> Automaton<S, ?>
     deterministicComplementOfCompleteAutomaton(
@@ -90,7 +90,7 @@ public final class BooleanOperations {
    * Returns a view on the given complete automaton whose acceptance condition is the dual of the
    * given one, cast to the requested acceptance class.
    *
-   * <p>Büchi is dualised to co-Büchi, generalized Büchi to generalized co-Büchi and parity
+   * <p>Büchi is dualized to co-Büchi, generalized Büchi to generalized co-Büchi and parity
    * conditions are complemented by flipping the priorities; any other condition is negated as a
    * Boolean expression. The automaton must have exactly one initial state.
    *
@@ -102,7 +102,7 @@ public final class BooleanOperations {
    *     the type of the states
    * @param <A>
    *     the acceptance condition of the resulting automaton
-   * @return a view on the automaton with a dualised acceptance condition
+   * @return a view on the automaton with a dualized acceptance condition
    * @throws IllegalArgumentException
    *     if the automaton has no or several initial states, or if the given acceptance class cannot
    *     hold the dual of the given condition
@@ -155,7 +155,7 @@ public final class BooleanOperations {
 
   /**
    * Returns an automaton accepting exactly the infinite words rejected by the given automaton, by
-   * completing it with a sink state and dualising the acceptance condition of the result.
+   * completing it with a sink state and dualizing the acceptance condition of the result.
    *
    * @param automaton
    *     the automaton to complement
@@ -171,7 +171,7 @@ public final class BooleanOperations {
   }
 
   /**
-   * Completes the given automaton with a sink state and dualises the acceptance condition of the
+   * Completes the given automaton with a sink state and dualizes the acceptance condition of the
    * result, cast to the requested acceptance class.
    *
    * <p>The underlying automaton is not determinized, hence the result is only the complement if it

@@ -58,7 +58,7 @@ import owl.translations.mastertheorem.Selector;
 import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
 
 /**
- * Constructs a non-deterministic (generalised) Büchi automaton for an LTL formula, following the
+ * Constructs a non-deterministic (generalized) Büchi automaton for an LTL formula, following the
  * symmetric translation of {@value owl.Bibliography#DISSERTATION_19_CITEKEY} that was sketched in
  * {@value owl.Bibliography#LICS_18_CITEKEY}.
  *

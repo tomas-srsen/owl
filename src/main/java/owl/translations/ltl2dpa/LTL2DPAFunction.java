@@ -76,7 +76,7 @@ public class LTL2DPAFunction implements Function<LabelledFormula, Automaton<?, P
    *
    * @param formula
    *     the formula to translate
-   * @return a deterministic parity automaton recognising the language of the given formula
+   * @return a deterministic parity automaton recognizing the language of the given formula
    */
   @Override
   public Automaton<?, ParityAcceptance> apply(LabelledFormula formula) {

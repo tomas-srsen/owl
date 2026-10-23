@@ -44,7 +44,7 @@ import owl.translations.canonical.DeterministicConstructions;
 import owl.translations.canonical.DeterministicConstructionsPortfolio;
 
 /**
- * Translates an LTL formula into a deterministic (generalised) Rabin automaton by a case
+ * Translates an LTL formula into a deterministic (generalized) Rabin automaton by a case
  * distinction over the {@code Delta_2} normal form, as described in {@value
  * owl.Bibliography#LICS_20_CITEKEY}.
  *
@@ -94,7 +94,7 @@ public final class NormalformDRAConstruction<R extends GeneralizedRabinAcceptanc
    * @param dualConstruction
    *     if true, normalize every clause into both normal forms and keep the one with fewer relevant
    *     subformulas
-   * @return a function mapping a formula onto a deterministic (generalised) Rabin automaton
+   * @return a function mapping a formula onto a deterministic (generalized) Rabin automaton
    */
   public static <R extends GeneralizedRabinAcceptance> NormalformDRAConstruction<R>
     of(Class<R> acceptanceClass, boolean dualConstruction) {
@@ -102,7 +102,7 @@ public final class NormalformDRAConstruction<R extends GeneralizedRabinAcceptanc
   }
 
   /**
-   * Constructs the deterministic (generalised) Rabin automaton for the given formula.
+   * Constructs the deterministic (generalized) Rabin automaton for the given formula.
    *
    * <p>The formula is rewritten into negation normal form first. Accepting sinks of the resulting
    * automaton are collapsed into a single state and dead states are removed; the state type depends

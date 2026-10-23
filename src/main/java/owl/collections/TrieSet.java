@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * A set of lists, organised as a trie so that membership and lookup by prefix are cheap.
+ * A set of lists, organized as a trie so that membership and lookup by prefix are cheap.
  *
  * <p>Keys are {@code List<E>} and share storage along common prefixes. {@link
  * #containsKeyWithPrefix(java.util.List)} decides whether any key starts with a prefix without

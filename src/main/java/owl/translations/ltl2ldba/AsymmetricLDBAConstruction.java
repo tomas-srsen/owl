@@ -60,8 +60,8 @@ import owl.translations.mastertheorem.Rewriter;
 import owl.translations.mastertheorem.Selector;
 
 /**
- * Constructs an asymmetric limit-deterministic (generalised) Büchi automaton for an LTL formula,
- * following the optimised translation of {@value owl.Bibliography#CAV_16_CITEKEY}.
+ * Constructs an asymmetric limit-deterministic (generalized) Büchi automaton for an LTL formula,
+ * following the optimized translation of {@value owl.Bibliography#CAV_16_CITEKEY}.
  *
  * <p>The initial component tracks the left derivative of the formula in negation normal form and
  * jumps into an accepting component that checks the guessed set of greatest fixed-point operators

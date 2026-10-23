@@ -75,7 +75,7 @@ public class DelagBuilder
    *
    * @param inputFormula
    *     the formula to translate, which is rewritten into negation normal form
-   * @return a deterministic automaton with Emerson-Lei acceptance recognising the language of the
+   * @return a deterministic automaton with Emerson-Lei acceptance recognizing the language of the
    *     formula
    */
   @Override

@@ -61,7 +61,7 @@ public final class CInterface {
 
   /**
    * The value the C header declares as {@code OWL_SEPARATOR}, which ended the features of one state
-   * in a serialised feature buffer.
+   * in a serialized feature buffer.
    *
    * <p>No entry point writes it in this version of the interface.
    */
@@ -69,7 +69,7 @@ public final class CInterface {
 
   /**
    * The value the C header declares as {@code OWL_FEATURE_SEPARATOR}, which separated two features
-   * of one state in a serialised feature buffer.
+   * of one state in a serialized feature buffer.
    *
    * <p>No entry point writes it in this version of the interface.
    */
