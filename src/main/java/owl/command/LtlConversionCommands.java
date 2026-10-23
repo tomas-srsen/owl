@@ -43,7 +43,7 @@ import owl.translations.mastertheorem.Normalisation.NormalisationMethod;
  * The subcommands that read an LTL formula, rewrite it, and print the result.
  *
  * <p>{@code ltl-utilities} applies one of the simplifiers of {@link
- * owl.ltl.rewriter.SimplifierRepository}, {@code ltl2delta2} computes the Delta_2-normal-form, and
+ * owl.ltl.rewriter.SimplifierRepository}, {@code ltl2delta2} computes the Δ₂-normal-form, and
  * {@code rltl2ltl} turns a robust LTL formula into the set of LTL formulas characterising one of
  * its truth values.
  */
@@ -52,14 +52,14 @@ final class LtlConversionCommands {
 
   private LtlConversionCommands() {}
 
-  @Command(
-    name = "ltl-utilities",
-    description = "A collection of various linear temporal logic related rewriters."
-  )
   /**
    * The {@code ltl-utilities} subcommand, which applies the rewriter selected by the mandatory
    * option {@code --rewriter} to every input formula.
    */
+  @Command(
+    name = "ltl-utilities",
+    description = "A collection of various linear temporal logic related rewriters."
+  )
   static final class LtlUtilities extends AbstractOwlSubcommand {
 
     @Mixin
@@ -93,6 +93,12 @@ final class LtlConversionCommands {
     }
   }
 
+  /**
+   * The {@code ltl2delta2} subcommand, which rewrites a formula into the Δ₂ normal form. The
+   * option {@code --method} selects the normalisation procedure, {@code --strict} requires the
+   * normal form to restrict the temporal operators themselves, and the hidden flag {@code --verify}
+   * checks the result.
+   */
   @Command(
     name = "ltl2delta2",
     description = {
@@ -104,12 +110,6 @@ final class LtlConversionCommands {
       MiscCommands.BibliographyCommand.HOW_TO_USE
     }
   )
-  /**
-   * The {@code ltl2delta2} subcommand, which rewrites a formula into the Delta_2 normal form. The
-   * option {@code --method} selects the normalisation procedure, {@code --strict} requires the
-   * normal form to restrict the temporal operators themselves, and the hidden flag {@code --verify}
-   * checks the result.
-   */
   static final class Delta2Normalisation extends AbstractOwlSubcommand {
 
     @Option(
@@ -203,15 +203,15 @@ final class LtlConversionCommands {
     }
   }
 
+  /**
+   * The {@code rltl2ltl} subcommand, which parses a robust LTL formula and prints the LTL formula
+   * characterising the truth value selected by the mandatory option {@code -t}.
+   */
   @Command(
     name = "rltl2ltl",
     description =
       "Convert a robust linear temporal logic (rLTL) formula into a linear temporal logic formula."
   )
-  /**
-   * The {@code rltl2ltl} subcommand, which parses a robust LTL formula and prints the LTL formula
-   * characterising the truth value selected by the mandatory option {@code -t}.
-   */
   static final class RLtlReader extends AbstractOwlSubcommand {
 
     @Mixin

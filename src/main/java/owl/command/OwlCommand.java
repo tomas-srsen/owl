@@ -38,6 +38,14 @@ import owl.thirdparty.jhoafparser.parser.generated.ParseException;
 import owl.thirdparty.picocli.CommandLine;
 import owl.thirdparty.picocli.CommandLine.Model.CommandSpec;
 
+/**
+ * The entry point of the owl command-line interface, registered under the command name {@code owl}.
+ *
+ * <p>The class carries no functionality of its own beyond the usage help and the version option; it
+ * only registers the subcommands of {@link LtlTranslationCommands}, {@link LtlConversionCommands},
+ * {@link AutomatonConversionCommands}, and {@link MiscCommands} and delegates to them. Invoking
+ * {@code owl} without a subcommand is reported as a missing required subcommand.
+ */
 @Command(name = "owl",
          description =
            "A tool collection and library for ω-words, ω-automata and linear temporal logic.",
@@ -77,14 +85,6 @@ import owl.thirdparty.picocli.CommandLine.Model.CommandSpec;
            AutomatonConversionCommands.AutUtilities.class,
            MiscCommands.Automaton2GameCommand.class,
          })
-/**
- * The entry point of the owl command-line interface, registered under the command name {@code owl}.
- *
- * <p>The class carries no functionality of its own beyond the usage help and the version option; it
- * only registers the subcommands of {@link LtlTranslationCommands}, {@link LtlConversionCommands},
- * {@link AutomatonConversionCommands}, and {@link MiscCommands} and delegates to them. Invoking
- * {@code owl} without a subcommand is reported as a missing required subcommand.
- */
 @SuppressWarnings("PMD.SystemPrintln")
 public final class OwlCommand extends AbstractOwlCommand {
 

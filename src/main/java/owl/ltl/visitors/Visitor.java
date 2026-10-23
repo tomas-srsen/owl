@@ -36,15 +36,6 @@ import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 
 /**
- * Dispatches over the operator of a formula and computes a value of type {@code R}.
- *
- * <p>Every {@code visit} method has a default implementation that throws an exception, so an
- * implementation only overrides the operators it actually handles. Applying the visitor to a
- * formula performs the dynamic dispatch.
- */
-@SuppressWarnings({"checkstyle:LeftCurly", "checkstyle:RightCurly",
-                    "checkstyle:EmptyLineSeparator"})
-/**
  * A visitor that computes a value of type {@code R} from a formula, dispatching on the operator
  * class at its root.
  *
@@ -52,6 +43,8 @@ import owl.ltl.XOperator;
  * UnsupportedOperationException}, so an implementation only overrides the operator classes it
  * supports; {@link #apply(Formula)} may therefore fail on an unsupported operator.
  */
+@SuppressWarnings({"checkstyle:LeftCurly", "checkstyle:RightCurly",
+                    "checkstyle:EmptyLineSeparator"})
 public interface Visitor<R> extends Function<Formula, R> {
 
   /**

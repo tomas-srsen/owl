@@ -36,22 +36,15 @@ import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 
 /**
- * Dispatches over the operator of a formula together with one additional parameter of type {@code
- * P}, and computes a value of type {@code R}.
- *
- * <p>Like {@link Visitor}, every {@code visit} method throws by default so that an implementation
- * overrides only the operators it handles.
- */
-@SuppressWarnings({"checkstyle:LeftCurly", "checkstyle:RightCurly",
-                    "checkstyle:EmptyLineSeparator"})
-/**
  * A visitor that computes a value of type {@code R} from a formula while carrying a parameter of
  * type {@code P} through the recursion.
  *
- * <p>Every {@code visit} method has a default implementation throwing an {@link
- * UnsupportedOperationException}, so an implementation only overrides the operator classes it
- * supports; {@link #apply} may therefore fail on an unsupported operator.
+ * <p>Like {@link Visitor}, every {@code visit} method has a default implementation throwing an
+ * {@link UnsupportedOperationException}, so an implementation only overrides the operator classes
+ * it supports; {@link #apply} may therefore fail on an unsupported operator.
  */
+@SuppressWarnings({"checkstyle:LeftCurly", "checkstyle:RightCurly",
+                    "checkstyle:EmptyLineSeparator"})
 public interface BinaryVisitor<P, R> extends BiFunction<Formula, P, R> {
 
   /**

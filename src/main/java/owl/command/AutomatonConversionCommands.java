@@ -65,9 +65,9 @@ import owl.translations.nbadet.NbaLangInclusions;
  * <p>Every subcommand derives from a common base class that reads all input automata, applies the
  * acceptance simplifier unless {@code --skip-acceptance-simplifier} is given, reports diagnostics,
  * and writes the converted automata: {@code aut2parity} turns any acceptance condition into a
- * parity condition, {@code nba2dpa} determinises a non-deterministic Buechi automaton, {@code
- * ngba2ldba} builds a limit-deterministic Buechi automaton, {@code gfg-minimisation} computes the
- * minimal good-for-games Co-Buechi automaton, {@code nbasim} quotients an automaton by a simulation
+ * parity condition, {@code nba2dpa} determinises a non-deterministic Büchi automaton, {@code
+ * ngba2ldba} builds a limit-deterministic Büchi automaton, {@code gfg-minimisation} computes the
+ * minimal good-for-games Co-Büchi automaton, {@code nbasim} quotients an automaton by a simulation
  * relation, and {@code aut-utilities} exposes the remaining simple transformations.
  */
 @SuppressWarnings("PMD.ImmutableField")
@@ -133,6 +133,11 @@ public class AutomatonConversionCommands {
     }
   }
 
+  /**
+   * The {@code aut2parity} subcommand, which converts an automaton with an arbitrary Emerson-Lei
+   * condition into a parity automaton while preserving the branching mode. An automaton that
+   * already has a parity condition is only recast.
+   */
   @Command(
     name = "aut2parity",
     description = {
@@ -147,11 +152,6 @@ public class AutomatonConversionCommands {
         + MiscCommands.BibliographyCommand.HOW_TO_USE
     }
   )
-  /**
-   * The {@code aut2parity} subcommand, which converts an automaton with an arbitrary Emerson-Lei
-   * condition into a parity automaton while preserving the branching mode. An automaton that
-   * already has a parity condition is only recast.
-   */
   static final class Aut2ParityCommand
     extends AbstractAutomaton2AutomatonCommand<EmersonLeiAcceptance, ParityAcceptance> {
 
@@ -174,16 +174,16 @@ public class AutomatonConversionCommands {
     }
   }
 
+  /**
+   * The {@code gfg-minimisation} subcommand, which computes the minimal equivalent transition-based
+   * good-for-games Co-Büchi automaton for a deterministic Co-Büchi automaton.
+   */
   @Command(
     name = "gfg-minimisation",
     description = "Compute the minimal, equivalent, transition-based Good-for-Games Co-Büchi "
       + "automaton for the given deterministic Co-Büchi automaton. The polynomial construction is "
       + "described in [" + Bibliography.ICALP_19_2_CITEKEY + "]."
   )
-  /**
-   * The {@code gfg-minimisation} subcommand, which computes the minimal equivalent transition-based
-   * good-for-games Co-Buechi automaton for a deterministic Co-Buechi automaton.
-   */
   static final class GfgMinimisation
     extends AbstractAutomaton2AutomatonCommand<CoBuchiAcceptance, CoBuchiAcceptance> {
 
@@ -200,20 +200,20 @@ public class AutomatonConversionCommands {
     }
   }
 
+  /**
+   * The {@code aut-utilities} subcommand, which applies one of three simple transformations
+   * selected as a mutually exclusive group: {@code --degeneralize} removes the generalisation of a
+   * generalized Büchi or Rabin condition, {@code --deterministic-complement} complements a
+   * deterministic automaton by negating its acceptance condition, and {@code --convert-parity-
+   * condition} rewrites a parity condition into another parity type. Without any of them the
+   * automaton is written unchanged.
+   */
   @Command(
     name = "aut-utilities",
     description = {
       "A collection of various automata related utilities.",
     }
   )
-  /**
-   * The {@code aut-utilities} subcommand, which applies one of three simple transformations
-   * selected as a mutually exclusive group: {@code --degeneralize} removes the generalisation of a
-   * generalized Buechi or Rabin condition, {@code --deterministic-complement} complements a
-   * deterministic automaton by negating its acceptance condition, and {@code --convert-parity-
-   * condition} rewrites a parity condition into another parity type. Without any of them the
-   * automaton is written unchanged.
-   */
   static final class AutUtilities
     extends AbstractAutomaton2AutomatonCommand<EmersonLeiAcceptance, EmersonLeiAcceptance> {
 
@@ -291,6 +291,10 @@ public class AutomatonConversionCommands {
     }
   }
 
+  /**
+   * The {@code ngba2ldba} subcommand, which converts a non-deterministic generalized Büchi
+   * automaton into a limit-deterministic Büchi automaton.
+   */
   @Command(
     name = "ngba2ldba",
     description = {
@@ -300,10 +304,6 @@ public class AutomatonConversionCommands {
         + Bibliography.JACM_95_CITEKEY + "]. " + MiscCommands.BibliographyCommand.HOW_TO_USE
     }
   )
-  /**
-   * The {@code ngba2ldba} subcommand, which converts a non-deterministic generalized Buechi
-   * automaton into a limit-deterministic Buechi automaton.
-   */
   static final class Ngba2LdbaCommand
     extends AbstractAutomaton2AutomatonCommand<GeneralizedBuchiAcceptance, BuchiAcceptance> {
 
@@ -320,16 +320,16 @@ public class AutomatonConversionCommands {
     }
   }
 
-  @Command(
-    name = "nbasim",
-    description = "Computes the quotient automaton based on a computed set of similar state pairs."
-  )
   /**
-   * The {@code nbasim} subcommand, which computes the quotient of a non-deterministic Buechi
+   * The {@code nbasim} subcommand, which computes the quotient of a non-deterministic Büchi
    * automaton by a simulation relation. The relation is selected by {@code -s}, and the options
    * {@code -c} and {@code -l} configure the number of pebbles and the lookahead of the game
    * characterising it.
    */
+  @Command(
+    name = "nbasim",
+    description = "Computes the quotient automaton based on a computed set of similar state pairs."
+  )
   @SuppressWarnings("PMD.DataClass")
   public static final class NbaSimCommand extends
     AutomatonConversionCommands
@@ -418,6 +418,16 @@ public class AutomatonConversionCommands {
     }
   }
 
+  /**
+   * The {@code nba2dpa} subcommand, also known under the alias {@code nbadet}, which determinises a
+   * non-deterministic Büchi automaton into a deterministic parity automaton.
+   *
+   * <p>The option {@code -m} selects the merge method of the construction and {@code -l} the
+   * algorithms computing language inclusions on the input automaton; the remaining switches turn
+   * the optimisations of the determinisation on and off, namely the use of simulation results
+   * inside the construction, the powerset structure, the on-the-fly redirection of successors, and
+   * the separate handling of rejecting, accepting, cyclic, deterministic, and remaining SCCs.
+   */
   @Command(
     name = "nba2dpa",
     aliases = "nbadet",
@@ -432,16 +442,6 @@ public class AutomatonConversionCommands {
     },
     showDefaultValues = true
   )
-  /**
-   * The {@code nba2dpa} subcommand, also known under the alias {@code nbadet}, which determinises a
-   * non-deterministic Buechi automaton into a deterministic parity automaton.
-   *
-   * <p>The option {@code -m} selects the merge method of the construction and {@code -l} the
-   * algorithms computing language inclusions on the input automaton; the remaining switches turn
-   * the optimisations of the determinisation on and off, namely the use of simulation results
-   * inside the construction, the powerset structure, the on-the-fly redirection of successors, and
-   * the separate handling of rejecting, accepting, cyclic, deterministic, and remaining SCCs.
-   */
   @SuppressWarnings("PMD.DataClass")
   public static final class Nba2DpaCommand extends
     AbstractAutomaton2AutomatonCommand<BuchiAcceptance, ParityAcceptance> {

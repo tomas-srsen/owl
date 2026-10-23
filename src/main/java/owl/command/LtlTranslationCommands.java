@@ -169,6 +169,10 @@ final class LtlTranslationCommands {
     }
   }
 
+  /**
+   * The {@code ltl2nba} subcommand, which translates a formula into a non-deterministic Büchi
+   * automaton.
+   */
   @Command(
       name = "ltl2nba",
       description = {
@@ -180,10 +184,6 @@ final class LtlTranslationCommands {
           MiscCommands.BibliographyCommand.HOW_TO_USE
       }
   )
-  /**
-   * The {@code ltl2nba} subcommand, which translates a formula into a non-deterministic Buechi
-   * automaton.
-   */
   static final class Ltl2NbaCommand extends AbstractLtl2NbaCommand {
 
     @Override
@@ -192,6 +192,10 @@ final class LtlTranslationCommands {
     }
   }
 
+  /**
+   * The {@code ltl2ngba} subcommand, which translates a formula into a non-deterministic
+   * generalized Büchi automaton.
+   */
   @Command(
       name = "ltl2ngba",
       description = {
@@ -203,10 +207,6 @@ final class LtlTranslationCommands {
           MiscCommands.BibliographyCommand.HOW_TO_USE
       }
   )
-  /**
-   * The {@code ltl2ngba} subcommand, which translates a formula into a non-deterministic
-   * generalized Buechi automaton.
-   */
   static final class Ltl2NgbaCommand extends AbstractLtl2NbaCommand {
 
     @Override
@@ -237,6 +237,10 @@ final class LtlTranslationCommands {
     }
   }
 
+  /**
+   * The {@code ltl2ldba} subcommand, which translates a formula into a limit-deterministic Büchi
+   * automaton.
+   */
   @Command(
       name = "ltl2ldba",
       description = {
@@ -248,10 +252,6 @@ final class LtlTranslationCommands {
           MiscCommands.BibliographyCommand.HOW_TO_USE
       }
   )
-  /**
-   * The {@code ltl2ldba} subcommand, which translates a formula into a limit-deterministic Buechi
-   * automaton.
-   */
   static final class Ltl2LdbaCommand extends AbstractLtl2LdbaCommand {
 
     @Override
@@ -260,6 +260,10 @@ final class LtlTranslationCommands {
     }
   }
 
+  /**
+   * The {@code ltl2ldgba} subcommand, which translates a formula into a limit-deterministic
+   * generalized Büchi automaton.
+   */
   @Command(
       name = "ltl2ldgba",
       description = {
@@ -271,10 +275,6 @@ final class LtlTranslationCommands {
           MiscCommands.BibliographyCommand.HOW_TO_USE
       }
   )
-  /**
-   * The {@code ltl2ldgba} subcommand, which translates a formula into a limit-deterministic
-   * generalized Buechi automaton.
-   */
   static final class Ltl2LdgbaCommand extends AbstractLtl2LdbaCommand {
 
     @Override
@@ -283,6 +283,15 @@ final class LtlTranslationCommands {
     }
   }
 
+  /**
+   * The {@code ltl2dpa} subcommand, which translates a formula into a deterministic parity
+   * automaton.
+   *
+   * <p>Besides the default {@code SLM21} construction it offers the {@code --MS17-skip-complement}
+   * flag, which bypasses the parallel computation of a DPA for the negation of the formula, and the
+   * {@code --21-lookahead} option, which bounds the exploration of successor states performed for
+   * the alternating cycle decomposition.
+   */
   @Command(
       name = "ltl2dpa",
       description = {
@@ -294,15 +303,6 @@ final class LtlTranslationCommands {
           MiscCommands.BibliographyCommand.HOW_TO_USE
       }
   )
-  /**
-   * The {@code ltl2dpa} subcommand, which translates a formula into a deterministic parity
-   * automaton.
-   *
-   * <p>Besides the default {@code SLM21} construction it offers the {@code --MS17-skip-complement}
-   * flag, which bypasses the parallel computation of a DPA for the negation of the formula, and the
-   * {@code --21-lookahead} option, which bounds the exploration of successor states performed for
-   * the alternating cycle decomposition.
-   */
   static final class Ltl2DpaCommand
       extends AbstractLtl2AutomatonCommand<ParityAcceptance, ParityAcceptance> {
 
@@ -404,6 +404,10 @@ final class LtlTranslationCommands {
     }
   }
 
+  /**
+   * The {@code ltl2dra} subcommand, which translates a formula into a deterministic Rabin
+   * automaton.
+   */
   @Command(
       name = "ltl2dra",
       description = {
@@ -414,10 +418,6 @@ final class LtlTranslationCommands {
           MiscCommands.BibliographyCommand.HOW_TO_USE
       }
   )
-  /**
-   * The {@code ltl2dra} subcommand, which translates a formula into a deterministic Rabin
-   * automaton.
-   */
   static final class Ltl2DraCommand extends AbstractLtl2DraCommand {
 
     @Override
@@ -426,6 +426,10 @@ final class LtlTranslationCommands {
     }
   }
 
+  /**
+   * The {@code ltl2dgra} subcommand, which translates a formula into a deterministic generalized
+   * Rabin automaton.
+   */
   @Command(
       name = "ltl2dgra",
       description = {
@@ -437,10 +441,6 @@ final class LtlTranslationCommands {
           MiscCommands.BibliographyCommand.HOW_TO_USE
       }
   )
-  /**
-   * The {@code ltl2dgra} subcommand, which translates a formula into a deterministic generalized
-   * Rabin automaton.
-   */
   static final class Ltl2DgraCommand extends AbstractLtl2DraCommand {
 
     @Override
@@ -449,6 +449,10 @@ final class LtlTranslationCommands {
     }
   }
 
+  /**
+   * The {@code ltl2dela} subcommand, which translates a formula into a deterministic Emerson-Lei
+   * automaton, i.e., the construction that the removed {@code delag} subcommand provided.
+   */
   @Command(
       name = "ltl2dela",
       description = {
@@ -460,10 +464,6 @@ final class LtlTranslationCommands {
           MiscCommands.BibliographyCommand.HOW_TO_USE
       }
   )
-  /**
-   * The {@code ltl2dela} subcommand, which translates a formula into a deterministic Emerson-Lei
-   * automaton, i.e., the construction that the removed {@code delag} subcommand provided.
-   */
   static final class Ltl2DelaCommand
       extends AbstractLtl2AutomatonCommand<EmersonLeiAcceptance, EmersonLeiAcceptance> {
 
