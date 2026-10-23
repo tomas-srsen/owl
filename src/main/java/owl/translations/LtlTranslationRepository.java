@@ -71,7 +71,19 @@ import owl.translations.rabinizer.RabinizerConfiguration;
 import owl.util.ParallelEvaluation;
 
 /**
- * Central repository of all implemented LTL translations.
+ * Central repository of the LTL-to-omega-automata translations implemented in owl.
+ *
+ * <p>A nested enum collects the translations that share a branching mode and an acceptance
+ * condition: {@link LtlToNbaTranslation} and {@link LtlToLdbaTranslation} yield non-deterministic
+ * and limit-deterministic Büchi automata, {@link LtlToDpaTranslation}, {@link LtlToDraTranslation}
+ * and {@link LtlToDelaTranslation} yield deterministic parity, Rabin and Emerson-Lei automata.
+ * Every constant implements {@link LtlTranslation}, so asking a constant for its {@code
+ * translation} yields a function from a formula to an automaton.
+ *
+ * <p>{@link #defaultTranslation(BranchingMode, Class)} returns the recommended constant for a
+ * branching mode and an acceptance condition, {@link #smallestAutomaton(BranchingMode, Class)}
+ * evaluates several of them and keeps the smallest automaton. Both return lazy functions; nothing
+ * is computed before they are applied to a formula.
  */
 @CContext(CInterface.CDirectives.class)
 public final class LtlTranslationRepository {
@@ -79,6 +91,18 @@ public final class LtlTranslationRepository {
   private LtlTranslationRepository() {
   }
 
+  /**
+   * Returns the recommended translation for the given branching mode and acceptance condition,
+   * using {@link Option#defaultOptions()}.
+   *
+   * @param branchingMode
+   *     the branching mode of the resulting automata
+   * @param acceptance
+   *     the class of the acceptance condition of the resulting automata
+   * @return a function mapping a formula to an automaton with the given acceptance condition
+   * @throws IllegalArgumentException
+   *     if the branching mode and the acceptance condition have no registered translation
+   */
   public static <A extends EmersonLeiAcceptance>
   Function<LabelledFormula, Automaton<?, ? extends A>>
   defaultTranslation(BranchingMode branchingMode, Class<? extends A> acceptance) {
@@ -86,6 +110,24 @@ public final class LtlTranslationRepository {
     return defaultTranslation(Option.defaultOptions(), branchingMode, acceptance);
   }
 
+  /**
+   * Returns the recommended translation for the given branching mode and acceptance condition.
+   *
+   * <p>The {@code DEFAULT} constant of the enum for the branching mode is used, except for a
+   * deterministic translation with a generalized Rabin or an Emerson-Lei condition, which is
+   * provided by {@link LtlToDraTranslation} and {@link LtlToDelaTranslation} respectively. The
+   * produced automaton is cast to the requested acceptance condition.
+   *
+   * @param translationOptions
+   *     the options enabling preprocessing, postprocessing, and alternative constructions
+   * @param branchingMode
+   *     the branching mode of the resulting automata
+   * @param acceptance
+   *     the class of the acceptance condition of the resulting automata
+   * @return a function mapping a formula to an automaton with the given acceptance condition
+   * @throws IllegalArgumentException
+   *     if the branching mode and the acceptance condition have no registered translation
+   */
   public static <A extends EmersonLeiAcceptance>
   Function<LabelledFormula, Automaton<?, ? extends A>>
   defaultTranslation(
@@ -141,6 +183,24 @@ public final class LtlTranslationRepository {
     return x -> OmegaAcceptanceCast.cast(finalTranslation.apply(x), acceptance);
   }
 
+  /**
+   * Returns a translation that evaluates several translations and returns the automaton with the
+   * fewest states among their results.
+   *
+   * <p>Which translations are evaluated depends on the branching mode and on how specific the
+   * requested acceptance condition is; they are the translations of the enum for that combination
+   * together with the portfolio of fragment-specific constructions. All but the first of them run
+   * on a separate thread, and a tie in the number of states is broken in favor of the automaton
+   * with fewer acceptance sets.
+   *
+   * @param branchingMode
+   *     the branching mode of the resulting automata
+   * @param acceptance
+   *     the class of the acceptance condition of the resulting automata
+   * @return a function mapping a formula to the smallest automaton computed for it
+   * @throws IllegalArgumentException
+   *     if the branching mode and the acceptance condition have no registered translation
+   */
   public static <A extends EmersonLeiAcceptance>
   Function<LabelledFormula, Automaton<?, ? extends A>>
   smallestAutomaton(BranchingMode branchingMode, Class<? extends A> acceptance) {
@@ -227,56 +287,156 @@ public final class LtlTranslationRepository {
     };
   }
 
+  /**
+   * A translation from linear temporal logic to omega-automata whose acceptance condition lies
+   * between two given bounds.
+   *
+   * <p>{@code L} is the most specific and {@code U} the most general acceptance condition the
+   * translation can produce, and {@link #acceptanceClassWithinBounds(Class)} tests whether a
+   * requested class lies between them. Only the last {@code translation} overload has to be
+   * implemented; the other ones supply a default bound, default options, or an unbounded lookahead.
+   */
   public interface LtlTranslation<L extends U, U extends EmersonLeiAcceptance> {
 
+    /**
+     * Returns the most specific acceptance condition this translation can produce.
+     *
+     * @return the class bounding the acceptance conditions of this translation from below
+     */
     Class<L> acceptanceClassLowerBound();
 
+    /**
+     * Returns the most general acceptance condition this translation can produce.
+     *
+     * @return the class bounding the acceptance conditions of this translation from above
+     */
     Class<U> acceptanceClassUpperBound();
 
+    /**
+     * Tests whether the given acceptance condition can be requested from this translation.
+     *
+     * @param acceptanceClass
+     *     the class to test
+     * @return true if the class lies between {@link #acceptanceClassLowerBound()} and {@link
+     *     #acceptanceClassUpperBound()}
+     */
     default boolean acceptanceClassWithinBounds(Class<? extends U> acceptanceClass) {
       return acceptanceClass.isAssignableFrom(acceptanceClassLowerBound())
           && acceptanceClassUpperBound().isAssignableFrom(acceptanceClass);
     }
 
+    /**
+     * Returns the citation key of the paper presenting this translation.
+     *
+     * <p>By convention this is the name of the constant, which is a key of {@link
+     * owl.Bibliography#INDEX} for every constant that implements a published construction.
+     *
+     * @return the citation key of this translation
+     */
     default String citeKey() {
       return toString();
     }
 
+    /**
+     * Returns this translation for its most general acceptance condition and the default options.
+     *
+     * @return a function mapping a formula to an automaton
+     */
     default Function<LabelledFormula, Automaton<?, ? extends U>>
     translation() {
 
       return translation(acceptanceClassUpperBound());
     }
 
+    /**
+     * Returns this translation for its most general acceptance condition.
+     *
+     * @param translationOptions
+     *     the options enabling preprocessing, postprocessing, and alternative constructions
+     * @return a function mapping a formula to an automaton
+     */
     default Function<LabelledFormula, Automaton<?, ? extends U>>
     translation(Set<Option> translationOptions) {
 
       return translation(acceptanceClassUpperBound(), translationOptions);
     }
 
+    /**
+     * Returns this translation for the given acceptance condition and the default options.
+     *
+     * @param acceptanceClass
+     *     the class of the acceptance condition of the resulting automata
+     * @return a function mapping a formula to an automaton with the given acceptance condition
+     */
     default <A extends U> Function<LabelledFormula, Automaton<?, ? extends A>>
     translation(Class<A> acceptanceClass) {
 
       return translation(acceptanceClass, Option.defaultOptions());
     }
 
+    /**
+     * Returns this translation for the given acceptance condition and options, without a bounded
+     * lookahead.
+     *
+     * @param acceptanceClass
+     *     the class of the acceptance condition of the resulting automata
+     * @param translationOptions
+     *     the options enabling preprocessing, postprocessing, and alternative constructions
+     * @return a function mapping a formula to an automaton with the given acceptance condition
+     */
     default <A extends U> Function<LabelledFormula, Automaton<?, ? extends A>>
     translation(Class<A> acceptanceClass, Set<Option> translationOptions) {
 
       return translation(acceptanceClass, translationOptions, OptionalInt.empty());
     }
 
+    /**
+     * Returns a translation for the given acceptance condition, options, and lookahead.
+     *
+     * @param acceptanceClass
+     *     the class of the acceptance condition of the resulting automata, lying between the bounds
+     *     of this translation
+     * @param translationOptions
+     *     the options enabling preprocessing, postprocessing, and alternative constructions
+     * @param lookahead
+     *     the number of states the exploration of one component may visit while the acceptance
+     *     condition is transformed, or {@link java.util.OptionalInt#empty()} to explore without a
+     *     bound; ignored by the translations that do not transform an acceptance condition
+     * @return a function mapping a formula to an automaton with the given acceptance condition
+     * @throws IllegalArgumentException
+     *     if {@code acceptanceClass} lies outside the bounds of this translation
+     */
     <A extends U> Function<LabelledFormula, Automaton<?, ? extends A>>
     translation(Class<A> acceptanceClass, Set<Option> translationOptions, OptionalInt lookahead);
 
   }
 
+  /**
+   * The branching mode of the automata produced by a translation.
+   */
   public enum BranchingMode {
+    /**
+     * Allows several transitions from one state and letter.
+     */
     NON_DETERMINISTIC,
+    /**
+     * Allows an initial non-deterministic guess whose branches are deterministic and entered at
+     * most once.
+     */
     LIMIT_DETERMINISTIC,
+    /**
+     * Allows at most one transition per state and letter.
+     */
     DETERMINISTIC
   }
 
+  /**
+   * Options enabling preprocessing, postprocessing, and alternative constructions of a translation.
+   *
+   * <p>Every translation honours {@link #SIMPLIFY_FORMULA}, {@link #SIMPLIFY_AUTOMATON}, {@link
+   * #USE_PORTFOLIO_FOR_SYNTACTIC_LTL_FRAGMENTS} and {@link #COMPLETE}, whereas the remaining
+   * options enable a feature of a single construction.
+   */
   @CEnum("owl_ltl_translation_option")
   public enum Option {
 
@@ -305,18 +465,58 @@ public final class LtlTranslationRepository {
     @CEnumConstant("OWL_COMPLETE")
     COMPLETE,
 
+    /**
+     * Translates the negated formula as well and complements its automaton, so that {@link
+     * owl.translations.ltl2dpa.LTL2DPAFunction} evaluates both candidates and returns the smaller
+     * one.
+     *
+     * <p>Only {@link LtlToDpaTranslation#SEJK16_EKRS17} and {@link
+     * LtlToDpaTranslation#EKS20_EKRS17} use this option, and the deterministic translations that
+     * run them.
+     */
     @CEnumConstant("OWL_X_DPA_USE_COMPLEMENT")
     X_DPA_USE_COMPLEMENT,
 
+    /**
+     * Normalizes every clause of the formula into both normal forms and keeps the one with fewer
+     * relevant subformulas, as described in {@value owl.Bibliography#LICS_20_CITEKEY} ({@link
+     * owl.Bibliography#LICS_20}).
+     *
+     * <p>Only {@link LtlToDraTranslation#SE20} uses this option, and the deterministic translations
+     * that run it.
+     */
     @CEnumConstant("OWL_X_DRA_NORMAL_FORM_USE_DUAL")
     X_DRA_NORMAL_FORM_USE_DUAL;
 
+    /**
+     * Returns the value assigned to this constant in the generated C header.
+     *
+     * <p>The method is implemented by GraalVM when a native image is built; calling it on the JVM
+     * fails with an {@link UnsatisfiedLinkError}.
+     *
+     * @return the value of this constant in the C header
+     */
     @CEnumValue
     public native int getCValue();
 
+    /**
+     * Returns the constant assigned to the given value in the generated C header.
+     *
+     * <p>The method is implemented by GraalVM when a native image is built; calling it on the JVM
+     * fails with an {@link UnsatisfiedLinkError}.
+     *
+     * @param value
+     *     the value of the option in the C header
+     * @return the option with the given value
+     */
     @CEnumLookup
     public static native Option fromCValue(int value);
 
+    /**
+     * Returns the options used by the entry points that do not take an explicit set.
+     *
+     * @return every option except {@link #COMPLETE}
+     */
     public static Set<Option> defaultOptions() {
       var defaultOptions = EnumSet.allOf(Option.class);
       defaultOptions.remove(COMPLETE);
@@ -335,13 +535,29 @@ public final class LtlTranslationRepository {
     assert Bibliography.INDEX.containsKey(expected);
   }
 
+  /**
+   * Translations from linear temporal logic to non-deterministic Büchi automata.
+   */
   public enum LtlToNbaTranslation
       implements LtlTranslation<BuchiAcceptance, GeneralizedBuchiAcceptance> {
 
+    /**
+     * Guesses and checks the set of greatest fixpoint operators satisfied by almost all suffixes of
+     * the word and the set of least fixpoint operators satisfied by infinitely many suffixes, as in
+     * {@value owl.Bibliography#JACM_20_CITEKEY} ({@link owl.Bibliography#JACM_20}), by way of
+     * {@link owl.translations.ltl2nba.SymmetricNBAConstruction}.
+     */
     EKS20(Bibliography.JACM_20_CITEKEY);
 
+    /**
+     * The constant {@link LtlTranslationRepository#defaultTranslation(BranchingMode, Class)} uses
+     * for {@link BranchingMode#NON_DETERMINISTIC}.
+     */
     public static final LtlTranslationRepository.LtlToNbaTranslation DEFAULT = EKS20;
 
+    /**
+     * Description of {@link #EKS20} shown by the command-line interface.
+     */
     public static final String EKS20_DESCRIPTION = "Translate the formula to a non-deterministic "
         + "(generalised) Büchi automaton by guessing and checking the set of greatest fixed-point "
         + "operators, i.e. G, R, and W, that is satisfied by almost all suffixes of the word read by "
@@ -385,15 +601,41 @@ public final class LtlTranslationRepository {
     }
   }
 
+  /**
+   * Translations from linear temporal logic to limit-deterministic Büchi automata.
+   */
   public enum LtlToLdbaTranslation
       implements LtlTranslation<BuchiAcceptance, GeneralizedBuchiAcceptance> {
 
+    /**
+     * Guesses and checks the set of greatest fixpoint operators satisfied by almost all suffixes of
+     * the word, an optimized version of {@value owl.Bibliography#CAV_16_CITEKEY} ({@link
+     * owl.Bibliography#CAV_16}) implemented by {@link
+     * owl.translations.ltl2ldba.AsymmetricLDBAConstruction}.
+     */
     SEJK16(Bibliography.CAV_16_CITEKEY),
+    /**
+     * Guesses the set of greatest fixpoint operators satisfied by almost all suffixes of the word
+     * and the set of least fixpoint operators satisfied by infinitely many suffixes, as in {@value
+     * owl.Bibliography#JACM_20_CITEKEY} ({@link owl.Bibliography#JACM_20}), by way of {@link
+     * owl.translations.ltl2ldba.SymmetricLDBAConstruction}.
+     */
     EKS20(Bibliography.JACM_20_CITEKEY),
+    /**
+     * Runs {@link #SEJK16}, {@link #EKS20} and the portfolio of fragment-specific constructions in
+     * parallel and returns the smallest automaton.
+     */
     SMALLEST_AUTOMATON(null);
 
+    /**
+     * The constant {@link LtlTranslationRepository#defaultTranslation(BranchingMode, Class)} uses
+     * for {@link BranchingMode#LIMIT_DETERMINISTIC}.
+     */
     public static final LtlToLdbaTranslation DEFAULT = SEJK16;
 
+    /**
+     * Description of {@link #SEJK16} shown by the command-line interface.
+     */
     public static final String SEJK16_DESCRIPTION = "Translate the formula to a "
         + "limit-deterministic (generalised) Büchi automaton by guessing and checking the set of "
         + "greatest fixed-point operators, i.e. G, R, and W, that is satisfied by almost all "
@@ -401,6 +643,9 @@ public final class LtlTranslationRepository {
         + "the construction appearing in [" + Bibliography.CAV_16_CITEKEY + "] and used to be "
         + "available through the '--asymmetric' option.";
 
+    /**
+     * Description of {@link #EKS20} shown by the command-line interface.
+     */
     public static final String EKS20_DESCRIPTION = "Translate the formula to a limit-deterministic "
         + "(generalised) Büchi automaton by guessing and checking the set of greatest fixed-point "
         + "operators, i.e. G, R, and W, that is satisfied by almost all suffixes of the word read by "
@@ -413,6 +658,9 @@ public final class LtlTranslationRepository {
         + "article [" + Bibliography.JACM_20_CITEKEY + "]. The translation used to be available "
         + "through the '--symmetric' option.";
 
+    /**
+     * Description of {@link #SMALLEST_AUTOMATON} shown by the command-line interface.
+     */
     public static final String SMALLEST_AUTOMATON_DESCRIPTION
         = "Run all available LD(G)BA-translations in parallel and return the smallest automaton.";
 
@@ -484,32 +732,83 @@ public final class LtlTranslationRepository {
     }
   }
 
+  /**
+   * Translations from linear temporal logic to deterministic parity automata.
+   */
   @CEnum("owl_ltl_to_dpa_translation")
   public enum LtlToDpaTranslation implements LtlTranslation<ParityAcceptance, ParityAcceptance> {
 
+    /**
+     * Combines the asymmetric limit-deterministic translation {@link LtlToLdbaTranslation#SEJK16}
+     * with the limit-deterministic-to-parity translation of {@value
+     * owl.Bibliography#TACAS_17_1_CITEKEY} ({@link owl.Bibliography#TACAS_17_1}), implemented by
+     * {@link owl.translations.ltl2dpa.LTL2DPAFunction}.
+     */
     @CEnumConstant("OWL_LTL_TO_DPA_SEJK16_EKRS17")
     SEJK16_EKRS17(Bibliography.TACAS_17_1_CITEKEY),
+    /**
+     * Combines the symmetric limit-deterministic translation {@link LtlToLdbaTranslation#EKS20}
+     * with the limit-deterministic-to-parity translation of {@value
+     * owl.Bibliography#TACAS_17_1_CITEKEY} ({@link owl.Bibliography#TACAS_17_1}), implemented by
+     * {@link owl.translations.ltl2dpa.LTL2DPAFunction}.
+     */
     @CEnumConstant("OWL_LTL_TO_DPA_EKS20_EKRS17")
     EKS20_EKRS17(Bibliography.TACAS_17_1_CITEKEY),
+    /**
+     * Combines the LTL-to-deterministic-Rabin translation of {@value
+     * owl.Bibliography#LICS_20_CITEKEY} ({@link owl.Bibliography#LICS_20}) with the Rabin-to-parity
+     * transformation of {@value owl.Bibliography#FSTTCS_10_CITEKEY} ({@link
+     * owl.Bibliography#FSTTCS_10}), implemented by {@link
+     * owl.translations.ltl2dpa.SymbolicDPAConstruction}.
+     *
+     * <p>Provided for testing: only {@link owl.automaton.symbolic.SymbolicAutomaton} exploits the
+     * symbolic representation this construction works on.
+     */
     @CEnumConstant("OWL_LTL_TO_DPA_SYMBOLIC_SE20_BKS10")
     SYMBOLIC_SE20_BKS10(Bibliography.FSTTCS_10_CITEKEY),
+    /**
+     * Combines the LTL-to-Emerson-Lei translation of {@value
+     * owl.Bibliography#UNDER_SUBMISSION_21_CITEKEY} ({@link owl.Bibliography#UNDER_SUBMISSION_21})
+     * with a transformation of the acceptance condition by way of Zielonka trees, implemented by
+     * {@link owl.translations.ltl2dpa.NormalformDPAConstruction}. Depending on the lookahead,
+     * {@value owl.Bibliography#ICALP_21_CITEKEY} ({@link owl.Bibliography#ICALP_21}) rather than
+     * {@value owl.Bibliography#UNDER_SUBMISSION_21_CITEKEY} ({@link
+     * owl.Bibliography#UNDER_SUBMISSION_21}) is followed.
+     */
     @CEnumConstant("OWL_LTL_TO_DPA_SLM21")
     SLM21(Bibliography.UNDER_SUBMISSION_21_CITEKEY),
+    /**
+     * Runs every other constant of this enum and the portfolio of fragment-specific constructions
+     * in parallel and returns the smallest automaton.
+     */
     @CEnumConstant("OWL_LTL_TO_DPA_SMALLEST_AUTOMATON")
     SMALLEST_AUTOMATON(null);
 
+    /**
+     * The constant {@link LtlTranslationRepository#defaultTranslation(BranchingMode, Class)} uses
+     * for {@link BranchingMode#DETERMINISTIC} and a parity condition.
+     */
     public static final LtlToDpaTranslation DEFAULT = SLM21;
 
+    /**
+     * Description of {@link #SEJK16_EKRS17} shown by the command-line interface.
+     */
     public static final String SEJK16_EKRS17_DESCRIPTION = "Translate the formula to a "
         + "deterministic parity automaton by combining [" + Bibliography.CAV_16_CITEKEY + "] with "
         + "the LDBA-to-DPA translation of [" + Bibliography.TACAS_17_1_CITEKEY + "]. This "
         + "translation used to be available through the '--asymmetric' option.";
 
+    /**
+     * Description of {@link #EKS20_EKRS17} shown by the command-line interface.
+     */
     public static final String EKS20_EKRS17_DESCRIPTION = "Translate the formula to a "
         + "deterministic parity automaton by combining [" + Bibliography.JACM_20_CITEKEY + "] with "
         + "the LDBA-to-DPA translation of [" + Bibliography.TACAS_17_1_CITEKEY + "]. This "
         + "translation used to be available through the '--symmetric' option.";
 
+    /**
+     * Description of {@link #SYMBOLIC_SE20_BKS10} shown by the command-line interface.
+     */
     public static final String SYMBOLIC_SE20_BKS10_DESCRIPTION = "Translate the formula to a "
         + "deterministic parity automaton by combining the LTL-to-DRA translation of ["
         + Bibliography.LICS_20_CITEKEY + "] with DRAxDSA-to-DPA result of ["
@@ -518,6 +817,9 @@ public final class LtlTranslationRepository {
         + "is provided for testing purposes through this interface. In order to benefit from the "
         + "symbolic implementation users _must_ use the 'SymbolicAutomaton'-interface.";
 
+    /**
+     * Description of {@link #SLM21} shown by the command-line interface.
+     */
     public static final String SLM21_DESCRIPTION = "Translate the formula to a "
         + "deterministic parity automaton by combining the LTL-to-DELA translation of ["
         + Bibliography.UNDER_SUBMISSION_21_CITEKEY + "] with a DELW-to-DPW translation based on "
@@ -525,6 +827,9 @@ public final class LtlTranslationRepository {
         + "] "
         + " or [" + Bibliography.UNDER_SUBMISSION_21_CITEKEY + "] is used.";
 
+    /**
+     * Description of {@link #SMALLEST_AUTOMATON} shown by the command-line interface.
+     */
     public static final String SMALLEST_AUTOMATON_DESCRIPTION = "Run all available DPA-"
         + "translations with all optimisations turned on in parallel and return the smallest "
         + "automaton.";
@@ -651,21 +956,56 @@ public final class LtlTranslationRepository {
     public static native LtlToDpaTranslation fromCValue(int value);
   }
 
+  /**
+   * Translations from linear temporal logic to deterministic Rabin automata.
+   */
   @CEnum("owl_ltl_to_dra_translation")
   public enum LtlToDraTranslation
       implements LtlTranslation<RabinAcceptance, GeneralizedRabinAcceptance> {
 
+    /**
+     * The original Rabinizer construction, built by {@link
+     * owl.translations.rabinizer.RabinizerBuilder} and degeneralized by {@link
+     * owl.automaton.acceptance.degeneralization.RabinDegeneralization} whenever a condition that is
+     * not generalized Rabin is requested. See {@value owl.Bibliography#FMSD_16_CITEKEY} ({@link
+     * owl.Bibliography#FMSD_16}).
+     */
     @CEnumConstant("OWL_LTL_TO_DRA_EKS16")
     EKS16(Bibliography.FMSD_16_CITEKEY),
+    /**
+     * Guesses and checks the set of greatest fixpoint operators satisfied by almost all suffixes of
+     * the word and the set of least fixpoint operators satisfied by infinitely many suffixes, as in
+     * {@value owl.Bibliography#JACM_20_CITEKEY} ({@link owl.Bibliography#JACM_20}), by way of
+     * {@link owl.translations.ltl2dra.SymmetricDRAConstruction}.
+     */
     @CEnumConstant("OWL_LTL_TO_DRA_EKS20")
     EKS20(Bibliography.JACM_20_CITEKEY),
+    /**
+     * Rewrites the formula into a normal form and applies the constructions for the simple
+     * fragments it consists of, as in {@value owl.Bibliography#LICS_20_CITEKEY} ({@link
+     * owl.Bibliography#LICS_20}), by way of {@link
+     * owl.translations.ltl2dra.NormalformDRAConstruction}. {@link
+     * Option#X_DRA_NORMAL_FORM_USE_DUAL} chooses the smaller of the two normal forms for every
+     * clause.
+     */
     @CEnumConstant("OWL_LTL_TO_DRA_SE20")
     SE20(Bibliography.LICS_20_CITEKEY),
+    /**
+     * Runs {@link #EKS16}, {@link #EKS20}, {@link #SE20} and the portfolio of fragment-specific
+     * constructions in parallel and returns the smallest automaton.
+     */
     @CEnumConstant("OWL_LTL_TO_DRA_SMALLEST_AUTOMATON")
     SMALLEST_AUTOMATON(null);
 
+    /**
+     * The constant {@link LtlTranslationRepository#defaultTranslation(BranchingMode, Class)} uses
+     * for {@link BranchingMode#DETERMINISTIC} and a generalized Rabin condition.
+     */
     public static final LtlToDraTranslation DEFAULT = EKS20;
 
+    /**
+     * Description of {@link #EKS16} shown by the command-line interface.
+     */
     public static final String EKS16_DESCRIPTION = "Translate the formula to a deterministic "
         + "(generalised) Rabin automaton by guessing and checking the set of greatest fixed-point "
         + "operators, i.e. G, R, and W, that is satisfied by almost all suffixes of the word read by "
@@ -673,6 +1013,9 @@ public final class LtlTranslationRepository {
         + Bibliography.FMSD_16_CITEKEY + "] and used to be available through the '--asymmetric' "
         + "option.";
 
+    /**
+     * Description of {@link #EKS20} shown by the command-line interface.
+     */
     public static final String EKS20_DESCRIPTION = "Translate the formula to a deterministic "
         + "(generalised) Rabin automaton by guessing and checking the set of greatest fixed-point "
         + "operators, i.e. G, R, and W, that is satisfied by almost all suffixes of the word read by "
@@ -685,12 +1028,18 @@ public final class LtlTranslationRepository {
         + "article [" + Bibliography.JACM_20_CITEKEY + "]. The translation used to be available "
         + "through the '--symmetric' option.";
 
+    /**
+     * Description of {@link #SE20} shown by the command-line interface.
+     */
     public static final String SE20_DESCRIPTION = "Translate the formula to a deterministic "
         + "(generalised) Rabin automaton by rewriting the formula into the Δ₂-normalform using the "
         + "procedure of [" + Bibliography.LICS_20_CITEKEY + "] and then by using the constructions "
         + "for 'simple' LTL fragments from [" + Bibliography.LICS_20_CITEKEY + ", "
         + Bibliography.DISSERTATION_19_CITEKEY + "].";
 
+    /**
+     * Description of {@link #SMALLEST_AUTOMATON} shown by the command-line interface.
+     */
     public static final String SMALLEST_AUTOMATON_DESCRIPTION = "Run all available "
         + "D(G)RA-translations with all optimisations turned on in parallel and return the smallest "
         + "automaton.";
@@ -799,15 +1148,43 @@ public final class LtlTranslationRepository {
     public static native LtlToDraTranslation fromCValue(int value);
   }
 
+  /**
+   * Translations from linear temporal logic to deterministic Emerson-Lei automata.
+   */
   public enum LtlToDelaTranslation
       implements LtlTranslation<EmersonLeiAcceptance, EmersonLeiAcceptance> {
 
+    /**
+     * Reads the acceptance condition off the alternating cycles of the derived graph, as presented
+     * in {@value owl.Bibliography#GANDALF_17_CITEKEY} ({@link owl.Bibliography#GANDALF_17}), by way
+     * of {@link owl.translations.delag.DelagBuilder}. Subformulas outside the supported fragments
+     * are translated by {@link LtlToDraTranslation#EKS20}.
+     */
     MS17(Bibliography.GANDALF_17_CITEKEY),
+    /**
+     * Rewrites the formula into the normal form of {@value owl.Bibliography#LICS_20_CITEKEY}
+     * ({@link owl.Bibliography#LICS_20}) and applies a specialised product construction, as
+     * described in {@value owl.Bibliography#UNDER_SUBMISSION_21_CITEKEY} ({@link
+     * owl.Bibliography#UNDER_SUBMISSION_21}), by way of {@link
+     * owl.translations.ltl2dela.NormalformDELAConstruction}.
+     */
     SLM21(Bibliography.UNDER_SUBMISSION_21_CITEKEY),
+    /**
+     * Runs {@link #MS17}, {@link #SLM21}, the deterministic Rabin translations of {@link
+     * LtlToDraTranslation#SMALLEST_AUTOMATON} and the portfolio of fragment-specific constructions
+     * in parallel and returns the smallest automaton.
+     */
     SMALLEST_AUTOMATON(null);
 
+    /**
+     * The constant {@link LtlTranslationRepository#defaultTranslation(BranchingMode, Class)} uses
+     * for {@link BranchingMode#DETERMINISTIC} and an Emerson-Lei condition.
+     */
     public static final LtlToDelaTranslation DEFAULT = SLM21;
 
+    /**
+     * Description of {@link #MS17} shown by the command-line interface.
+     */
     public static final String MS17_DESCRIPTION = "Translate the formula to a deterministic "
         + "Emerson-Lei automaton using an specialised product construction and a portfolio of "
         + "constructions for simple LTL fragments. This construction has been originally be "
@@ -816,6 +1193,9 @@ public final class LtlTranslationRepository {
         + "] is "
         + "used as a fallback.";
 
+    /**
+     * Description of {@link #SLM21} shown by the command-line interface.
+     */
     public static final String SLM21_DESCRIPTION = "Translate the formula to a deterministic "
         + "Emerson-Lei automaton by rewriting the formula locally into the Δ₂-normalform using the "
         + "procedure of [" + Bibliography.LICS_20_CITEKEY
@@ -826,6 +1206,9 @@ public final class LtlTranslationRepository {
         + "deterministic co-Büchi and Büchi automata from ["
         + Bibliography.UNDER_SUBMISSION_21_CITEKEY + "] is sufficient.";
 
+    /**
+     * Description of {@link #SMALLEST_AUTOMATON} shown by the command-line interface.
+     */
     public static final String SMALLEST_AUTOMATON_DESCRIPTION = "Run all available DELA- and DGRA-"
         + "translations with all optimisations turned on in parallel and return the smallest "
         + "automaton.";
