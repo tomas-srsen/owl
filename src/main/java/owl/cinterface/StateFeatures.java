@@ -614,6 +614,17 @@ public final class StateFeatures {
           BitSet2.asSet(BitSet2.of(temporalOperatorsProfile)));
     }
 
+    /**
+     * Compares two features by their type first and by their value second.
+     *
+     * <p>Two features of the same type are ordered by their value: a permutation and a profile of
+     * temporal operators lexicographically, a round-robin counter by its index.
+     *
+     * @param o
+     *     the feature to compare to
+     * @return a negative value, zero, or a positive value as this feature precedes, equals, or
+     *     follows {@code o}
+     */
     @Override
     public int compareTo(Feature o) {
       int comparison = type().compareTo(o.type());

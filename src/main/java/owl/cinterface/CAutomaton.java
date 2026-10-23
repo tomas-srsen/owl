@@ -97,6 +97,30 @@ public final class CAutomaton {
   private CAutomaton() {
   }
 
+  /**
+   * Parses a deterministic automaton from a string in the HOA format and returns a handle to it.
+   *
+   * <p>If the file declares a {@code controllable-AP} header, the propositions it lists are moved
+   * to the end of the atomic proposition list, so that the uncontrollable ones occupy the indices
+   * {@code [0, s[} of the resulting automaton and {@code s} is the value reported by {@link
+   * #atomicPropositionsUncontrollableSize(IsolateThread, ObjectHandle)}.
+   *
+   * @param thread
+   *     the isolate thread of the calling C code
+   * @param cCharPointer
+   *     a null-terminated string holding an automaton in the HOA format
+   * @return a handle to the parsed automaton, which the caller has to release by {@code
+   *     destroy_object_handle}
+   * @throws ParseException
+   *     if the string is not a valid HOA automaton
+   * @throws IllegalArgumentException
+   *     if the string holds no {@code AP:} header, declares a different number of atomic
+   *     propositions than it lists, or holds more than one automaton
+   * @throws java.util.NoSuchElementException
+   *     if the string holds no automaton at all
+   * @throws NumberFormatException
+   *     if an {@code AP:} or {@code controllable-AP:} header does not start with a number
+   */
   @CEntryPoint(
       name = NAMESPACE + "parse",
       documentation = {
@@ -173,6 +197,23 @@ public final class CAutomaton {
     return ObjectHandles.getGlobal().create(automaton);
   }
 
+  /**
+   * Translates a formula into an automaton and returns a handle to it.
+   *
+   * <p>The construction is one of the translations that {@link LtlToDpaTranslation} and {@link
+   * LtlToDraTranslation} enumerate, run without any option and without a bound on its lookahead.
+   *
+   * @param cLabelledFormula
+   *     handle of the formula to translate
+   * @param translation
+   *     the value naming the translation to run
+   * @return a handle to the translated automaton, which the caller has to release by {@code
+   *     destroy_object_handle}
+   * @throws IllegalArgumentException
+   *     if {@code translation} names neither a parity nor a Rabin translation
+   * @throws ClassCastException
+   *     if {@code cLabelledFormula} does not refer to a formula
+   */
   @CEntryPoint(
       name = NAMESPACE + "of",
       documentation = {
@@ -190,6 +231,27 @@ public final class CAutomaton {
 
   // Varargs-simulation
 
+  /**
+   * Translates a formula into an automaton, bounding the lookahead of the translation.
+   *
+   * <p>This entry point stands in for the variadic function that C cannot export: the family {@code
+   * automaton_of} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
+   * to five options.
+   *
+   * @param cLabelledFormula
+   *     handle of the formula to translate
+   * @param translation
+   *     the value naming the translation to run
+   * @param lookahead
+   *     the number of input symbols the translation may read ahead, or a negative value for no
+   *     bound
+   * @return a handle to the translated automaton, which the caller has to release by {@code
+   *     destroy_object_handle}
+   * @throws IllegalArgumentException
+   *     if {@code translation} names neither a parity nor a Rabin translation
+   * @throws ClassCastException
+   *     if {@code cLabelledFormula} does not refer to a formula
+   */
   @CEntryPoint(
       name = NAMESPACE + "of0",
       documentation = {
@@ -206,6 +268,28 @@ public final class CAutomaton {
     return of(cLabelledFormula, translation, Set.of(), lookahead);
   }
 
+  /**
+   * Translates a formula into an automaton, passing 1 option on to the translation.
+   *
+   * <p>This entry point stands in for the variadic function that C cannot export: the family {@code
+   * automaton_of} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
+   * to five options.
+   *
+   * @param cLabelledFormula
+   *     handle of the formula to translate
+   * @param translation
+   *     the value naming the translation to run
+   * @param lookahead
+   *     the number of input symbols the translation may read ahead, or a negative value for no
+   *     bound
+   * @param o1
+   *     an option passed on to the translation@return a handle to the translated automaton, which
+   *     the caller has to release by {@code destroy_object_handle}
+   * @throws IllegalArgumentException
+   *     if {@code translation} names neither a parity nor a Rabin translation
+   * @throws ClassCastException
+   *     if {@code cLabelledFormula} does not refer to a formula
+   */
   @CEntryPoint(
       name = NAMESPACE + "of1",
       documentation = {
@@ -223,6 +307,30 @@ public final class CAutomaton {
     return of(cLabelledFormula, translation, Set.of(o1), lookahead);
   }
 
+  /**
+   * Translates a formula into an automaton, passing 2 options on to the translation.
+   *
+   * <p>This entry point stands in for the variadic function that C cannot export: the family {@code
+   * automaton_of} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
+   * to five options.
+   *
+   * @param cLabelledFormula
+   *     handle of the formula to translate
+   * @param translation
+   *     the value naming the translation to run
+   * @param lookahead
+   *     the number of input symbols the translation may read ahead, or a negative value for no
+   *     bound
+   * @param o1
+   *     an option passed on to the translation
+   * @param o2
+   *     an option passed on to the translation@return a handle to the translated automaton, which
+   *     the caller has to release by {@code destroy_object_handle}
+   * @throws IllegalArgumentException
+   *     if {@code translation} names neither a parity nor a Rabin translation
+   * @throws ClassCastException
+   *     if {@code cLabelledFormula} does not refer to a formula
+   */
   @CEntryPoint(
       name = NAMESPACE + "of2",
       documentation = {
@@ -241,6 +349,32 @@ public final class CAutomaton {
     return of(cLabelledFormula, translation, Set.of(o1, o2), lookahead);
   }
 
+  /**
+   * Translates a formula into an automaton, passing 3 options on to the translation.
+   *
+   * <p>This entry point stands in for the variadic function that C cannot export: the family {@code
+   * automaton_of} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
+   * to five options.
+   *
+   * @param cLabelledFormula
+   *     handle of the formula to translate
+   * @param translation
+   *     the value naming the translation to run
+   * @param lookahead
+   *     the number of input symbols the translation may read ahead, or a negative value for no
+   *     bound
+   * @param o1
+   *     an option passed on to the translation
+   * @param o2
+   *     an option passed on to the translation
+   * @param o3
+   *     an option passed on to the translation@return a handle to the translated automaton, which
+   *     the caller has to release by {@code destroy_object_handle}
+   * @throws IllegalArgumentException
+   *     if {@code translation} names neither a parity nor a Rabin translation
+   * @throws ClassCastException
+   *     if {@code cLabelledFormula} does not refer to a formula
+   */
   @CEntryPoint(
       name = NAMESPACE + "of3",
       documentation = {
@@ -260,6 +394,34 @@ public final class CAutomaton {
     return of(cLabelledFormula, translation, Set.of(o1, o2, o3), lookahead);
   }
 
+  /**
+   * Translates a formula into an automaton, passing 4 options on to the translation.
+   *
+   * <p>This entry point stands in for the variadic function that C cannot export: the family {@code
+   * automaton_of} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
+   * to five options.
+   *
+   * @param cLabelledFormula
+   *     handle of the formula to translate
+   * @param translation
+   *     the value naming the translation to run
+   * @param lookahead
+   *     the number of input symbols the translation may read ahead, or a negative value for no
+   *     bound
+   * @param o1
+   *     an option passed on to the translation
+   * @param o2
+   *     an option passed on to the translation
+   * @param o3
+   *     an option passed on to the translation
+   * @param o4
+   *     an option passed on to the translation@return a handle to the translated automaton, which
+   *     the caller has to release by {@code destroy_object_handle}
+   * @throws IllegalArgumentException
+   *     if {@code translation} names neither a parity nor a Rabin translation
+   * @throws ClassCastException
+   *     if {@code cLabelledFormula} does not refer to a formula
+   */
   @CEntryPoint(
       name = NAMESPACE + "of4",
       documentation = {
@@ -280,6 +442,36 @@ public final class CAutomaton {
     return of(cLabelledFormula, translation, Set.of(o1, o2, o3, o4), lookahead);
   }
 
+  /**
+   * Translates a formula into an automaton, passing 5 options on to the translation.
+   *
+   * <p>This entry point stands in for the variadic function that C cannot export: the family {@code
+   * automaton_of} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
+   * to five options.
+   *
+   * @param cLabelledFormula
+   *     handle of the formula to translate
+   * @param translation
+   *     the value naming the translation to run
+   * @param lookahead
+   *     the number of input symbols the translation may read ahead, or a negative value for no
+   *     bound
+   * @param o1
+   *     an option passed on to the translation
+   * @param o2
+   *     an option passed on to the translation
+   * @param o3
+   *     an option passed on to the translation
+   * @param o4
+   *     an option passed on to the translation
+   * @param o5
+   *     an option passed on to the translation@return a handle to the translated automaton, which
+   *     the caller has to release by {@code destroy_object_handle}
+   * @throws IllegalArgumentException
+   *     if {@code translation} names neither a parity nor a Rabin translation
+   * @throws ClassCastException
+   *     if {@code cLabelledFormula} does not refer to a formula
+   */
   @CEntryPoint(
       name = NAMESPACE + "of5",
       documentation = {
@@ -331,6 +523,15 @@ public final class CAutomaton {
     return ObjectHandles.getGlobal().create(AutomatonWrapper.of(automaton, -1));
   }
 
+  /**
+   * Returns the acceptance condition of the automaton.
+   *
+   * @param thread
+   *     the isolate thread of the calling C code
+   * @param cDeterministicAutomaton
+   *     handle of the automaton
+   * @return the acceptance condition of the automaton, as the C enumeration spells it
+   */
   @CEntryPoint(
       name = NAMESPACE + "acceptance_condition"
   )
@@ -341,6 +542,15 @@ public final class CAutomaton {
     return get(cDeterministicAutomaton).acceptance;
   }
 
+  /**
+   * Returns the number of acceptance sets of the automaton.
+   *
+   * @param thread
+   *     the isolate thread of the calling C code
+   * @param cDeterministicAutomaton
+   *     handle of the automaton
+   * @return the number of acceptance indices the acceptance condition of the automaton uses
+   */
   @CEntryPoint(
       name = NAMESPACE + "acceptance_condition_sets"
   )
@@ -351,6 +561,15 @@ public final class CAutomaton {
     return get(cDeterministicAutomaton).automaton.acceptance().acceptanceSets();
   }
 
+  /**
+   * Returns the number of atomic propositions the automaton is defined over.
+   *
+   * @param thread
+   *     the isolate thread of the calling C code
+   * @param cDeterministicAutomaton
+   *     handle of the automaton
+   * @return the size of the atomic proposition list of the automaton
+   */
   @CEntryPoint(
       name = NAMESPACE + "atomic_propositions"
   )
@@ -361,6 +580,23 @@ public final class CAutomaton {
     return get(cDeterministicAutomaton).automaton.atomicPropositions().size();
   }
 
+  /**
+   * Returns how many atomic propositions of the automaton are not controllable.
+   *
+   * <p>The propositions are ordered so that the indices {@code [0, s[} name the uncontrollable ones
+   * and {@code [s, l[} the ones controlled by the system, where {@code s} is the value returned
+   * here and {@code l} the total reported by {@link #atomicPropositions(IsolateThread,
+   * ObjectHandle)}. For an automaton parsed from a file that declares no {@code controllable-AP}
+   * header, every proposition is uncontrollable and the total {@code l} is returned; for an
+   * automaton obtained from a translation the split is unknown and {@code -1} is returned.
+   *
+   * @param thread
+   *     the isolate thread of the calling C code
+   * @param cDeterministicAutomaton
+   *     handle of the automaton
+   * @return the number of uncontrollable atomic propositions, or {@code -1} if the automaton does
+   *     not distinguish them
+   */
   @CEntryPoint(
       name = NAMESPACE + "atomic_propositions_uncontrollable_size",
       documentation = "Atomic propositions of the range [0, s[ are uncontrollable and [s, l[ are "
@@ -374,6 +610,24 @@ public final class CAutomaton {
     return get(cDeterministicAutomaton).uncontrollableApSize;
   }
 
+  /**
+   * Writes the name of one atomic proposition of the automaton into a buffer.
+   *
+   * @param thread
+   *     the isolate thread of the calling C code
+   * @param cDeterministicAutomaton
+   *     handle of the automaton
+   * @param index
+   *     index of the proposition, in the range {@code [0, l[} of the total reported by {@link
+   *     #atomicPropositions(IsolateThread, ObjectHandle)}
+   * @param buffer
+   *     buffer the name is written into
+   * @param bufferSize
+   *     size of {@code buffer} in bytes
+   * @return the number of bytes written to {@code buffer}, including the terminating zero
+   * @throws IndexOutOfBoundsException
+   *     if {@code index} is not an index of an atomic proposition of the automaton
+   */
   @CEntryPoint(
       name = NAMESPACE + "atomic_propositions_label"
   )
@@ -388,6 +642,36 @@ public final class CAutomaton {
         get(cDeterministicAutomaton).automaton.atomicPropositions().get(index), buffer, bufferSize);
   }
 
+  /**
+   * Serialises the edges leaving one state into a tree buffer, an edge buffer and a score buffer.
+   *
+   * <p>The tree buffer lists the decision tree over the atomic propositions: a node is stored as
+   * the triple of its variable and of the positions of its false and its true child, and a negative
+   * position {@code -p - 1} denotes the group of edges starting at index {@code p} of the edge
+   * buffer. Such a group holds the index of the successor state followed by the acceptance indices
+   * of the edge, groups being separated by {@link CInterface#owlEdgeDelimiter()} and the listing
+   * ended by {@link CInterface#owlEdgeGroupDelimiter()}.
+   *
+   * <p>The three buffers are shrunk to their used length and their memory becomes owned by the
+   * caller, which has to release it with {@code free_unmanaged_memory}. If {@code cScoreBuffer} is
+   * a null pointer, no scores are computed and the vector it would point to is left untouched, so
+   * it reports a size of zero and a null pointer. The scores themselves are only meaningful for an
+   * automaton in the Zielonka normal form; every other edge scores {@code 0.5}.
+   *
+   * @param thread
+   *     the isolate thread of the calling C code
+   * @param cDeterministicAutomaton
+   *     handle of the automaton
+   * @param state
+   *     index of the state whose successors are serialised, {@link CInterface#owlInitialState()}
+   *     for the initial state
+   * @param cTreeBuffer
+   *     vector the decision tree is written into
+   * @param cEdgeBuffer
+   *     vector the groups of edges are written into
+   * @param cScoreBuffer
+   *     vector the scores are written into, or a null pointer to compute none
+   */
   @CEntryPoint(
       name = NAMESPACE + "edge_tree",
       documentation = {
@@ -416,6 +700,32 @@ public final class CAutomaton {
     }
   }
 
+  /**
+   * Returns one feature vector per requested state, describing how that state is built.
+   *
+   * <p>A vector names the formula of the underlying deterministic limit-equivalent automaton by an
+   * index shared by all requested states, lists the active round-robin counters and the path
+   * through the Zielonka tree, and describes the breakpoint states the state maps to by their
+   * profiles.
+   *
+   * <p>The returned array and every vector it holds are allocated in unmanaged memory but stay
+   * managed by Java: no entry point releases them.
+   *
+   * @param thread
+   *     the isolate thread of the calling C code
+   * @param automatonObjectHandle
+   *     handle of an automaton whose states are looked up in a Zielonka tree
+   * @param stateIds
+   *     vector of indices of the states to describe, {@link CInterface#owlInitialState()} for the
+   *     initial state
+   * @return a freshly allocated array with one struct per requested state, or a null pointer if
+   *     {@code stateIds} is empty
+   * @throws IllegalArgumentException
+   *     if {@code stateIds} is a null pointer or reports a negative size, or if one of its indices
+   *     names a state that is not a Zielonka state
+   * @throws ClassCastException
+   *     if the automaton of {@code automatonObjectHandle} is not in the Zielonka normal form
+   */
   @CEntryPoint(
       name = CAutomaton.NAMESPACE + "extract_features_normal_form_zielonka_construction",
       documentation = {
@@ -606,7 +916,7 @@ public final class CAutomaton {
       void allProfile(CIntVector profile);
 
       /**
-       * A vector of features for the `all` field of the DBW-state.
+       * A vector of features for the {@code rejecting_profile} field of the DBW-state.
        */
       @CField("rejecting_profile")
       CIntVector rejectingProfile();
@@ -645,12 +955,36 @@ public final class CAutomaton {
     OWL_PARITY_MIN_ODD,
     OWL_RABIN;
 
+    /**
+     * Returns the value this constant has in the C enumeration.
+     *
+     * @return the value of this constant in {@code owl_acceptance_condition}
+     */
     @CEnumValue
     public native int getCValue();
 
+    /**
+     * Returns the constant that the C enumeration spells with a given value.
+     *
+     * @param value
+     *     a value of {@code owl_acceptance_condition}
+     * @return the constant with that value
+     */
     @CEnumLookup
     public static native Acceptance fromCValue(int value);
 
+    /**
+     * Returns the constant that names an acceptance condition.
+     *
+     * <p>An acceptance condition that accepts every run is reported as {@link #OWL_CO_BUCHI}, the
+     * co-Büchi condition with an empty rejecting set.
+     *
+     * @param acceptance
+     *     the acceptance condition of an automaton
+     * @return the constant naming {@code acceptance}
+     * @throws IllegalArgumentException
+     *     if {@code acceptance} is neither Büchi, co-Büchi, trivial, parity nor Rabin
+     */
     public static Acceptance fromOmegaAcceptance(EmersonLeiAcceptance acceptance) {
       if (acceptance instanceof BuchiAcceptance) {
         return OWL_BUCHI;

@@ -123,12 +123,23 @@ public final class UnmanagedMemory {
   }
 
   /**
-   * Changes the size of the provided double array in the unmanaged memory to {@code size}.
-   * If the new size is larger than the old size, the content of the additional memory is
+   * Changes the size of a double array in the unmanaged memory.
+   *
+   * <p>If the new size is larger than the old one, the content of the additional memory is
    * undefined. If {@code size} is 0, the method returns the null pointer.
    *
-   * <p>This class wraps around GraalVM infrastructure in order to fix quirky behaviour and provide
-   * an emulation on other JVMs.
+   * <p>Outside a native image, the emulation allocates a fresh buffer and copies the old content
+   * into it, but leaves the copy positioned at its end. The absolute accesses of the returned
+   * pointer therefore fall outside its own content, unlike those of the pointer from {@link
+   * #reallocCIntPointer(CIntPointer, long)}.
+   *
+   * @param ptr
+   *     the pointer to resize, or a null pointer to allocate a new array
+   * @param size
+   *     the number of doubles the array should hold
+   * @return a pointer to an array of {@code size} doubles, or a null pointer if {@code size} is 0
+   * @throws IllegalArgumentException
+   *     if {@code size} is negative
    */
   public static CDoublePointer reallocCDoublePointer(CDoublePointer ptr, long size) {
     if (ptr.isNull()) {

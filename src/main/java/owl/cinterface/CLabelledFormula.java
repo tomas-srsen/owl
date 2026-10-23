@@ -70,6 +70,26 @@ public final class CLabelledFormula {
   private CLabelledFormula() {
   }
 
+  /**
+   * Parses a formula over infinite words and returns a handle to it.
+   *
+   * @param thread
+   *     the isolate thread of the calling C code
+   * @param cFormulaString
+   *     a null-terminated string holding the formula in the Spot-style notation
+   * @param cAtomicPropositions
+   *     array of null-terminated strings naming the atomic propositions of the formula
+   * @param cAtomicPropositionsLength
+   *     length of {@code cAtomicPropositions}
+   * @return a handle to the parsed formula, which the caller has to release by {@code
+   *     destroy_object_handle}
+   * @throws IllegalArgumentException
+   *     if {@code cAtomicPropositions} names one proposition twice
+   * @throws IllegalStateException
+   *     if the formula uses a proposition that {@code cAtomicPropositions} does not name
+   * @throws org.antlr.v4.runtime.misc.ParseCancellationException
+   *     if the string is not a well-formed formula
+   */
   @CEntryPoint(
       name = NAMESPACE + "parse",
       documentation = {
@@ -90,6 +110,31 @@ public final class CLabelledFormula {
     return ObjectHandles.getGlobal().create(labelledFormula);
   }
 
+  /**
+   * Parses a formula over finite words, translates it into a formula over infinite words, and
+   * returns a handle to the result.
+   *
+   * <p>The input notation is the Spot-style notation of {@link owl.ltl.parser.LtlParser}, read with
+   * the semantics over finite words, i.e., every word ends in a last position. The translation into
+   * a formula over infinite words follows {@link owl.ltl.parser.LtlfParser}.
+   *
+   * @param thread
+   *     the isolate thread of the calling C code
+   * @param cFormulaString
+   *     a null-terminated string holding the formula in the Spot-style notation
+   * @param cAtomicPropositions
+   *     array of null-terminated strings naming the atomic propositions of the formula
+   * @param cAtomicPropositionsLength
+   *     length of {@code cAtomicPropositions}
+   * @return a handle to the translated formula, which the caller has to release by {@code
+   *     destroy_object_handle}
+   * @throws IllegalArgumentException
+   *     if {@code cAtomicPropositions} names one proposition twice
+   * @throws IllegalStateException
+   *     if the formula uses a proposition that {@code cAtomicPropositions} does not name
+   * @throws org.antlr.v4.runtime.misc.ParseCancellationException
+   *     if the string is not a well-formed formula
+   */
   @CEntryPoint(
       name = NAMESPACE + "parse_with_finite_semantics",
       documentation = {
@@ -137,13 +182,58 @@ public final class CLabelledFormula {
     @CEnumConstant("OWL_AP_UNUSED")
     UNUSED;
 
+    /**
+     * Returns the value this constant has in the C enumeration.
+     *
+     * @return the value of this constant in {@code owl_atomic_proposition_status}
+     */
     @CEnumValue
     public native int getCValue();
 
+    /**
+     * Returns the constant that the C enumeration spells with a given value.
+     *
+     * @param value
+     *     a value of {@code owl_atomic_proposition_status}
+     * @return the constant with that value
+     */
     @CEnumLookup
     public static native AtomicPropositionStatus fromCValue(int value);
   }
 
+  /**
+   * Simplifies a formula under the assumption that the environment and the system each control
+   * their own atomic propositions.
+   *
+   * <p>The propositions with an index below {@code firstOutputAtomicProposition} are chosen by the
+   * environment trying to falsify the formula, the ones from that index on by the system trying to
+   * satisfy it. A proposition that occurs with a single polarity is therefore decided: an input
+   * proposition that only occurs positively becomes false, an output proposition that only occurs
+   * positively becomes true, and dually for a negative occurrence. The propositions that occur in
+   * both polarities are kept, and the procedure repeats until the formula stops changing, at most
+   * ten times.
+   *
+   * <p>What became of every proposition is reported by index: {@link AtomicPropositionStatus#USED}
+   * if it still occurs, {@link AtomicPropositionStatus#CONSTANT_TRUE} or {@link
+   * AtomicPropositionStatus#CONSTANT_FALSE} if it was decided to that value, and {@link
+   * AtomicPropositionStatus#UNUSED} if the formula does not mention it.
+   *
+   * @param thread
+   *     the isolate thread of the calling C code
+   * @param cLabelledFormula
+   *     handle of the formula to simplify
+   * @param firstOutputAtomicProposition
+   *     index of the first proposition controlled by the system
+   * @param cAtomicPropositionStatuses
+   *     buffer the reported statuses are written into, as values of {@code
+   *     owl_atomic_proposition_status}
+   * @param cAtomicPropositionsStatusesLength
+   *     length of {@code cAtomicPropositionStatuses}
+   * @return a handle to the simplified formula, which the caller has to release by {@code
+   *     destroy_object_handle}
+   * @throws ClassCastException
+   *     if {@code cLabelledFormula} does not refer to a formula
+   */
   @CEntryPoint(
       name = NAMESPACE + "simplify",
       documentation = {
