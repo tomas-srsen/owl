@@ -90,8 +90,19 @@ public final class LiteralMapper {
     return new ShiftedLabelledFormula(shiftedLabelledFormula, mapping);
   }
 
+  /**
+   * A labelled formula whose atomic propositions have been renumbered, together with the mapping
+   * recording the renumbering.
+   */
   public static final class ShiftedLabelledFormula {
+    /**
+     * The input formula with its atomic propositions renumbered to a contiguous range.
+     */
     public final LabelledFormula formula;
+    /**
+     * Mapping from an index of the input to the index the proposition received in {@link #formula},
+     * or {@link LiteralMapper#UNDEFINED} for an index no proposition of the formula uses.
+     */
     public final ImmutableIntArray mapping;
 
     private ShiftedLabelledFormula(LabelledFormula formula, ImmutableIntArray mapping) {

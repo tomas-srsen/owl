@@ -37,31 +37,105 @@ import owl.collections.Pair;
 import owl.command.AutomatonConversionCommands;
 
 /**
- * This is the structure containing all required information that is used in the
- * determinization process and is obtained based on an NbaDetArgs instance.
+ * The configuration of one run of the {@link NbaDet} determinisation: the input automaton as an
+ * adjacency matrix, the switches of the {@code nba2dpa} command controlling the construction, and
+ * the state sets the optimisations work on.
+ *
+ * <p>Instances are immutable and are assembled from an input automaton, its known language
+ * inclusions, and the command-line arguments by {@link #prepare}. {@link
+ * #withUpdateMode(UpdateMode)} derives a configuration that differs only in the merge mode.
  */
 @AutoValue
 public abstract class NbaDetConf<S> {
-  public enum UpdateMode { MUELLER_SCHUPP, SAFRA, MAX_MERGE }
+  /**
+   * Selects how the determinisation merges the components of a rank once a component becomes
+   * saturated, and how far it collapses the ranks afterwards.
+   */
+  public enum UpdateMode {
+    /**
+     * Moves the states of the rightmost non-empty child of a saturated component into that
+     * component.
+     */
+    MUELLER_SCHUPP,
+    /**
+     * Collects the states of the whole subtree below a saturated component and moves them into that
+     * component.
+     */
+    SAFRA,
+    /**
+     * Merges as {@link #SAFRA} does and, once the update is complete, fully merges every component
+     * into the dominating rank.
+     */
+    MAX_MERGE
+  }
 
   private static final Logger logger = Logger.getLogger(NbaDet.class.getName());
 
   // mandatory infos that are used with various heuristics
+  /**
+   * Returns the switches of the {@code nba2dpa} command, including the merge mode of the
+   * construction.
+   *
+   * @return the flags controlling this run
+   */
   public abstract AutomatonConversionCommands.Nba2DpaCommand args();  //contains various flags
 
+  /**
+   * Returns the adjacency matrix of the input automaton.
+   *
+   * @return the input automaton as an adjacency matrix
+   */
   public abstract NbaAdjMat<S> aut();          //computed adj matrix of NBA
 
   //heuristics and optimisations:
+  /**
+   * Returns the accepting pseudo-sinks of the input automaton, i.e., the states with an accepting
+   * loop for every symbol, which are therefore universally accepting.
+   *
+   * <p>If the set is not empty, the construction exploits it to stop early.
+   *
+   * @return the accepting pseudo-sinks of the input automaton
+   */
   public abstract BitSet accSinks();           //if non-empty, will be used to stop early
 
+  /**
+   * Returns the language inclusions the construction uses to cut the powersets, namely the
+   * inclusions whose two states lie in different strongly connected components.
+   *
+   * <p>The map is empty unless {@code --use-sim-external} is set.
+   *
+   * @return the inclusions usable on the powersets
+   */
   public abstract SubsumedStatesMap extMask();  //stores inclusions used for powersets
 
+  /**
+   * Returns the language inclusions the construction uses inside the determinised states, namely
+   * the inclusions whose two states lie in the same strongly connected component.
+   *
+   * <p>The map is empty unless {@code --use-sim-internal} is set.
+   *
+   * @return the inclusions usable inside the determinised states
+   */
   public abstract SubsumedStatesMap intMask();  //stores inclusions used in detstates
 
   //precomputed BitSets for various SCCs and their unions used for optimizations
+  /**
+   * Returns the state sets the determinisation components are built from: the rejecting states, the
+   * accepting states, and the groups of accepting, deterministic, and remaining strongly connected
+   * components.
+   *
+   * @return the state sets of the determinisation components
+   */
   public abstract NbaDetConfSets sets();
 
   //modded version with different update mode
+  /**
+   * Returns a configuration equal to this one except for the merge mode of the construction.
+   *
+   * @param mode
+   *     the merge mode to use instead
+   * @return a configuration using {@code mode}
+   */
   public NbaDetConf<S> withUpdateMode(UpdateMode mode) {
     return new AutoValue_NbaDetConf<>(
       new AutomatonConversionCommands.Nba2DpaCommand(args(), mode),
@@ -121,12 +195,21 @@ public abstract class NbaDetConf<S> {
   }
 
   /**
-   * construct the structure containing all required information and that will be
-   * passed around as information store a lot.
-   * @param <S> automaton state type
-   * @param aut input NBA
-   * @param incl known language inclusions in input NBA
-   * @param args the configuration
+   * Assembles the configuration of one determinisation run.
+   *
+   * <p>The strongly connected components of the input automaton and its accepting pseudo-sinks are
+   * computed, the given inclusions are filtered down to the ones the two optimisations may use, and
+   * the states are numbered for the adjacency matrix.
+   *
+   * @param <S>
+   *     the type of the states of {@code aut}
+   * @param aut
+   *     the input automaton
+   * @param incl
+   *     the language inclusions between states of {@code aut}, typically obtained by simulating it
+   * @param args
+   *     the switches controlling the construction
+   * @return the configuration to run the determinisation with
    */
   public static <S> NbaDetConf<S> prepare(
       Automaton<S, ? extends BuchiAcceptance> aut,

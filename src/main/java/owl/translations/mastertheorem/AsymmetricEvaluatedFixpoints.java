@@ -280,14 +280,37 @@ public final class AsymmetricEvaluatedFixpoints
         .DeterministicAutomata(gfCoSafetyAutomaton, safetyAutomaton, coSafety, fCoSafety);
   }
 
+  /**
+   * The deterministic automata obtained from a selection, together with the co-safety obligations
+   * the limit-deterministic construction tracks directly.
+   *
+   * <p>The language of the selection is the intersection of {@link #safetyAutomaton} and, if
+   * present, {@link #gfCoSafetyAutomaton}. The two lists express the remaining obligations as
+   * equivalence classes rather than as automata.
+   */
   public static final class DeterministicAutomata {
 
+    /**
+     * The automaton recognising the GF-co-safety part of the selection, or {@code null} if the
+     * selection has no liveness part that is not covered by {@link #fCoSafety}.
+     */
     @Nullable
     public final DeterministicConstructions.GfCoSafety gfCoSafetyAutomaton;
+    /**
+     * The automaton recognising the safety part of the selection.
+     */
     public final DeterministicConstructions.Safety safetyAutomaton;
 
     // Legacy
+    /**
+     * The co-safety part of the selection, one equivalence class per greatest fixpoint, in
+     * increasing order.
+     */
     public final List<EquivalenceClass> coSafety;
+    /**
+     * The GF-co-safety operators that {@link #gfCoSafetyAutomaton} does not recognise, one
+     * equivalence class per operator, in increasing order.
+     */
     public final List<EquivalenceClass> fCoSafety;
 
     private DeterministicAutomata(

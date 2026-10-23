@@ -446,11 +446,33 @@ public final class StateFeatures {
     return featuresMap;
   }
 
+  /**
+   * Selects which normal form of an equivalence class the temporal-operator profiles are read from.
+   *
+   * <p>Both encodings are computed for the classes of an automaton and the one yielding the smaller
+   * profile indices is kept, unless only one of them distinguishes all classes.
+   */
   public enum TemporalOperatorsProfileNormalForm {
+    /**
+     * Read the profiles from the clauses of the conjunctive normal form.
+     */
     CNF,
+    /**
+     * Read the profiles from the clauses of the disjunctive normal form.
+     */
     DNF
   }
 
+  /**
+   * One component of a deconstructed state, encoded as a permutation, a counter, or a set of
+   * indices.
+   *
+   * <p>A feature is created by the static method matching its kind and {@link #type()} tells which
+   * of the accessors {@link #permutation()}, {@link #roundRobinCounter()} and {@link
+   * #temporalOperatorsProfile()} returns its value; the other two throw an {@link
+   * UnsupportedOperationException}. Features are ordered by their type first and by their value
+   * second.
+   */
   @AutoOneOf(Type.class)
   public abstract static class Feature implements Comparable<Feature> {
 
@@ -461,40 +483,132 @@ public final class StateFeatures {
       // Constructor should only be visible to package.
     }
 
+    /**
+     * The kind of value a {@link Feature} stores.
+     */
     public enum Type {
+      /**
+       * The order in which a state lists the elements of a global ranking, as a list of indices
+       * into that ranking. Created by {@link Feature#permutation(java.util.List)}.
+       */
       PERMUTATION,
+      /**
+       * The index of a round-robin state, i.e., the position the state has reached in the round-
+       * robin order. Created by {@link Feature#roundRobinCounter(int)}.
+       */
       ROUND_ROBIN_COUNTER,
+      /**
+       * The profiles of a state, as the indices of the sets of temporal operators occurring in the
+       * clauses of its language. Created by {@link
+       * Feature#temporalOperatorsProfile(java.util.SortedSet)}.
+       */
       TEMPORAL_OPERATORS_PROFILE;
     }
 
+    /**
+     * Returns the kind of value this feature stores.
+     *
+     * @return the type of this feature
+     */
     public abstract Type type();
 
+    /**
+     * Returns the permutation this feature stores.
+     *
+     * @return the permutation of this feature
+     * @throws UnsupportedOperationException
+     *     if this feature is not of type {@link Type#PERMUTATION}
+     */
     public abstract List<Integer> permutation();
 
+    /**
+     * Returns the counter this feature stores.
+     *
+     * @return the round-robin counter of this feature
+     * @throws UnsupportedOperationException
+     *     if this feature is not of type {@link Type#ROUND_ROBIN_COUNTER}
+     */
     public abstract int roundRobinCounter();
 
+    /**
+     * Returns the profile this feature stores, in increasing order of the indices.
+     *
+     * @return the temporal-operator profile of this feature
+     * @throws UnsupportedOperationException
+     *     if this feature is not of type {@link Type#TEMPORAL_OPERATORS_PROFILE}
+     */
     public abstract SortedSet<Integer> temporalOperatorsProfile();
 
+    /**
+     * Returns a {@link Type#PERMUTATION} feature storing a copy of the given permutation.
+     *
+     * @param permutation
+     *     the indices to record, all of them non-negative
+     * @return a feature storing a copy of {@code permutation}
+     * @throws IllegalArgumentException
+     *     if one of the indices is negative
+     * @throws NullPointerException
+     *     if {@code permutation} or one of its elements is null
+     */
     public static Feature permutation(List<Integer> permutation) {
       var permutationCopy = List.copyOf(permutation);
       Preconditions.checkArgument(permutationCopy.stream().allMatch(x -> x >= 0));
       return AutoOneOf_StateFeatures_Feature.permutation(permutationCopy);
     }
 
+    /**
+     * Returns a {@link Type#ROUND_ROBIN_COUNTER} feature storing the given counter.
+     *
+     * @param roundRobinCounter
+     *     the counter to record
+     * @return a feature storing {@code roundRobinCounter}
+     */
     public static Feature roundRobinCounter(int roundRobinCounter) {
       return AutoOneOf_StateFeatures_Feature.roundRobinCounter(roundRobinCounter);
     }
 
+    /**
+     * Returns a {@link Type#TEMPORAL_OPERATORS_PROFILE} feature storing the given profile.
+     *
+     * <p>The indices are kept as a bit set, so the returned feature does not retain the given set.
+     *
+     * @param temporalOperatorsProfile
+     *     the indices of the profiles to record
+     * @return a feature storing the indices of {@code temporalOperatorsProfile}
+     * @throws NullPointerException
+     *     if {@code temporalOperatorsProfile} or one of its elements is null
+     */
     public static Feature temporalOperatorsProfile(SortedSet<Integer> temporalOperatorsProfile) {
       return AutoOneOf_StateFeatures_Feature.temporalOperatorsProfile(
           BitSet2.asSet(BitSet2.copyOf(temporalOperatorsProfile)));
     }
 
+    /**
+     * Returns a {@link Type#TEMPORAL_OPERATORS_PROFILE} feature storing the indices set in the
+     * given bit set.
+     *
+     * <p>The bit set is copied, so later changes to it do not affect the returned feature.
+     *
+     * @param temporalOperatorsProfile
+     *     a bit set whose set bits are the indices of the profiles to record
+     * @return a feature storing the set bits of {@code temporalOperatorsProfile}
+     * @throws NullPointerException
+     *     if {@code temporalOperatorsProfile} is null
+     */
     public static Feature temporalOperatorsProfileFromBitset(BitSet temporalOperatorsProfile) {
       return AutoOneOf_StateFeatures_Feature.temporalOperatorsProfile(
           BitSet2.asSet(BitSet2.copyOf(temporalOperatorsProfile)));
     }
 
+    /**
+     * Returns a {@link Type#TEMPORAL_OPERATORS_PROFILE} feature storing the given indices.
+     *
+     * @param temporalOperatorsProfile
+     *     the indices of the profiles to record, no two of them equal
+     * @return a feature storing {@code temporalOperatorsProfile}
+     * @throws IllegalArgumentException
+     *     if two of the indices are equal
+     */
     public static Feature temporalOperatorsProfileFromBitset(int... temporalOperatorsProfile) {
       return AutoOneOf_StateFeatures_Feature.temporalOperatorsProfile(
           BitSet2.asSet(BitSet2.of(temporalOperatorsProfile)));

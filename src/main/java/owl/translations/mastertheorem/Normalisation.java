@@ -54,8 +54,21 @@ import owl.ltl.visitors.Visitor;
  */
 public final class Normalisation implements UnaryOperator<LabelledFormula> {
 
+  /**
+   * Selects which of the two dual sides of the Δ₂-normal form a temporal operator is rewritten
+   * into.
+   */
   public enum NormalisationMethod {
-    SE20_SIGMA_2_AND_GF_SIGMA_1, SE20_PI_2_AND_FG_PI_1
+    /**
+     * Rewrites into a disjunction of conjunctions of Σ₂-formulas and of GF-formulas over Σ₁-
+     * formulas, as described in {@link owl.Bibliography#LICS_20}.
+     */
+    SE20_SIGMA_2_AND_GF_SIGMA_1,
+    /**
+     * Rewrites into a conjunction of disjunctions of Π₂-formulas and of FG-formulas over Π₁-
+     * formulas, the dual of {@link #SE20_SIGMA_2_AND_GF_SIGMA_1}.
+     */
+    SE20_PI_2_AND_FG_PI_1
   }
 
   private final NormalisationMethod method;
@@ -68,11 +81,30 @@ public final class Normalisation implements UnaryOperator<LabelledFormula> {
     this.normalisationVisitor = new NormalisationVisitor();
   }
 
+  /**
+   * Returns the normalisation for the given method.
+   *
+   * @param method
+   *     the side of the normal form to rewrite into
+   * @param strict
+   *     whether to leave a temporal operator unchanged only if it already lies in the fragments of
+   *     {@code method}, rather than in Δ₂ in general
+   * @return the normalisation
+   */
   public static Normalisation of(NormalisationMethod method, boolean strict) {
     return new Normalisation(method, strict);
   }
 
 
+  /**
+   * Tests whether the given operator lies in Σ₂ or is a GF-formula over a Σ₁-formula, which is the
+   * fragment {@link NormalisationMethod#SE20_SIGMA_2_AND_GF_SIGMA_1} leaves unchanged in strict
+   * mode.
+   *
+   * @param temporalOperator
+   *     the operator to test
+   * @return true if {@code temporalOperator} lies in Σ₂ or in GF Σ₁
+   */
   public static boolean isSigma2OrGfSigma1(Formula.TemporalOperator temporalOperator) {
     if (SyntacticFragments.SIGMA_2.contains(temporalOperator)) {
       return true;
@@ -86,6 +118,14 @@ public final class Normalisation implements UnaryOperator<LabelledFormula> {
     return false;
   }
 
+  /**
+   * Tests whether the given operator lies in Π₂ or is an FG-formula over a Π₁-formula, which is the
+   * fragment {@link NormalisationMethod#SE20_PI_2_AND_FG_PI_1} leaves unchanged in strict mode.
+   *
+   * @param temporalOperator
+   *     the operator to test
+   * @return true if {@code temporalOperator} lies in Π₂ or in FG Π₁
+   */
   public static boolean isPi2OrFgPi1(Formula.TemporalOperator temporalOperator) {
     if (SyntacticFragments.PI_2.contains(temporalOperator)) {
       return true;
@@ -99,11 +139,25 @@ public final class Normalisation implements UnaryOperator<LabelledFormula> {
     return false;
   }
 
+  /**
+   * Normalises the formula of the given input and wraps the result back into a labelled formula.
+   *
+   * @param labelledFormula
+   *     the input
+   * @return the normal form of the formula of {@code labelledFormula}
+   */
   @Override
   public LabelledFormula apply(LabelledFormula labelledFormula) {
     return labelledFormula.wrap(apply(labelledFormula.formula()));
   }
 
+  /**
+   * Puts the given formula into negation normal form and normalises it.
+   *
+   * @param formula
+   *     the formula to normalise
+   * @return the normal form of {@code formula}
+   */
   public Formula apply(Formula formula) {
     return formula.nnf().accept(normalisationVisitor);
   }
