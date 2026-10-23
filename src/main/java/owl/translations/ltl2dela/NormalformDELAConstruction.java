@@ -97,9 +97,22 @@ public final class NormalformDELAConstruction
   private static final Normalisation DUAL_NORMALISATION
       = Normalisation.of(SE20_PI_2_AND_FG_PI_1, false);
 
+  /**
+   * Creates the translation.
+   *
+   * <p>The construction holds no state of its own, so a single instance can translate any number of
+   * formulas.
+   */
   public NormalformDELAConstruction() {
   }
 
+  /**
+   * Constructs a deterministic Emerson-Lei automaton for the given formula.
+   *
+   * @param formula
+   *     the formula to translate
+   * @return the automaton recognizing the language of {@code formula}
+   */
   @Override
   public Automaton<State, ?> apply(LabelledFormula formula) {
     return applyConstruction(formula).automaton();
@@ -387,6 +400,11 @@ public final class NormalformDELAConstruction
       };
     }
 
+    /**
+     * Returns the deterministic Emerson-Lei automaton this construction built.
+     *
+     * @return the automaton of this construction
+     */
     public AbstractMemoizingAutomaton<State, EmersonLeiAcceptance> automaton() {
       return automaton;
     }
@@ -1203,6 +1221,13 @@ public final class NormalformDELAConstruction
       return stateMapValues.hashCode();
     }
 
+    /**
+     * Returns the breakpoint state tracked for the component with the given index.
+     *
+     * @param i
+     *     the index of the tracked component
+     * @return the state of that component, or {@code null} if this state does not track the index
+     */
     @Nullable
     public BreakpointStateRejecting get(int i) {
       int index = 0;
