@@ -36,19 +36,22 @@ import java.util.Map;
  *
  * <p>The encoding is the structure-preserving one of Plaisted and Greenbaum: each conjunction and
  * disjunction of the negation normal form gets its own auxiliary variable, yielding a CNF that is
- *
- * <p>equisatisfiable with the original formula rather than equivalent to it. Original variables are
+ * equisatisfiable with the original formula rather than equivalent to it. Original variables are
  * numbered {@code 1..n} according to {@link #variableMapping}, auxiliary variables occupy the range
  * described by {@link #tsetinVariablesLowerBound} and {@link #tsetinVariablesUpperBound}.
  */
 public final class ConjunctiveNormalForm<V> {
 
   /**
-   * Clause-representation of the formula. Variables are from the range [1,n], where n is bounded by
-   * -Integer.MIN_VALUE. Positive literals are encoded as [1,n] and negated literals as [-1,-n].
-   * 0 is used as a separator between clauses.
-   * Example:
-   * -1 -2 0 1 2 0 2 3 0 ...
+   * Clause representation of the formula, holding one array of literals per clause.
+   *
+   * <p>A literal {@code i} denotes the variable with index {@code i} and a negative literal denotes
+   * the negation of its absolute value. The original variables are numbered from {@code 1}
+   * according to {@link #variableMapping} and the auxiliary variables lie in the range delimited by
+   * {@link #tsetinVariablesLowerBound} and {@link #tsetinVariablesUpperBound}.
+   *
+   * <p>Unlike in the DIMACS format, the literals of a clause are not terminated by {@code 0}; the
+   * split into clauses is carried by the enclosing list.
    */
   public final List<int[]> clauses;
   /**

@@ -58,6 +58,18 @@ import owl.logic.propositional.PropositionalFormula.Variable;
  */
 public enum Solver {
 
+  /**
+   * Solves a SAT query with a built-in implementation of the DPLL procedure that works directly on
+   * the given clauses.
+   *
+   * <p>The search alternates unit-clause propagation and the pure-literal rule and branches on the
+   * first literal of the first remaining clause, backtracking when the branch fails. No external
+   * executable is involved.
+   *
+   * <p>Enumerating maximal models is not implemented: {@link #maximalModels} on this constant
+   * throws {@link UnsupportedOperationException} for every query that its own preprocessing does
+   * not answer.
+   */
   DPLL {
     @Nullable
     @Override
@@ -242,6 +254,15 @@ public enum Solver {
     }
   },
 
+  /**
+   * Solves a SAT query by conjoining the clauses into a binary decision diagram provided by the
+   * JBDD library and reading a satisfying assignment off a path to the true node.
+   *
+   * <p>Clauses accumulate in the diagram, so further clauses can be pushed incrementally and models
+   * can be enumerated by adding a clause that excludes the model just found together with all of
+   * its subsets. This is what maximal model enumeration uses, which makes this constant the only
+   * one that supports {@link #maximalModels}.
+   */
   JBDD {
     @Nullable
     @Override
@@ -298,6 +319,20 @@ public enum Solver {
     }
   },
 
+  /**
+   * Solves a SAT query by writing the clauses in DIMACS format to the standard input of the
+   * external Kissat solver and by parsing its answer.
+   *
+   * <p>The executable is looked up in the working directory, in the {@code PATH}, and in {@code
+   * thirdparty/kissat/build}, in this order. An answer of {@code s UNSATISFIABLE} yields no model,
+   * and otherwise the literals that occur positively in the following {@code v}-line form the
+   * assignment. Failing to start the process or to communicate with it is reported as an {@link
+   * UncheckedIOException}.
+   *
+   * <p>Enumerating maximal models is not implemented: {@link #maximalModels} on this constant
+   * throws {@link UnsupportedOperationException} for every query that its own preprocessing does
+   * not answer.
+   */
   KISSAT_EXTERNAL {
 
     private static final ProcessBuilder KISSAT_GLOBAL
@@ -443,14 +478,46 @@ public enum Solver {
     writer.flush();
   }
 
+  /**
+   * Solver that is used by default for computing a single model of a formula, which is {@link
+   * #KISSAT_EXTERNAL} and therefore requires a Kissat executable.
+   */
   public static final Solver DEFAULT_MODELS = KISSAT_EXTERNAL;
 
+  /**
+   * Solver that is used by default for enumerating maximal models, which is {@link #JBDD} and hence
+   * the only constant implementing {@link #maximalModels}.
+   */
   public static final Solver DEFAULT_MAXIMAL_MODELS = JBDD;
 
+  /**
+   * Computes a model of the given formula, i.e., an assignment under which the formula evaluates to
+   * true.
+   *
+   * <p>The formula is rewritten into negation normal form and preprocessed before its clauses reach
+   * the solver, see {@link #modelNnfFormula}. Variables that do not occur in the formula never
+   * appear in the result.
+   *
+   * @param formula
+   *     the formula to satisfy
+   * @return an {@link Optional} holding a satisfying assignment, or an empty {@link Optional} if
+   *     the formula is unsatisfiable
+   */
   public <V> Optional<Set<V>> model(PropositionalFormula<V> formula) {
     return Optional.ofNullable(modelNnfFormula(formula.nnf()));
   }
 
+  /**
+   * Computes an assignment that satisfies every one of the given clauses, without translating a
+   * formula into clauses beforehand.
+   *
+   * <p>Only the variables occurring in the clauses are taken into account.
+   *
+   * @param clauses
+   *     the clauses to satisfy
+   * @return an {@link Optional} holding the set of variables that are true, or an empty {@link
+   *     Optional} if the clauses are unsatisfiable
+   */
   public <V> Optional<Set<V>> model(List<Clause<V>> clauses) {
     int clausesSize = clauses.size();
     var intClauses = new int[clausesSize][];
@@ -484,9 +551,30 @@ public enum Solver {
     return Optional.of(mappedModel);
   }
 
+  /**
+   * Computes a satisfying assignment for the given clauses and is the entry point that every
+   * constant of this enum implements.
+   *
+   * <p>Every clause is an array of non-zero literals over variables that are numbered starting at
+   * {@code 1}, where a negative literal denotes the negation of its absolute value. The clauses are
+   * used exactly as given; in particular, no preprocessing is performed here.
+   *
+   * @param clauses
+   *     the clauses to satisfy
+   * @return a bit set whose bit {@code i} is set if the variable with index {@code i} is true, or
+   *     {@code null} if the clauses are unsatisfiable
+   */
   @Nullable
   protected abstract BitSet modelImpl(int[][] clauses);
 
+  /**
+   * A disjunction of the positive literals over {@code positiveLiterals} and the negated literals
+   * over {@code negativeLiterals}, i.e., a clause {@code p1 or ... or pk or not n1 or ... or not
+   * nm}.
+   *
+   * <p>Both lists are copied into immutable lists. A collection of clauses can be solved directly
+   * by {@link Solver#model(List)}, which numbers the appearing variables itself.
+   */
   public record Clause<V>(List<? extends V> positiveLiterals, List<? extends V> negativeLiterals) {
 
     public Clause {
@@ -494,28 +582,81 @@ public enum Solver {
       negativeLiterals = List.copyOf(negativeLiterals);
     }
 
+    /**
+     * Creates a clause that demands the given variable to be true.
+     *
+     * @param variable
+     *     the variable to satisfy
+     * @return a clause consisting of the single positive literal of the variable
+     */
     public static <V> Clause<V> assertTrue(V variable) {
       return new Clause<>(List.of(variable), List.of());
     }
 
+    /**
+     * Creates a clause that demands the given variable to be false.
+     *
+     * @param variable
+     *     the variable to refute
+     * @return a clause consisting of the single negative literal of the variable
+     */
     public static <V> Clause<V> assertFalse(V variable) {
       return new Clause<>(List.of(), List.of(variable));
     }
 
+    /**
+     * Creates a clause expressing that the consequent is true whenever all antecedents are true.
+     *
+     * @param antecedents
+     *     the variables that imply the consequent when all of them are true
+     * @param consequent
+     *     the implied variable
+     * @return a clause containing the consequent positively and every antecedent negatively
+     */
     public static <V> Clause<V> implication(List<V> antecedents, V consequent) {
       return new Clause<>(List.of(consequent), antecedents);
     }
 
+    /**
+     * Creates a clause expressing that the antecedent implies the consequent.
+     *
+     * @param antecedent
+     *     the variable that implies the consequent when it is true
+     * @param consequent
+     *     the implied variable
+     * @return a clause containing the consequent positively and the antecedent negatively
+     */
     public static <V> Clause<V> implication(V antecedent, V consequent) {
       return implication(List.of(antecedent), consequent);
     }
 
+    /**
+     * Creates a clause that demands at least one of the given variables to take the given truth
+     * value.
+     *
+     * @param variables
+     *     the variables of which at least one shall take the value
+     * @param value
+     *     the truth value that at least one variable shall take
+     * @return a clause containing all variables positively if the value is set, and negatively
+     *     otherwise
+     */
     public static <V> Clause<V> atLeastOneIs(List<? extends V> variables, boolean value) {
       return value
           ? new Clause<>(variables, List.of())
           : new Clause<>(List.of(), variables);
     }
 
+    /**
+     * Creates the clauses stating that no two of the given variables are true at the same time.
+     *
+     * <p>The result holds one clause {@code not x or not y} for every pair of distinct variables
+     * and is therefore quadratic in the number of variables.
+     *
+     * @param variables
+     *     the variables of which at most one shall be true
+     * @return the list of pairwise exclusion clauses
+     */
     public static <V> List<Clause<V>> atMostOne(List<? extends V> variables) {
       var clauses = new ArrayList<Clause<V>>(variables.size() * variables.size());
 
@@ -528,6 +669,16 @@ public enum Solver {
       return clauses;
     }
 
+    /**
+     * Creates the clauses stating that exactly one of the given variables is true.
+     *
+     * <p>The result is the clause of {@link #atLeastOneIs} demanding a true variable, followed by
+     * the clauses of {@link #atMostOne}.
+     *
+     * @param variables
+     *     the variables of which exactly one shall be true
+     * @return the list of clauses enforcing the exactly-one constraint
+     */
     public static <V> List<Clause<V>> exactlyOne(List<? extends V> variables) {
       var clauses = new ArrayList<Clause<V>>(variables.size() * variables.size() + 1);
       clauses.add(atLeastOneIs(variables, true));
@@ -535,10 +686,23 @@ public enum Solver {
       return clauses;
     }
 
+    /**
+     * Returns the number of literals of this clause.
+     *
+     * @return the sum of the sizes of the positive and the negative literal list
+     */
     public int literals() {
       return positiveLiterals.size() + negativeLiterals.size();
     }
 
+    /**
+     * Tests whether the given assignment satisfies this clause.
+     *
+     * @param model
+     *     the variables that are true
+     * @return true if some positive literal occurs in the assignment or some negative literal is
+     *     absent from it
+     */
     public boolean evaluate(Collection<V> model) {
       if (!Collections.disjoint(positiveLiterals, model)) {
         return true;
@@ -548,6 +712,20 @@ public enum Solver {
     }
   }
 
+  /**
+   * Computes a model of a formula that is already in negation normal form, as produced by {@link
+   * PropositionalFormula#nnf()}.
+   *
+   * <p>Three simplifications are applied before the formula is encoded into clauses and handed to
+   * {@link #modelImpl}: variables that occur with a single polarity only are replaced by the
+   * corresponding constant, variables that appear as a unit clause of a top-level conjunction are
+   * propagated, and a top-level disjunction is split into its disjuncts.
+   *
+   * @param nnfFormula
+   *     the formula to satisfy, in negation normal form
+   * @return the set of variables of the formula that are true, or {@code null} if the formula is
+   *     unsatisfiable
+   */
   @Nullable
   protected <V> HashSet<V> modelNnfFormula(PropositionalFormula<V> nnfFormula) {
 
@@ -668,6 +846,24 @@ public enum Solver {
     return mappedModel;
   }
 
+  /**
+   * Computes all models of the given formula that are maximal with respect to set inclusion.
+   *
+   * <p>Only subsets of the upper bound are considered: every variable that is not contained in it
+   * is replaced by the constant false before the formula is solved, and hence never occurs in a
+   * returned model. If the upper bound itself satisfies the formula, the result consists of this
+   * single model.
+   *
+   * @param formula
+   *     the formula to enumerate
+   * @param upperBound
+   *     the variables that may be true
+   * @return an immutable list holding the maximal models, each of them given as the set of
+   *     variables that are true
+   * @throws UnsupportedOperationException
+   *     if the query is not resolved by the preprocessing and this constant does not enumerate
+   *     models, which is the case for {@link #DPLL} and {@link #KISSAT_EXTERNAL}
+   */
   public final <V> List<Set<V>> maximalModels(PropositionalFormula<V> formula, Set<V> upperBound) {
     return List.copyOf(maximalModelsNnfFormula(formula.nnf(), upperBound));
   }
@@ -783,6 +979,24 @@ public enum Solver {
         Collections3.maximalElements(maximalModelsCandidates, (x, y) -> y.containsAll(x))));
   }
 
+  /**
+   * Enumerates the maximal models that the preprocessing of {@link #maximalModels} has not found on
+   * its own.
+   *
+   * <p>The formula is the original one restricted to the upper bound: variables outside the bound
+   * are replaced by false, the bound itself does not satisfy the formula, and no variable of the
+   * formula occurs positively only. The given models are pairwise incomparable candidates that are
+   * already known to be maximal and that a solver has to take into account.
+   *
+   * @param normalisedFormula
+   *     the formula restricted to the upper bound
+   * @param maximalModelsCandidates
+   *     the pairwise incomparable models that are already known to be maximal
+   * @return the maximal models among the given candidates and the models found by this method
+   * @throws UnsupportedOperationException
+   *     if this constant does not enumerate models, as {@link #DPLL} and {@link #KISSAT_EXTERNAL}
+   *     do
+   */
   protected abstract <V> List<HashSet<V>> computeMaximalModelsImpl(
       PropositionalFormula<V> normalisedFormula, List<HashSet<V>> maximalModelsCandidates);
 
