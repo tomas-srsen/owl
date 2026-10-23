@@ -157,6 +157,23 @@ public final class AutomatonUtil {
     return getAcceptanceSets(automaton, automaton.states());
   }
 
+  /**
+   * Splits a generalized Büchi automaton into an initial and an accepting component, provided it is
+   * limit-deterministic.
+   *
+   * <p>The accepting component collects the states of the strongly connected components with an
+   * accepting cycle, the initial component the states that cannot reach one. The split is only
+   * reported when the accepting component is {@link Automaton.Property#SEMI_DETERMINISTIC}, which
+   * is what makes the automaton limit-deterministic.
+   * @param automaton
+   *     the automaton to split
+   * @param <S>
+   *     the type of the states
+   * @param <B>
+   *     the type of the acceptance condition
+   * @return a witness of the split, or an empty {@link Optional} for an automaton whose accepting
+   *     component is not deterministic enough
+   */
   public static <S, B extends GeneralizedBuchiAcceptance>
     Optional<LimitDeterministicGeneralizedBuchiAutomaton<S, ? extends B>>
     ldbaSplit(Automaton<S, ? extends B> automaton) {
@@ -208,6 +225,19 @@ public final class AutomatonUtil {
      */
     public abstract Set<S> initialComponent();
 
+    /**
+     * Creates the witness of a split of the given automaton into two components.
+     *
+     * @param automaton
+     *     the generalized Büchi automaton that was split
+     * @param initialComponent
+     *     the states belonging to the initial component
+     * @param <S>
+     *     the type of the states
+     * @param <B>
+     *     the type of the acceptance condition
+     * @return a new instance holding the given automaton and initial component
+     */
     public static <S, B extends GeneralizedBuchiAcceptance>
       LimitDeterministicGeneralizedBuchiAutomaton<S, B>
       of(Automaton<S, B> automaton, Set<S> initialComponent) {

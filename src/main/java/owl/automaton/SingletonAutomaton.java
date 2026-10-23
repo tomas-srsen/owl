@@ -35,11 +35,10 @@ import owl.collections.ImmutableBitSet;
  * An automaton consisting of a single initial state, used as the smallest form of a safety or
  * liveness automaton.
  *
- * <p>Several factories {@code of} create the automaton, with or without an explicit set of initial
- * states and with or without acceptance markings on its single self-loop, either with a default
- * {@link BddSetFactory} or with a given one. Without any acceptance marking the state has no
- * outgoing edge at all and the automaton accepts nothing; with a marking it has a self-loop that is
- * taken under every valuation.
+ * <p>Six factories {@code of} create the automaton, with or without an acceptance marking on the
+ * outgoing transition of the state, either on top of a default {@link BddSetFactory} or of a given
+ * one. Without a marking the state has no outgoing transition at all; with a marking it gains a
+ * loop onto itself that is taken under every valuation and that carries the given acceptance sets.
  */
 public final class SingletonAutomaton<S, A extends EmersonLeiAcceptance>
     extends AbstractMemoizingAutomaton.EdgeTreeImplementation<S, A> {
@@ -59,6 +58,22 @@ public final class SingletonAutomaton<S, A extends EmersonLeiAcceptance>
         : MtBdd.of(Edge.of(singletonState, acceptanceSets));
   }
 
+  /**
+   * Creates, on top of the default {@link BddSetFactory}, an automaton whose single state has no
+   * outgoing transition at all.
+   *
+   * @param atomicPropositions
+   *     the atomic propositions the valuations of the transitions are over
+   * @param state
+   *     the state that becomes the initial state of the automaton
+   * @param acceptance
+   *     the acceptance condition of the automaton
+   * @param <S>
+   *     the type of the states
+   * @param <A>
+   *     the type of the acceptance condition
+   * @return an automaton consisting of {@code state} alone
+   */
   public static <S, A extends EmersonLeiAcceptance> Automaton<S, A> of(
       List<String> atomicPropositions, S state, A acceptance) {
 
@@ -70,6 +85,24 @@ public final class SingletonAutomaton<S, A extends EmersonLeiAcceptance>
         acceptance);
   }
 
+  /**
+   * Creates, on top of a given {@link BddSetFactory}, an automaton whose single state has no
+   * outgoing transition at all.
+   *
+   * @param atomicPropositions
+   *     the atomic propositions the valuations of the transitions are over
+   * @param factory
+   *     the factory the sets of valuations of the automaton belong to
+   * @param state
+   *     the state that becomes the initial state of the automaton
+   * @param acceptance
+   *     the acceptance condition of the automaton
+   * @param <S>
+   *     the type of the states
+   * @param <A>
+   *     the type of the acceptance condition
+   * @return an automaton consisting of {@code state} alone
+   */
   public static <S, A extends EmersonLeiAcceptance> Automaton<S, A> of(
       List<String> atomicPropositions, BddSetFactory factory, S state, A acceptance) {
 
@@ -81,6 +114,24 @@ public final class SingletonAutomaton<S, A extends EmersonLeiAcceptance>
         acceptance);
   }
 
+  /**
+   * Creates, on top of the default {@link BddSetFactory}, an automaton whose single state loops
+   * back to itself under every valuation.
+   *
+   * @param atomicPropositions
+   *     the atomic propositions the valuations of the transitions are over
+   * @param state
+   *     the state that becomes the initial state of the automaton
+   * @param acceptance
+   *     the acceptance condition of the automaton
+   * @param acceptanceSet
+   *     the acceptance sets marking the self-loop, which may be none
+   * @param <S>
+   *     the type of the states
+   * @param <A>
+   *     the type of the acceptance condition
+   * @return an automaton consisting of {@code state} and its self-loop
+   */
   public static <S, A extends EmersonLeiAcceptance> Automaton<S, A> of(
       List<String> atomicPropositions,
       S state,
@@ -95,6 +146,26 @@ public final class SingletonAutomaton<S, A extends EmersonLeiAcceptance>
         acceptance);
   }
 
+  /**
+   * Creates, on top of a given {@link BddSetFactory}, an automaton whose single state loops back to
+   * itself under every valuation.
+   *
+   * @param atomicPropositions
+   *     the atomic propositions the valuations of the transitions are over
+   * @param factory
+   *     the factory the sets of valuations of the automaton belong to
+   * @param state
+   *     the state that becomes the initial state of the automaton
+   * @param acceptance
+   *     the acceptance condition of the automaton
+   * @param acceptanceSet
+   *     the acceptance sets marking the self-loop, which may be none
+   * @param <S>
+   *     the type of the states
+   * @param <A>
+   *     the type of the acceptance condition
+   * @return an automaton consisting of {@code state} and its self-loop
+   */
   public static <S, A extends EmersonLeiAcceptance> Automaton<S, A> of(
       List<String> atomicPropositions,
       BddSetFactory factory,
@@ -110,6 +181,24 @@ public final class SingletonAutomaton<S, A extends EmersonLeiAcceptance>
         acceptance);
   }
 
+  /**
+   * Creates, on top of the default {@link BddSetFactory}, an automaton whose single state loops
+   * back to itself under every valuation.
+   *
+   * @param atomicPropositions
+   *     the atomic propositions the valuations of the transitions are over
+   * @param state
+   *     the state that becomes the initial state of the automaton
+   * @param acceptance
+   *     the acceptance condition of the automaton
+   * @param acceptanceSet
+   *     the acceptance sets marking the self-loop, which may be none
+   * @param <S>
+   *     the type of the states
+   * @param <A>
+   *     the type of the acceptance condition
+   * @return an automaton consisting of {@code state} and its self-loop
+   */
   public static <S, A extends EmersonLeiAcceptance> Automaton<S, A> of(
       List<String> atomicPropositions,
       S state,
@@ -124,6 +213,26 @@ public final class SingletonAutomaton<S, A extends EmersonLeiAcceptance>
         acceptance);
   }
 
+  /**
+   * Creates, on top of a given {@link BddSetFactory}, an automaton whose single state loops back to
+   * itself under every valuation.
+   *
+   * @param atomicPropositions
+   *     the atomic propositions the valuations of the transitions are over
+   * @param factory
+   *     the factory the sets of valuations of the automaton belong to
+   * @param state
+   *     the state that becomes the initial state of the automaton
+   * @param acceptance
+   *     the acceptance condition of the automaton
+   * @param acceptanceSet
+   *     the acceptance sets marking the self-loop, which may be none
+   * @param <S>
+   *     the type of the states
+   * @param <A>
+   *     the type of the acceptance condition
+   * @return an automaton consisting of {@code state} and its self-loop
+   */
   public static <S, A extends EmersonLeiAcceptance> Automaton<S, A> of(
       List<String> atomicPropositions,
       BddSetFactory factory,

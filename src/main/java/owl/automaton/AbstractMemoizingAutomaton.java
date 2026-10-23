@@ -123,14 +123,16 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
   }
 
   /**
-   * Wrap any automaton into a MemoizingAutomaton to make use of the internal caching mechanism and
-   * to guarantee immutability after full exploration. The reference to the backing automaton is
-   * dropped once the automaton is completely explored.
+   * Wraps an automaton so that its transition relation is memoized and its state set cached,
+   * returning the automaton itself when it memoizes on its own already.
    *
-   * @param automaton the automaton
-   * @param <S>       foo
-   * @param <A>       bar
-   * @return a caching instance.
+   * @param automaton
+   *     the automaton to wrap
+   * @param <S>
+   *     the type of the states
+   * @param <A>
+   *     the type of the acceptance condition
+   * @return a memoizing automaton accepting the language of {@code automaton}
    */
   public static <S, A extends EmersonLeiAcceptance> AbstractMemoizingAutomaton<S, A>
   memoizingAutomaton(Automaton<S, A> automaton) {
@@ -445,6 +447,14 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
    */
   protected abstract MtBdd<Edge<S>> edgeTreeImpl(S state);
 
+  /**
+   * Notifies a subclass that every reachable state has been explored and that the memoized
+   * transition relation is therefore frozen.
+   *
+   * <p>The hook is invoked at most once, by the call to {@link #states()} that completes the
+   * exploration, and does nothing by default. Subclasses override it to release the references to
+   * the automata their states were derived from.
+   */
   @SuppressWarnings("PMD.EmptyMethodInAbstractClassShouldBeAbstract")
   protected void explorationCompleted() {
     // do nothing. Subclasses can be notified that the transition relation is frozen.
@@ -466,12 +476,40 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
   public abstract static class EdgeTreeImplementation<S, A extends EmersonLeiAcceptance>
       extends AbstractMemoizingAutomaton<S, A> {
 
+    /**
+     * Creates, on top of the default {@link BddSetFactory}, an automaton that memoizes the
+     * transition trees its subclass computes.
+     *
+     * @param atomicPropositions
+     *     the atomic propositions the valuations of the transitions are over
+     * @param initialStates
+     *     the initial states of the automaton
+     * @param acceptance
+     *     the acceptance condition of the automaton
+     * @throws IllegalArgumentException
+     *     if {@code atomicPropositions} contains a duplicate
+     */
     public EdgeTreeImplementation(
         List<String> atomicPropositions, Set<S> initialStates, A acceptance) {
 
       super(atomicPropositions, initialStates, acceptance);
     }
 
+    /**
+     * Creates, on top of a given {@link BddSetFactory}, an automaton that memoizes the transition
+     * trees its subclass computes.
+     *
+     * @param atomicPropositions
+     *     the atomic propositions the valuations of the transitions are over
+     * @param factory
+     *     the factory the sets of valuations of the automaton belong to
+     * @param initialStates
+     *     the initial states of the automaton
+     * @param acceptance
+     *     the acceptance condition of the automaton
+     * @throws IllegalArgumentException
+     *     if {@code atomicPropositions} contains a duplicate
+     */
     public EdgeTreeImplementation(
         List<String> atomicPropositions, BddSetFactory factory, Set<S> initialStates,
         A acceptance) {
@@ -494,12 +532,40 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
   public abstract static class EdgeMapImplementation<S, A extends EmersonLeiAcceptance>
       extends AbstractMemoizingAutomaton<S, A> {
 
+    /**
+     * Creates, on top of the default {@link BddSetFactory}, an automaton that turns the edge maps
+     * its subclass computes into transition trees.
+     *
+     * @param atomicPropositions
+     *     the atomic propositions the valuations of the transitions are over
+     * @param initialStates
+     *     the initial states of the automaton
+     * @param acceptance
+     *     the acceptance condition of the automaton
+     * @throws IllegalArgumentException
+     *     if {@code atomicPropositions} contains a duplicate
+     */
     public EdgeMapImplementation(
         List<String> atomicPropositions, Set<S> initialStates, A acceptance) {
 
       super(atomicPropositions, initialStates, acceptance);
     }
 
+    /**
+     * Creates, on top of a given {@link BddSetFactory}, an automaton that turns the edge maps its
+     * subclass computes into transition trees.
+     *
+     * @param atomicPropositions
+     *     the atomic propositions the valuations of the transitions are over
+     * @param factory
+     *     the factory the sets of valuations of the automaton belong to
+     * @param initialStates
+     *     the initial states of the automaton
+     * @param acceptance
+     *     the acceptance condition of the automaton
+     * @throws IllegalArgumentException
+     *     if {@code atomicPropositions} contains a duplicate
+     */
     public EdgeMapImplementation(
         List<String> atomicPropositions, BddSetFactory factory, Set<S> initialStates,
         A acceptance) {
@@ -538,12 +604,40 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
   public abstract static class EdgesImplementation<S, A extends EmersonLeiAcceptance>
       extends AbstractMemoizingAutomaton<S, A> {
 
+    /**
+     * Creates, on top of the default {@link BddSetFactory}, an automaton that builds the transition
+     * tree of a state from the outgoing edges its subclass computes.
+     *
+     * @param atomicPropositions
+     *     the atomic propositions the valuations of the transitions are over
+     * @param initialStates
+     *     the initial states of the automaton
+     * @param acceptance
+     *     the acceptance condition of the automaton
+     * @throws IllegalArgumentException
+     *     if {@code atomicPropositions} contains a duplicate
+     */
     public EdgesImplementation(
         List<String> atomicPropositions, Set<S> initialStates, A acceptance) {
 
       super(atomicPropositions, initialStates, acceptance);
     }
 
+    /**
+     * Creates, on top of a given {@link BddSetFactory}, an automaton that builds the transition
+     * tree of a state from the outgoing edges its subclass computes.
+     *
+     * @param atomicPropositions
+     *     the atomic propositions the valuations of the transitions are over
+     * @param factory
+     *     the factory the sets of valuations of the automaton belong to
+     * @param initialStates
+     *     the initial states of the automaton
+     * @param acceptance
+     *     the acceptance condition of the automaton
+     * @throws IllegalArgumentException
+     *     if {@code atomicPropositions} contains a duplicate
+     */
     public EdgesImplementation(
         List<String> atomicPropositions, BddSetFactory factory, Set<S> initialStates,
         A acceptance) {
@@ -626,12 +720,42 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
   public abstract static class EdgeImplementation<S, A extends EmersonLeiAcceptance>
       extends EdgesImplementation<S, A> {
 
+    /**
+     * Creates, on top of the default {@link BddSetFactory}, an automaton whose subclass computes a
+     * single outgoing edge per state and valuation, which makes the transition relation
+     * deterministic.
+     *
+     * @param atomicPropositions
+     *     the atomic propositions the valuations of the transitions are over
+     * @param initialStates
+     *     the initial states of the automaton
+     * @param acceptance
+     *     the acceptance condition of the automaton
+     * @throws IllegalArgumentException
+     *     if {@code atomicPropositions} contains a duplicate
+     */
     public EdgeImplementation(
         List<String> atomicPropositions, Set<S> initialStates, A acceptance) {
 
       super(atomicPropositions, initialStates, acceptance);
     }
 
+    /**
+     * Creates, on top of a given {@link BddSetFactory}, an automaton whose subclass computes a
+     * single outgoing edge per state and valuation, which makes the transition relation
+     * deterministic.
+     *
+     * @param atomicPropositions
+     *     the atomic propositions the valuations of the transitions are over
+     * @param factory
+     *     the factory the sets of valuations of the automaton belong to
+     * @param initialStates
+     *     the initial states of the automaton
+     * @param acceptance
+     *     the acceptance condition of the automaton
+     * @throws IllegalArgumentException
+     *     if {@code atomicPropositions} contains a duplicate
+     */
     public EdgeImplementation(
         List<String> atomicPropositions, BddSetFactory factory, Set<S> initialStates,
         A acceptance) {
@@ -701,6 +825,22 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
     // edgeTreeImpl.
     private Map<B, MtBdd<Edge<Either<A, B>>>> memoizedEdgesB = new HashMap<>();
 
+    /**
+     * Creates, on top of the default {@link BddSetFactory}, an automaton over the disjoint union of
+     * two state types. The initial states of both components become initial states of the combined
+     * automaton.
+     *
+     * @param atomicPropositions
+     *     the atomic propositions the valuations of the transitions are over
+     * @param initialStatesA
+     *     the initial states of the first component
+     * @param initialStatesB
+     *     the initial states of the second component
+     * @param acceptance
+     *     the acceptance condition of the combined automaton
+     * @throws IllegalArgumentException
+     *     if {@code atomicPropositions} contains a duplicate
+     */
     public PartitionedEdgeTreeImplementation(
         List<String> atomicPropositions,
         Set<? extends A> initialStatesA,
@@ -715,6 +855,24 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
           acceptance);
     }
 
+    /**
+     * Creates, on top of a given {@link BddSetFactory}, an automaton over the disjoint union of two
+     * state types. The initial states of both components become initial states of the combined
+     * automaton.
+     *
+     * @param atomicPropositions
+     *     the atomic propositions the valuations of the transitions are over
+     * @param factory
+     *     the factory the sets of valuations of the automaton belong to
+     * @param initialStatesA
+     *     the initial states of the first component
+     * @param initialStatesB
+     *     the initial states of the second component
+     * @param acceptance
+     *     the acceptance condition of the combined automaton
+     * @throws IllegalArgumentException
+     *     if {@code atomicPropositions} contains a duplicate
+     */
     public PartitionedEdgeTreeImplementation(
         List<String> atomicPropositions,
         BddSetFactory factory,
@@ -811,6 +969,13 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
       return Collections3.transformSet(bEdges, edge -> edge.mapSuccessor(Either::right));
     }
 
+    /**
+     * Releases the transition trees this class memoized for the states of the second component.
+     *
+     * <p>The superclass caches the tree of every state anyway, so the map merely avoids recomputing
+     * the trees of the states that are entered both by a jump from the first component and from
+     * within the second one, and it is of no use once the exploration has finished.
+     */
     @Override
     protected void explorationCompleted() {
       memoizedEdgesB = null;

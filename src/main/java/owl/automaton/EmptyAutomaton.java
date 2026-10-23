@@ -31,10 +31,10 @@ import owl.bdd.MtBdd;
 /**
  * An automaton without any state, and therefore accepting no infinite word.
  *
- * <p>Two factories {@code of} create the automaton, either with a default {@link BddSetFactory} or
- * with a given one, each of them taking the atomic propositions and the acceptance condition. Since
- * negating the acceptance condition of an empty automaton yields an automaton accepting every word,
- * the acceptance condition is retained even though the language is empty.
+ * <p>Two factories {@code of} create the automaton, either on top of a default {@link
+ * BddSetFactory} or of a given one, each of them taking the atomic propositions and the acceptance
+ * condition. Since negating the acceptance condition of an empty automaton yields an automaton
+ * accepting every word, the acceptance condition is retained even though the language is empty.
  */
 public final class EmptyAutomaton<S, A extends EmersonLeiAcceptance>
   extends AbstractMemoizingAutomaton.EdgeTreeImplementation<S, A> {
@@ -50,12 +50,43 @@ public final class EmptyAutomaton<S, A extends EmersonLeiAcceptance>
       acceptance);
   }
 
+  /**
+   * Creates, on top of the default {@link BddSetFactory}, an automaton without any state over the
+   * given atomic propositions. The acceptance condition is retained although no word can satisfy
+   * it.
+   *
+   * @param atomicPropositions
+   *     the atomic propositions the valuations of the transitions are over
+   * @param acceptance
+   *     the acceptance condition of the automaton
+   * @param <S>
+   *     the type of the states
+   * @param <A>
+   *     the type of the acceptance condition
+   * @return an automaton with no states
+   */
   public static <S, A extends EmersonLeiAcceptance> Automaton<S, A> of(
     List<String> atomicPropositions, A acceptance) {
 
     return new EmptyAutomaton<>(atomicPropositions, null, acceptance);
   }
 
+  /**
+   * Creates, on top of a given {@link BddSetFactory}, an automaton without any state over the given
+   * atomic propositions. The acceptance condition is retained although no word can satisfy it.
+   *
+   * @param atomicPropositions
+   *     the atomic propositions the valuations of the transitions are over
+   * @param factory
+   *     the factory the sets of valuations of the automaton belong to
+   * @param acceptance
+   *     the acceptance condition of the automaton
+   * @param <S>
+   *     the type of the states
+   * @param <A>
+   *     the type of the acceptance condition
+   * @return an automaton with no states
+   */
   public static <S, A extends EmersonLeiAcceptance> Automaton<S, A> of(
     List<String> atomicPropositions, BddSetFactory factory, A acceptance) {
 
