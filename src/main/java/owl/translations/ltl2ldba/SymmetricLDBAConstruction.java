@@ -111,6 +111,18 @@ public final class SymmetricLDBAConstruction<B extends GeneralizedBuchiAcceptanc
     return new SymmetricLDBAConstruction<>(clazz);
   }
 
+      /**
+       * Translates the given formula into an annotated limit-deterministic automaton.
+       *
+       * <p>The formula is brought to negation normal form first, and the two components are kept
+       * apart: the result holds the initial component, the accepting component, their epsilon-jumps
+       * and the annotation that the deterministic constructions of {@code owl.translations} build
+       * on.
+       *
+       * @param input
+       *     the LTL formula to translate
+       * @return the annotated automaton for the given formula
+       */
   @Override
   public AnnotatedLDBA<Map<Integer, EquivalenceClass>, SymmetricProductState, B,
       SortedSet<SymmetricEvaluatedFixpoints>, BiFunction<Integer, EquivalenceClass,

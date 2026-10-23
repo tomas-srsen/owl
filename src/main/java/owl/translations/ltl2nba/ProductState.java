@@ -37,11 +37,27 @@ import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
  */
 public final class ProductState {
 
+  /**
+   * The safety part of the state: a formula of the syntactic safety fragment that every word
+   * accepted from this state satisfies.
+   */
   public final Formula safety;
+  /**
+   * The state of the component checking the guessed least fixpoint operators, or {@code null} if
+   * the chosen set of infinitely-often operators is empty.
+   */
   @Nullable
   public final RoundRobinState<Formula> liveness;
 
+  /**
+   * The fixpoint selection the accepting component was entered with: the guessed operators that
+   * hold almost everywhere and the ones that hold infinitely often.
+   */
   public final SymmetricEvaluatedFixpoints evaluatedFixpoints;
+  /**
+   * The nondeterministic automata built for {@link #evaluatedFixpoints}, which the accepting
+   * component uses in place of the formulas.
+   */
   public final SymmetricEvaluatedFixpoints.NonDeterministicAutomata automata;
 
   private final int hashCode;
@@ -58,6 +74,17 @@ public final class ProductState {
     this.hashCode = Objects.hash(liveness, evaluatedFixpoints, safety);
   }
 
+  /**
+   * Tests whether the given object is a state built from the same components.
+   *
+   * <p>Only the safety formula, the liveness state and the guessed fixpoint operators take part in
+   * the comparison; the automata a state carries are derived from the guessed fixpoint operators
+   * and are not compared.
+   *
+   * @param o
+   *     the object to compare this state to
+   * @return true if the given object is a state with equal components
+   */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -74,11 +101,24 @@ public final class ProductState {
       && Objects.equals(evaluatedFixpoints, that.evaluatedFixpoints);
   }
 
+  /**
+   * Returns the hash code that was computed from the components compared by {@link #equals(Object)}
+   * when this state was created.
+   *
+   * @return the hash code of this state
+   */
   @Override
   public int hashCode() {
     return hashCode;
   }
 
+  /**
+   * Prints the guessed fixpoint operators of this state followed by its components in brackets,
+   * omitting the trivial ones and printing the safety formula always and labelling the two
+   * components {@code GWR=} and {@code FUM=}.
+   *
+   * @return this state as a string
+   */
   @Override
   public String toString() {
     String[] pieces = {

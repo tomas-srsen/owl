@@ -37,11 +37,27 @@ import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
  */
 public final class SymmetricProductState implements LtlLanguageExpressible {
 
+  /**
+   * The safety part of the state: a formula of the syntactic safety fragment that every word
+   * accepted from this state satisfies.
+   */
   public final EquivalenceClass safety;
+  /**
+   * The state of the component checking the co-safety formulas that have to hold infinitely often,
+   * or {@code null} if no such formula was guessed.
+   */
   @Nullable
   public final RoundRobinState<EquivalenceClass> liveness;
 
+  /**
+   * The fixpoint selection the accepting component was entered with: the guessed operators that
+   * hold almost everywhere and the ones that hold infinitely often.
+   */
   public final SymmetricEvaluatedFixpoints evaluatedFixpoints;
+  /**
+   * The deterministic automata built for {@link #evaluatedFixpoints}, which the accepting component
+   * uses in place of the formulas.
+   */
   public final SymmetricEvaluatedFixpoints.DeterministicAutomata automata;
 
   private final int hashCode;
@@ -60,6 +76,17 @@ public final class SymmetricProductState implements LtlLanguageExpressible {
     assert liveness == null || SyntacticFragments.isCoSafety(liveness.state());
   }
 
+  /**
+   * Tests whether the given object is a state built from the same components.
+   *
+   * <p>Only the safety formula, the liveness state and the guessed fixpoint operators take part in
+   * the comparison; the automata a state carries are derived from the guessed fixpoint operators
+   * and are not compared.
+   *
+   * @param o
+   *     the object to compare this state to
+   * @return true if the given object is a state with equal components
+   */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -77,6 +104,12 @@ public final class SymmetricProductState implements LtlLanguageExpressible {
       && evaluatedFixpoints.equals(that.evaluatedFixpoints);
   }
 
+  /**
+   * Returns the hash code that was computed from the components compared by {@link #equals(Object)}
+   * when this state was created.
+   *
+   * @return the hash code of this state
+   */
   @Override
   public int hashCode() {
     return hashCode;
@@ -88,6 +121,19 @@ public final class SymmetricProductState implements LtlLanguageExpressible {
     return safety.and(factory.of(Conjunction.of(evaluatedFixpoints.infinitelyOften))).unfold();
   }
 
+  /**
+   * Tests whether the given state covers this one, i.e., whether every word accepted from this
+   * state is accepted from {@code that} as well.
+   *
+   * <p>The test compares the components syntactically: the safety formula and the liveness state of
+   * this state have to imply those of {@code that}, and both sets of guessed fixpoint operators of
+   * this state have to contain the corresponding set of {@code that}. A negative answer therefore
+   * does not show that a word is missing from {@code that}.
+   *
+   * @param that
+   *     the state to compare this one to
+   * @return true if the components of {@code that} are implied by this state's components
+   */
   public boolean isCoveredBy(SymmetricProductState that) {
     if (!this.safety.implies(that.safety)) {
       return false;
@@ -112,6 +158,12 @@ public final class SymmetricProductState implements LtlLanguageExpressible {
     return evaluatedFixpoints.infinitelyOften.containsAll(that.evaluatedFixpoints.infinitelyOften);
   }
 
+  /**
+   * Prints the guessed fixpoint operators of this state followed by its components in brackets,
+   * omitting the trivial ones and labelling the remaining ones {@code GWR=} and {@code FUM=}.
+   *
+   * @return this state as a string
+   */
   @Override
   public String toString() {
     String[] pieces = {

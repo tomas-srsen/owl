@@ -44,16 +44,13 @@ import owl.ltl.LtlLanguageExpressible;
 import owl.ltl.SyntacticFragments;
 
 /**
- * Translation-specific internal representation of LDBAs. Due to visibility constraints
- * implementation-private methods are public. However, there are not intended to be used outside of
- * the ltl2dpa and ltl2dra packages. The only allowed method for external code is the
- * {@link AnnotatedLDBA#copyAsMutable()} method.
+ * Translation-specific internal representation of a limit-deterministic automaton: an initial
+ * component, the accepting component its states jump into, and the annotation a construction needs
+ * in order to continue from either of them.
  *
- * @param <S> initial component states
- * @param <T> accepting component states
- * @param <B> acceptance condition
- * @param <X> internal annotation
- * @param <Y> internal annotation
+ * <p>Due to visibility constraints, implementation-private members are public. They are meant for
+ * the constructions of {@code owl.translations} that build on this class; the only member intended
+ * for other code is {@link #copyAsMutable()}.
  */
 public final class AnnotatedLDBA<S, T extends LtlLanguageExpressible,
   B extends GeneralizedBuchiAcceptance, X, Y> {
@@ -126,14 +123,35 @@ public final class AnnotatedLDBA<S, T extends LtlLanguageExpressible,
       languageFunction, annotation, stateAnnotation);
   }
 
+  /**
+   * Returns the acceptance condition of the accepting component.
+   *
+   * @return the acceptance condition of {@link #acceptingComponent()}
+   */
   public B acceptance() {
     return acceptingComponent.acceptance();
   }
 
+  /**
+   * Returns the accepting component, i.e., the automaton checking the guessed fixpoint operators.
+   *
+   * <p>A run of the translated automaton enters it through an epsilon-jump from {@link
+   * #initialComponent()}.
+   *
+   * @return the accepting component
+   */
   public Automaton<T, B> acceptingComponent() {
     return acceptingComponent;
   }
 
+  /**
+   * Returns the annotation the construction attached to this automaton.
+   *
+   * <p>The construction that built the automaton decides what the annotation holds; the
+   * deterministic constructions keep the guessed sets of fixpoint operators in it.
+   *
+   * @return the annotation of this automaton
+   */
   public X annotation() {
     return annotation;
   }
@@ -151,14 +169,37 @@ public final class AnnotatedLDBA<S, T extends LtlLanguageExpressible,
     return mutableAutomaton;
   }
 
+  /**
+   * Returns the factory the accepting component was built with.
+   *
+   * @return the factory of {@link #acceptingComponent()}
+   */
   public BddSetFactory factory() {
     return acceptingComponent.factory();
   }
 
+  /**
+   * Returns the initial component, i.e., the automaton tracking the left derivative of the
+   * translated formula.
+   *
+   * <p>Its acceptance is vacuous, so a run only becomes accepting once it jumps into {@link
+   * #acceptingComponent()}.
+   *
+   * @return the initial component
+   */
   public Automaton<S, AllAcceptance> initialComponent() {
     return initialComponent;
   }
 
+  /**
+   * Returns the per-state annotation the construction attached to this automaton.
+   *
+   * <p>The construction that built the automaton decides what it holds; in the limit-deterministic
+   * constructions it yields the accepting-component states that an initial-component state jumps
+   * into.
+   *
+   * @return the state annotation of this automaton
+   */
   public Y stateAnnotation() {
     return stateAnnotation;
   }

@@ -45,27 +45,45 @@ import owl.translations.mastertheorem.AsymmetricEvaluatedFixpoints;
 @SuppressWarnings("PMD.DataClass")
 public final class AsymmetricProductState implements LtlLanguageExpressible {
 
-  // G-formulas that have to hold infinitely often.
+  /**
+   * The fixpoint selection the accepting component was entered with: the guessed greatest fixpoint
+   * operators, partitioned into their safety, co-safety and {@code GF}-co-safety parts.
+   */
   public final AsymmetricEvaluatedFixpoints evaluatedFixpoints;
 
-  // Round-robin counter of the current checked G(cosafety)-formula
-  //
-  // [0, |gCoSafety| - 1] -> gCoSafety
-  // [-|gfCoSafety|, -1] -> gfCoSafety
-  //
-  // If the value is negative the current formula is G(FCoSafety)-formula. If it is positive
-  // then the formula is a G(CoSafety)-formula.
+  /**
+   * The round-robin counter over the co-safety operands that the component checks one after
+   * another.
+   *
+   * <p>A non-negative value is an index into {@link #nextCoSafety} and into the list of {@code G}
+   * co-safety operands of {@link #automata}. A negative value selects from the {@code GF} co-safety
+   * list instead, counted from its end, so that {@code -1} is the last operand and {@code -size}
+   * the first one.
+   */
   public final int index;
 
-  // A single G formula whose operand is in the syntactic co-safety fragment.
+  /**
+   * The operand of the co-safety {@code G} formula that the component is checking at the position
+   * selected by {@link #index}.
+   */
   public final EquivalenceClass currentCoSafety;
 
-  // All other G formulas whose operands that are in the syntactic co-safety fragment.
+  /**
+   * The operands of all other checked co-safety {@code G} formulas, in the order {@link #index}
+   * counts through them.
+   */
   public final List<EquivalenceClass> nextCoSafety;
 
-  // Conjunction of all G formulas that lie in the syntactic safety fragment.
+  /**
+   * The conjunction of the checked {@code G} formulas whose operand lies in the syntactic safety
+   * fragment.
+   */
   public final EquivalenceClass safety;
 
+  /**
+   * The deterministic automata built for {@link #evaluatedFixpoints}, or {@code null} if the
+   * component was created without them.
+   */
   @Nullable
   public final AsymmetricEvaluatedFixpoints.DeterministicAutomata automata;
 
@@ -119,6 +137,17 @@ public final class AsymmetricProductState implements LtlLanguageExpressible {
       .reduce(EquivalenceClass::and).orElseThrow();
   }
 
+  /**
+   * Tests whether the given object is a state built from the same components.
+   *
+   * <p>Only the index, the safety formula, both co-safety operands and the guessed fixpoint
+   * operators take part in the comparison; the automata a state carries are derived from the
+   * guessed fixpoint operators and are not compared.
+   *
+   * @param o
+   *     the object to compare this state to
+   * @return true if the given object is a state with equal components
+   */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -138,6 +167,12 @@ public final class AsymmetricProductState implements LtlLanguageExpressible {
       && evaluatedFixpoints.equals(other.evaluatedFixpoints);
   }
 
+  /**
+   * Returns the hash code that was computed from the components compared by {@link #equals(Object)}
+   * when this state was created.
+   *
+   * @return the hash code of this state
+   */
   @Override
   public int hashCode() {
     return precomputedHashCode;
@@ -148,6 +183,13 @@ public final class AsymmetricProductState implements LtlLanguageExpressible {
     return precomputedLanguage;
   }
 
+  /**
+   * Prints the guessed fixpoint operators of this state followed by its components in brackets,
+   * omitting the trivial ones and labelling the remaining ones {@code GWR=}, {@code i=}, {@code C=}
+   * and {@code N=}.
+   *
+   * @return this state as a string
+   */
   @Override
   public String toString() {
     String[] pieces = {
