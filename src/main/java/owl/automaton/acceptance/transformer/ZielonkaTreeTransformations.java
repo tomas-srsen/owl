@@ -502,6 +502,14 @@ public final class ZielonkaTreeTransformations {
    */
   public interface ZielonkaTreeLookup<S> {
 
+    /**
+     * Returns the tree the transformation selected for the given state of the transformed
+     * automaton.
+     *
+     * @param state
+     *     the state whose tree is sought
+     * @return the tree whose path the state encodes
+     */
     ZielonkaTree lookup(S state);
 
   }
@@ -524,10 +532,30 @@ public final class ZielonkaTreeTransformations {
    */
   public interface ZielonkaTree {
 
+    /**
+     * Returns the set of colors this node stands for.
+     *
+     * <p>A child stands for a strictly smaller set of colors than its parent does, and the levels
+     * alternate between the maximal models of the acceptance condition and of its negation.
+     *
+     * @return the colors of this node
+     */
     ImmutableBitSet colours();
 
+    /**
+     * Returns the nodes directly below this one.
+     *
+     * @return the children of this node
+     */
     List<? extends ZielonkaTree> children();
 
+    /**
+     * Returns the number of levels below this node.
+     *
+     * <p>A leaf therefore stands at height {@code 0}.
+     *
+     * @return the height of this node
+     */
     int height();
 
   }
@@ -595,6 +623,11 @@ public final class ZielonkaTreeTransformations {
   @AutoValue
   public abstract static class AlternatingCycleDecomposition<S> implements ZielonkaTree {
 
+    /**
+     * Returns the union of the colors of the edges this node collects.
+     *
+     * @return the colors of the collected edges
+     */
     @Override
     public abstract ImmutableBitSet colours();
 
@@ -604,12 +637,30 @@ public final class ZielonkaTreeTransformations {
      * <p>A node collects the edges of one non-transient strongly connected component, its color set
      * is the union of the colors of the collected edges, and the edges of a child are contained in
      * the edges of its parent. Neither the map nor the edge sets are modified afterwards.
+     *
+     * @return the edges leaving each state of the collected component
      */
     public abstract Map<S, Set<Edge<S>>> edges();
 
+    /**
+     * Returns the nodes directly below this one, one per non-transient strongly connected component
+     * that the collected edges induce under a set of colors below that of this node.
+     *
+     * <p>A component whose edges are all collected by another one is dropped, and a component whose
+     * own colors do not evaluate like the color set it came from is refined further.
+     *
+     * @return the decompositions refining this one
+     */
     @Override
     public abstract List<AlternatingCycleDecomposition<S>> children();
 
+    /**
+     * Returns the number of levels below this node.
+     *
+     * <p>A node without children therefore stands at height {@code 0}.
+     *
+     * @return the height of this node
+     */
     @Override
     public abstract int height();
 
@@ -922,6 +973,12 @@ public final class ZielonkaTreeTransformations {
       }
     }
 
+    /**
+     * Returns the hash code AutoValue derives from the components of this node, computed on the
+     * first call and stored afterwards.
+     *
+     * @return the hash code of this node
+     */
     @Memoized
     @Override
     public abstract int hashCode();
@@ -940,12 +997,31 @@ public final class ZielonkaTreeTransformations {
 
     private static final Interner<ConditionalZielonkaTree> INTERNER = Interners.newWeakInterner();
 
+    /**
+     * Returns the colors assigned true at this node.
+     *
+     * <p>At the root of a tree these are all colors of the acceptance condition.
+     *
+     * @return the colors of this node
+     */
     @Override
     public abstract ImmutableBitSet colours();
 
+    /**
+     * Returns the nodes directly below this one, in the order of their color sets.
+     *
+     * @return the children of this node
+     */
     @Override
     public abstract List<ConditionalZielonkaTree> children();
 
+    /**
+     * Returns the number of levels below this node.
+     *
+     * <p>A leaf therefore stands at height {@code 0}.
+     *
+     * @return the height of this node
+     */
     @Override
     public abstract int height();
 
@@ -1055,6 +1131,12 @@ public final class ZielonkaTreeTransformations {
       }
     }
 
+    /**
+     * Returns the hash code AutoValue derives from the components of this node, computed on the
+     * first call and stored afterwards.
+     *
+     * @return the hash code of this node
+     */
     @Memoized
     @Override
     public abstract int hashCode();
