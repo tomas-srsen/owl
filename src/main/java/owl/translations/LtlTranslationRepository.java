@@ -948,9 +948,27 @@ public final class LtlTranslationRepository {
       }
     }
 
+    /**
+     * Returns the value assigned to this constant in the generated C header.
+     *
+     * <p>The method is implemented by GraalVM when a native image is built; calling it on the JVM
+     * fails with an {@link UnsatisfiedLinkError}.
+     *
+     * @return the value of this constant in the C header
+     */
     @CEnumValue
     public native int getCValue();
 
+    /**
+     * Returns the constant assigned to the given value in the generated C header.
+     *
+     * <p>The method is implemented by GraalVM when a native image is built; calling it on the JVM
+     * fails with an {@link UnsatisfiedLinkError}.
+     *
+     * @param value
+     *     the value of the constant in the C header
+     * @return the constant with the given value, or {@code null} if none has it
+     */
     @CEnumLookup
     @Nullable
     public static native LtlToDpaTranslation fromCValue(int value);
@@ -1140,9 +1158,27 @@ public final class LtlTranslationRepository {
       }
     }
 
+    /**
+     * Returns the value assigned to this constant in the generated C header.
+     *
+     * <p>The method is implemented by GraalVM when a native image is built; calling it on the JVM
+     * fails with an {@link UnsatisfiedLinkError}.
+     *
+     * @return the value of this constant in the C header
+     */
     @CEnumValue
     public native int getCValue();
 
+    /**
+     * Returns the constant assigned to the given value in the generated C header.
+     *
+     * <p>The method is implemented by GraalVM when a native image is built; calling it on the JVM
+     * fails with an {@link UnsatisfiedLinkError}.
+     *
+     * @param value
+     *     the value of the constant in the C header
+     * @return the constant with the given value, or {@code null} if none has it
+     */
     @CEnumLookup
     @Nullable
     public static native LtlToDraTranslation fromCValue(int value);

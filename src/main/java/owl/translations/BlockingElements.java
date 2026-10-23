@@ -34,14 +34,36 @@ import owl.ltl.Literal;
 import owl.ltl.SyntacticFragments;
 
 /**
- * Check if a language represented by an EquivalenceClass is "blocked". These checks are suitable
- * for on-the-fly automata generation.
+ * Recognises equivalence classes whose language is blocked by a safety or a co-safety formula.
+ *
+ * <p>A class is blocked if it implies a formula of the corresponding fragment, since the words
+ * satisfying it are then decided by a finite prefix. A deterministic construction expands a class
+ * according to its infinite behaviour and can stop at a blocked class, so the checks are applied on
+ * the fly, to the classes a construction actually reaches.
+ *
+ * <p>Where the fragment of the class itself does not decide the question, the checks look at the
+ * successors that stay inside the same strongly connected component; the containment in a component
+ * is inferred from the support of a class, which only shrinks along a path.
  */
 public final class BlockingElements {
 
   private BlockingElements() {
   }
 
+  /**
+   * Tests whether the language of the given class is blocked by a co-safety formula.
+   *
+   * <p>A class of the co-safety fragment is accepted straight away. For any other class, a
+   * successor that leaves the strongly connected component is ignored, a successor unfolding to a
+   * different class makes the answer unknown and therefore negative, and every remaining successor
+   * has to contain a blocking co-safety formula in each clause of its disjunctive normal form.
+   *
+   * @param state
+   *     the class to examine, which is expected to be a fixpoint
+   * @return true if the class is blocked by a co-safety formula
+   * @throws AssertionError
+   *     if assertions are enabled and {@code state} differs from its unfolding
+   */
   public static boolean isBlockedByCoSafety(EquivalenceClass state) {
     assert state.equals(state.unfold());
 
@@ -83,6 +105,20 @@ public final class BlockingElements {
     return true;
   }
 
+  /**
+   * Tests whether the language of the given class is blocked by a safety formula.
+   *
+   * <p>A class of the safety fragment is accepted straight away. For any other class, a successor
+   * that leaves the strongly connected component is ignored, a successor unfolding to a different
+   * class makes the answer unknown and therefore negative, and every remaining successor has to
+   * contain a blocking safety formula in each clause of its conjunctive normal form.
+   *
+   * @param state
+   *     the class to examine, which is expected to be a fixpoint
+   * @return true if the class is blocked by a safety formula
+   * @throws AssertionError
+   *     if assertions are enabled and {@code state} differs from its unfolding
+   */
   public static boolean isBlockedBySafety(EquivalenceClass state) {
     assert state.equals(state.unfold());
 
@@ -124,6 +160,18 @@ public final class BlockingElements {
     return true;
   }
 
+  /**
+   * Tests whether the given class can be left but never revisited.
+   *
+   * <p>The method returns true if every successor leaves the strongly connected component of the
+   * class, which makes the class a finite condition that a construction need not expand further.
+   *
+   * @param state
+   *     the class to examine, which is expected to be a fixpoint
+   * @return true if no successor of {@code state} stays inside its component
+   * @throws AssertionError
+   *     if assertions are enabled and {@code state} differs from its unfolding
+   */
   public static boolean isBlockedByTransient(EquivalenceClass state) {
     assert state.equals(state.unfold());
 
@@ -137,6 +185,18 @@ public final class BlockingElements {
   }
 
   // Remove this optimisation.
+  /**
+   * Returns the co-safety formulas that block the given class.
+   *
+   * <p>A class of the co-safety fragment is blocked by each of its temporal operators. For any
+   * other class, a clause of its disjunctive normal form is blocked by the co-safety operators it
+   * contains outside the scope of another temporal operator, and the result is the intersection
+   * over all clauses.
+   *
+   * @param clazz
+   *     the class to examine
+   * @return the co-safety temporal operators blocking every clause of {@code clazz}
+   */
   public static Set<Formula.TemporalOperator> blockingCoSafetyFormulas(EquivalenceClass clazz) {
     if (SyntacticFragments.isCoSafety(clazz)) {
       return clazz.temporalOperators();
@@ -148,6 +208,18 @@ public final class BlockingElements {
     }).orElseThrow();
   }
 
+  /**
+   * Returns the safety formulas that block the given class.
+   *
+   * <p>A class of the safety fragment is blocked by each of its temporal operators. For any other
+   * class, a clause of its conjunctive normal form is blocked by the safety operators it contains
+   * outside the scope of another temporal operator, and the result is the intersection over all
+   * clauses.
+   *
+   * @param clazz
+   *     the class to examine
+   * @return the safety temporal operators blocking every clause of {@code clazz}
+   */
   public static Set<Formula.TemporalOperator> blockingSafetyFormulas(EquivalenceClass clazz) {
     if (SyntacticFragments.isSafety(clazz)) {
       return clazz.temporalOperators();
@@ -159,6 +231,18 @@ public final class BlockingElements {
     }).orElseThrow();
   }
 
+  /**
+   * Tests whether the two given classes surely belong to different strongly connected components.
+   *
+   * <p>The test compares the {@link EquivalenceClass#support(boolean) support} of both classes and
+   * is one-sided: different supports decide the question, equal supports say nothing.
+   *
+   * @param state1
+   *     the first class
+   * @param state2
+   *     the second class
+   * @return true if the two classes have a different support
+   */
   public static boolean surelyContainedInDifferentSccs(
       EquivalenceClass state1, EquivalenceClass state2) {
 
