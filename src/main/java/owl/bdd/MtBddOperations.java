@@ -39,36 +39,108 @@ import owl.collections.Collections3;
 import owl.collections.Pair;
 
 /**
- * This class provides operations for MTBDDs.
+ * Operations that combine {@link MtBdd} trees value-wise.
+ *
+ * <p>The methods descend into their operands in parallel and always split on the smallest variable
+ * tested by any operand, so that a single valuation restricts all operands at once. Every visited
+ * combination of subtrees is memoized for the duration of a call, and results are built through
+ * {@link MtBdd#of(int, MtBdd, MtBdd)}, which omits nodes whose children are equal.
+ *
+ * <p>All methods are static, and trees of unrelated types may be combined as long as the operation
+ * supplies a combinator for their values.
  */
 public final class MtBddOperations {
 
   private MtBddOperations() {
   }
 
+  /**
+   * Returns a tree storing the values obtained by combining a value of the first tree with a value
+   * of the second tree at the same valuation.
+   *
+   * <p>At a valuation at which the first tree stores {@code L} and the second tree {@code R}, the
+   * result stores every non-null result of {@code combinator.apply(l, r)} for {@code l} in {@code
+   * L} and {@code r} in {@code R}. The trees need not use disjoint variables, duplicates are stored
+   * once, and a valuation at which one of the trees stores nothing yields no value at all.
+   *
+   * @param factor1
+   *     the tree providing the first argument of the combinator
+   * @param factor2
+   *     the tree providing the second argument of the combinator
+   * @param combinator
+   *     the function applied to every pair of values; it may return {@code null}, which contributes
+   *     no value
+   * @param <L>
+   *     the type of the values of the first tree
+   * @param <R>
+   *     the type of the values of the second tree
+   * @param <E>
+   *     the type of the values of the returned tree
+   * @return a tree storing the combined values
+   */
   public static <L, R, E> MtBdd<E> cartesianProduct(
       MtBdd<L> factor1, MtBdd<R> factor2, BiFunction<L, R, @Nullable E> combinator) {
     return cartesianProduct(factor1, factor2, combinator, new HashMap<>());
   }
 
   /**
-   * This is a short-hack to fix issues that arise by empty sets in leafs. Only works for leafs with
-   * at most one value.
+   * Returns a tree storing the lists that pick one value from each of the given trees, reading a
+   * leaf without values as {@code null}.
    *
-   * @param trees list of trees
-   * @param <E>   type
-   * @return the lists might contain null.
+   * <p>Unlike {@link #cartesianProduct(java.util.List)}, this method yields a list for a valuation
+   * at which one of the trees stores nothing: the entry of that tree is then {@code null}. Every
+   * leaf of the given trees must therefore store at most one value, and each resulting list has
+   * exactly one entry per given tree, so no list is ever stored twice.
+   *
+   * @param trees
+   *     the trees to draw at most one value from each
+   * @param <E>
+   *     the type of the values of the given trees
+   * @return a tree storing the unmodifiable lists of chosen values, which may contain {@code null}
+   * @throws IllegalArgumentException
+   *     if one of the leaves stores more than one value
    */
   public static <E> MtBdd<List<E>> cartesianProductWithNull(
       List<? extends MtBdd<E>> trees) {
     return naryCartesianProductWithNull(trees, new HashMap<>());
   }
 
+  /**
+   * Returns a tree storing the lists that pick one value from each of the given trees at the same
+   * valuation.
+   *
+   * <p>The entry at position {@code i} of such a list is a value stored by the tree at position
+   * {@code i} of {@code trees}. The trees need not use disjoint variables, duplicate lists are
+   * stored once, and a valuation at which one of the trees stores nothing yields no value at all.
+   * An empty list of trees yields a tree storing the empty list at every valuation.
+   *
+   * @param trees
+   *     the trees to draw one value from each
+   * @param <E>
+   *     the type of the values of the given trees
+   * @return a tree storing the unmodifiable lists of chosen values
+   */
   public static <E> MtBdd<List<E>> cartesianProduct(
       List<? extends MtBdd<E>> trees) {
     return naryCartesianProduct(trees, List::copyOf, new HashMap<>());
   }
 
+  /**
+   * Returns a tree storing the maps that assign each key of the given map a value stored by its
+   * tree at the same valuation.
+   *
+   * <p>The trees need not use disjoint variables, duplicate maps are stored once, and a valuation
+   * at which one of the trees stores nothing yields no value at all. An empty map yields a tree
+   * storing the empty map at every valuation.
+   *
+   * @param trees
+   *     a map from keys to the tree providing the value of that key
+   * @param <K>
+   *     the type of the keys
+   * @param <V>
+   *     the type of the values of the given trees
+   * @return a tree storing the unmodifiable maps over the keys of {@code trees}
+   */
   public static <K, V> MtBdd<Map<K, V>> cartesianProduct(
       Map<K, ? extends MtBdd<V>> trees) {
 
@@ -98,6 +170,21 @@ public final class MtBddOperations {
     }
   }
 
+  /**
+   * Returns a tree storing the sets obtained by picking one value from each of the given trees at
+   * the same valuation.
+   *
+   * <p>Values chosen by several trees occur only once, so a resulting set contains the choices of a
+   * valuation rather than a tuple, and duplicate sets are stored once. The trees need not use
+   * disjoint variables, and a valuation at which one of the trees stores nothing yields no value at
+   * all. An empty collection yields a tree storing the empty set at every valuation.
+   *
+   * @param trees
+   *     the trees to draw one value from each
+   * @param <E>
+   *     the type of the values of the given trees
+   * @return a tree storing the unmodifiable sets of chosen values
+   */
   public static <E> MtBdd<Set<E>> cartesianProduct(
       Set<? extends MtBdd<E>> trees) {
 
@@ -123,10 +210,36 @@ public final class MtBddOperations {
     }
   }
 
+  /**
+   * Returns a tree storing at every valuation the values stored by either of the two given trees.
+   *
+   * <p>Subtrees are shared with the operands where possible: if a leaf of one operand stores
+   * nothing, the subtree of the other operand is taken as it is.
+   *
+   * @param tree1
+   *     the first tree
+   * @param tree2
+   *     the second tree
+   * @param <E>
+   *     the type of the stored values
+   * @return a tree storing the union of the values of both trees
+   */
   public static <E> MtBdd<E> union(MtBdd<E> tree1, MtBdd<E> tree2) {
     return union(tree1, tree2, new HashMap<>());
   }
 
+  /**
+   * Returns a tree storing at every valuation the values stored by any of the given trees.
+   *
+   * <p>An empty collection yields the tree storing no value anywhere, and a collection consisting
+   * of a single tree yields that tree itself.
+   *
+   * @param trees
+   *     the trees to combine
+   * @param <E>
+   *     the type of the stored values
+   * @return a tree storing the union of the values of all given trees
+   */
   public static <E> MtBdd<E> union(Collection<? extends MtBdd<E>> trees) {
     switch (trees.size()) {
       case 0:

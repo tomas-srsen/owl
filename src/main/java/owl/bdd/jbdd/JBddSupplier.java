@@ -31,6 +31,19 @@ import owl.bdd.FactorySupplier;
 public enum JBddSupplier implements FactorySupplier {
   INSTANCE;
 
+  /**
+   * Returns a newly created factory over the given atomic propositions, backed by the bundled jbdd
+   * library.
+   *
+   * <p>The classes of the returned factory are independent of those of any other factory handed out
+   * by this supplier.
+   *
+   * @param atomicPropositions
+   *     the atomic propositions the created formulas may use
+   * @param defaultEncoding
+   *     the encoding the classes of the returned factory should use by default
+   * @return a fresh jbdd equivalence class factory
+   */
   @Override
   public EquivalenceClassFactory getEquivalenceClassFactory(
       List<String> atomicPropositions,
@@ -39,6 +52,15 @@ public enum JBddSupplier implements FactorySupplier {
     return new JBddEquivalenceClassFactory(atomicPropositions, defaultEncoding);
   }
 
+  /**
+   * Returns a newly created factory for symbolic sets of valuations, backed by the bundled jbdd
+   * library.
+   *
+   * <p>The returned factory owns its own jbdd instance, so its sets must not be combined with those
+   * of any other factory.
+   *
+   * @return a fresh jbdd set factory
+   */
   @Override
   public BddSetFactory getBddSetFactory() {
     return new JBddSetFactory(1024);

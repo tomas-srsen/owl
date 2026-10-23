@@ -32,26 +32,83 @@ import owl.bdd.jbdd.JBddSupplier;
  */
 public interface FactorySupplier {
 
+  /**
+   * Returns the supplier used when no particular BDD library is requested.
+   *
+   * <p>The returned instance is shared. It is currently always {@link JBddSupplier#INSTANCE}, since
+   * the choice of the underlying library is not configurable at runtime.
+   */
   static FactorySupplier defaultSupplier() {
     // TODO: add compile-time switch (JDD vs sylvan)
     return JBddSupplier.INSTANCE;
   }
 
+  /**
+   * Returns a factory for symbolic sets of valuations.
+   *
+   * <p>Sets produced by different factories must not be combined, so the returned instance should
+   * be kept and reused rather than requested again. The factory is not bound to a set of atomic
+   * propositions; it operates on the variable indices of the classes created by an {@link
+   * EquivalenceClassFactory}.
+   *
+   * @return a factory for symbolic sets of valuations
+   */
   BddSetFactory getBddSetFactory();
 
+  /**
+   * Returns a factory for propositional equivalence classes over the given atomic propositions,
+   * whose classes use {@link EquivalenceClassFactory.Encoding#AP_COMBINED} by default.
+   *
+   * @param atomicPropositions
+   *     the atomic propositions the created formulas may use
+   * @return a factory over {@code atomicPropositions}
+   */
   default EquivalenceClassFactory getEquivalenceClassFactory(List<String> atomicPropositions) {
     return getEquivalenceClassFactory(
       atomicPropositions,
       EquivalenceClassFactory.Encoding.AP_COMBINED);
   }
 
+  /**
+   * Returns a factory for propositional equivalence classes over the given atomic propositions.
+   *
+   * <p>The classes created by the returned factory represent literals in {@code defaultEncoding} by
+   * default; see {@link EquivalenceClassFactory.Encoding}.
+   *
+   * @param atomicPropositions
+   *     the atomic propositions the created formulas may use
+   * @param defaultEncoding
+   *     the encoding the classes of the returned factory should use by default
+   * @return a factory over {@code atomicPropositions} using {@code defaultEncoding}
+   */
   EquivalenceClassFactory getEquivalenceClassFactory(
     List<String> atomicPropositions, EquivalenceClassFactory.Encoding defaultEncoding);
 
+  /**
+   * Returns a bundle of an equivalence class factory over the given atomic propositions and a set
+   * factory, using {@link EquivalenceClassFactory.Encoding#AP_COMBINED} by default.
+   *
+   * @param atomicPropositions
+   *     the atomic propositions the created formulas may use
+   * @return a freshly created bundle of compatible factories
+   */
   default Factories getFactories(List<String> atomicPropositions) {
     return getFactories(atomicPropositions, EquivalenceClassFactory.Encoding.AP_COMBINED);
   }
 
+  /**
+   * Returns a bundle of an equivalence class factory over the given atomic propositions and a set
+   * factory whose classes use the given encoding by default.
+   *
+   * <p>Both factories are freshly created for every call; since sets of different set factories
+   * must not be combined, the bundle should be kept and reused.
+   *
+   * @param atomicPropositions
+   *     the atomic propositions the created formulas may use
+   * @param defaultEncoding
+   *     the encoding the classes of the bundle should use by default
+   * @return a freshly created bundle of compatible factories
+   */
   default Factories getFactories(
     List<String> atomicPropositions, EquivalenceClassFactory.Encoding defaultEncoding) {
 

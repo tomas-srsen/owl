@@ -338,17 +338,64 @@ public abstract sealed class MtBdd<E> {
     return memoizedMap(mapper, new HashMap<>());
   }
 
+  /**
+   * Applies the given function to the value sets of the leaves of this subtree, reusing the results
+   * already recorded in {@code memoizedCalls}.
+   *
+   * <p>Results are recorded per subtree, and subtrees are looked up by {@code equals}, so
+   * structurally equal subtrees are mapped only once.
+   *
+   * @param mapper
+   *     the function applied to the value set of every leaf; it must not return {@code null}
+   * @param memoizedCalls
+   *     a map from the already mapped subtrees onto their result, modified by this method
+   * @param <T>
+   *     the type of the values of the returned tree
+   * @return a tree of the same shape storing the mapped value sets
+   */
   protected abstract <T> MtBdd<T> memoizedMap(
       Function<? super Set<E>, ? extends Set<? extends T>> mapper,
       Map<MtBdd<E>, MtBdd<T>> memoizedCalls);
 
+  /**
+   * Collects the valuations reaching a leaf that stores each value of this subtree, reusing the
+   * results already recorded in {@code memoizedCalls}.
+   *
+   * @param factory
+   *     the factory to create the returned sets with
+   * @param memoizedCalls
+   *     a map from the already visited subtrees onto their result, modified by this method
+   * @param mapping
+   *     a function mapping every variable of this tree onto a variable of {@code factory}
+   * @return a map from every value stored below this subtree onto the valuations yielding it
+   */
   protected abstract Map<E, BddSet> memoizedInverse(
       BddSetFactory factory,
       Map<MtBdd<E>, Map<E, BddSet>> memoizedCalls,
       IntUnaryOperator mapping);
 
+  /**
+   * Adds every value stored in this subtree to the given set, skipping the nodes recorded as
+   * visited.
+   *
+   * @param values
+   *     the set to add the stored values to, modified by this method
+   * @param seenNodes
+   *     the nodes already visited; the public entry points pass a set that compares nodes by
+   *     identity
+   */
   protected abstract void memoizedFlatValues(Set<E> values, Set<MtBdd<E>> seenNodes);
 
+  /**
+   * Adds the value set of every leaf below this subtree to the given set, skipping the nodes
+   * recorded as visited.
+   *
+   * @param values
+   *     the set to add the leaf value sets to, modified by this method
+   * @param seenNodes
+   *     the nodes already visited; the public entry points pass a set that compares nodes by
+   *     identity
+   */
   protected abstract void memoizedValues(
       Set<Set<E>> values, Set<MtBdd<E>> seenNodes);
 
@@ -388,16 +435,26 @@ public abstract sealed class MtBdd<E> {
       return value;
     }
 
+    /**
+     * Adds all values stored in this leaf to {@code values}, without regard to {@code seenNodes}.
+     */
     @Override
     protected void memoizedFlatValues(Set<E> values, Set<MtBdd<E>> seenNodes) {
       values.addAll(value);
     }
 
+    /**
+     * Adds the value set of this leaf to {@code values}, without regard to {@code seenNodes}.
+     */
     @Override
     protected void memoizedValues(Set<Set<E>> values, Set<MtBdd<E>> seenNodes) {
       values.add(value);
     }
 
+    /**
+     * Returns the leaf storing the image of this leaf's value set under the given function,
+     * recording the result in {@code memoizedCalls} and returning a recorded result again.
+     */
     @Override
     protected <T> MtBdd<T> memoizedMap(
         Function<? super Set<E>, ? extends Set<? extends T>> mapper,
@@ -406,6 +463,14 @@ public abstract sealed class MtBdd<E> {
       return memoizedCalls.computeIfAbsent(this, x -> copyOf(mapper.apply(value)));
     }
 
+    /**
+     * Returns a view that maps every value stored in this leaf onto the set of all valuations of
+     * {@code factory}, recording it in {@code memoizedCalls} and returning a recorded result again.
+     *
+     * <p>The {@code mapping} is not used, since a leaf is reached from every valuation.
+     *
+     * @return a view mapping the values of this leaf onto the set of all valuations
+     */
     @Override
     protected Map<E, BddSet> memoizedInverse(
         BddSetFactory factory,
@@ -415,16 +480,33 @@ public abstract sealed class MtBdd<E> {
       return memoizedCalls.computeIfAbsent(this, x -> Maps.asMap(value, y -> factory.of(true)));
     }
 
+    /**
+     * Returns true if the given object is a leaf storing exactly the same values as this leaf.
+     *
+     * @param o
+     *     the object to compare this leaf with
+     * @return true if {@code o} is a leaf storing exactly the values of this leaf
+     */
     @Override
     public boolean equals(Object o) {
       return this == o || (o instanceof Leaf && value.equals(((Leaf<?>) o).value));
     }
 
+    /**
+     * Returns the hash code of the value set of this leaf.
+     *
+     * @return the hash code of the value set of this leaf
+     */
     @Override
     public int hashCode() {
       return value.hashCode();
     }
 
+    /**
+     * Returns the value set of this leaf enclosed in parentheses.
+     *
+     * @return the value set of this leaf in parentheses
+     */
     @Override
     public String toString() {
       return "(" + value + ')';
@@ -483,6 +565,10 @@ public abstract sealed class MtBdd<E> {
       return valuation.contains(variable) ? trueChild.get(valuation) : falseChild.get(valuation);
     }
 
+    /**
+     * Adds the values stored below this node to {@code values}, returning immediately if {@code
+     * seenNodes} already contains this node.
+     */
     @Override
     protected void memoizedFlatValues(Set<E> values, Set<MtBdd<E>> seenNodes) {
       if (!seenNodes.add(this)) {
@@ -493,6 +579,10 @@ public abstract sealed class MtBdd<E> {
       falseChild.memoizedFlatValues(values, seenNodes);
     }
 
+    /**
+     * Adds the value sets of the leaves below this node to {@code values}, returning immediately if
+     * {@code seenNodes} already contains this node.
+     */
     @Override
     protected void memoizedValues(
         Set<Set<E>> values,
@@ -507,6 +597,13 @@ public abstract sealed class MtBdd<E> {
     }
 
     // Perfect for fork/join-parallesism
+    /**
+     * Maps the value sets below both children and rebuilds this node from the results, returning
+     * the recorded result if this node was mapped before.
+     *
+     * <p>The node is omitted if the two mapped children turn out to be equal; see {@link
+     * MtBdd#of(int, MtBdd, MtBdd)}.
+     */
     @Override
     protected <T> MtBdd<T> memoizedMap(
         Function<? super Set<E>, ? extends Set<? extends T>> mapper,
@@ -525,6 +622,16 @@ public abstract sealed class MtBdd<E> {
       return newTree;
     }
 
+    /**
+     * Merges the maps of the two children, restricting the sets of the true child to the valuations
+     * in which the mapped variable of this node holds and those of the false child to the
+     * valuations in which it does not.
+     *
+     * <p>The merged map is recorded in {@code memoizedCalls} and returned by later calls for this
+     * node.
+     *
+     * @return a map from every value stored below this node onto the valuations yielding it
+     */
     @Override
     protected Map<E, BddSet> memoizedInverse(
         BddSetFactory factory,
@@ -550,6 +657,14 @@ public abstract sealed class MtBdd<E> {
       return newMap;
     }
 
+    /**
+     * Returns true if the given object is a node testing the same variable with pointwise equal
+     * children.
+     *
+     * @param o
+     *     the object to compare this node with
+     * @return true if {@code o} is a node testing the same variable with equal children
+     */
     @Override
     public boolean equals(Object o) {
       if (this == o) {
@@ -566,11 +681,23 @@ public abstract sealed class MtBdd<E> {
           && falseChild.equals(that.falseChild);
     }
 
+    /**
+     * Returns the hash code that was computed from the tested variable and the two children when
+     * this node was created.
+     *
+     * @return the precomputed hash code of this node
+     */
     @Override
     public int hashCode() {
       return hashCode;
     }
 
+    /**
+     * Returns the tested variable together with the two children, in the form {@code (V: 3, tt:
+     * ..., ff: ...)}.
+     *
+     * @return a parenthesized representation of this node
+     */
     @Override
     public String toString() {
       return String.format("(V: %d, tt: %s, ff: %s)", variable, trueChild, falseChild);

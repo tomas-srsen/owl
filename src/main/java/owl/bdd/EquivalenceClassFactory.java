@@ -34,18 +34,20 @@ import owl.ltl.Formula;
 public interface EquivalenceClassFactory {
 
   /**
-   * The atomic propositions associated with this factory.
+   * Returns the atomic propositions that the formulas created by this factory may use.
    *
-   * @return the list of atomic propositions for all formulas.
+   * @return the atomic propositions of this factory
    */
   List<String> atomicPropositions();
 
   /**
-   * Create or retrieve a (propositional) equivalence class for a LTL formula.
+   * Returns the equivalence class containing the given formula, creating it if it is not known yet.
    *
-   * @param formula The LTL formula. It is expected to be negation normal form.
+   * <p>The formula is expected to be in negation normal form.
    *
-   * @return the corresponding equivalence class.
+   * @param formula
+   *     the formula to obtain the class of
+   * @return the class containing {@code formula}
    */
   EquivalenceClass of(Formula formula);
 
