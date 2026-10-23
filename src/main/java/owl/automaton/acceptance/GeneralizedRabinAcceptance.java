@@ -56,6 +56,13 @@ import owl.logic.propositional.PropositionalFormula;
 public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
   permits RabinAcceptance {
 
+  /**
+   * Contains the pairs of this condition in the order in which they use the acceptance sets: the
+   * {@code Fin} index of a pair is the index immediately after the last index of the previous pair,
+   * so the pairs cover the acceptance sets without a gap.
+   *
+   * <p>The list is immutable.
+   */
   protected final List<RabinPair> pairs;
 
   GeneralizedRabinAcceptance(List<RabinPair> pairs) {
@@ -293,6 +300,16 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
   public record RabinPair(@Nonnegative int finIndex, @Nonnegative int infIndex)
     implements Comparable<RabinPair> {
 
+    /**
+     * Creates the pair over the given indices.
+     *
+     * @param finIndex
+     *     the index of the {@code Fin} set
+     * @param infIndex
+     *     the highest index of the {@code Inf} sets of the pair
+     * @throws IllegalArgumentException
+     *     if an index is negative or {@code infIndex} is smaller than {@code finIndex}
+     */
     public RabinPair {
       checkArgument(finIndex >= 0);
       checkArgument(infIndex >= finIndex);

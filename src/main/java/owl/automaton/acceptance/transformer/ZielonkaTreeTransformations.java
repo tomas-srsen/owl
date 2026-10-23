@@ -598,6 +598,13 @@ public final class ZielonkaTreeTransformations {
     @Override
     public abstract ImmutableBitSet colours();
 
+    /**
+     * Returns the edges collected at the states of the analyzed component, by source state.
+     *
+     * <p>A node collects the edges of one non-transient strongly connected component, its color set
+     * is the union of the colors of the collected edges, and the edges of a child are contained in
+     * the edges of its parent. Neither the map nor the edge sets are modified afterwards.
+     */
     public abstract Map<S, Set<Edge<S>>> edges();
 
     @Override
@@ -606,11 +613,34 @@ public final class ZielonkaTreeTransformations {
     @Override
     public abstract int height();
 
+    /**
+     * Returns the decomposition of the given automaton with respect to its own acceptance
+     * condition.
+     *
+     * @param automaton
+     *     the automaton to decompose
+     * @return the roots of the decomposition, one per non-transient strongly connected component of
+     *     the automaton
+     */
     public static <S> List<AlternatingCycleDecomposition<S>> of(
         Automaton<S, ?> automaton) {
       return of(automaton, automaton.states(), new AcdCache<>(automaton.acceptance()));
     }
 
+    /**
+     * Returns the decomposition of the given automaton with respect to its own acceptance
+     * condition, considering only some of its states and reusing already created nodes.
+     *
+     * @param automaton
+     *     the automaton to decompose
+     * @param restrictedStates
+     *     the states to analyze; edges leaving them are ignored
+     * @param cache
+     *     the cache sharing the nodes of one decomposition, created for the acceptance condition of
+     *     the automaton
+     * @return the roots of the decomposition, one per non-transient strongly connected component of
+     *     the restricted automaton
+     */
     public static <S> List<AlternatingCycleDecomposition<S>> of(
         Automaton<S, ?> automaton, Set<S> restrictedStates, AcdCache<S> cache) {
 
@@ -993,6 +1023,15 @@ public final class ZielonkaTreeTransformations {
       return subtree(path.asList());
     }
 
+    /**
+     * Returns the node of this tree addressed by the given path of child indices.
+     *
+     * @param path
+     *     the indices of the children to descend
+     * @return the node reached from this tree
+     * @throws IndexOutOfBoundsException
+     *     if an index of the path is out of range for the children reached so far
+     */
     public ConditionalZielonkaTree subtree(List<Integer> path) {
       var subtree = this;
 

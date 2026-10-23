@@ -173,6 +173,13 @@ public final class ParityAcceptance extends EmersonLeiAcceptance {
       : Negation.of(Variable.of(priority));
   }
 
+  /**
+   * Tests whether a run whose deciding priority is the given one satisfies this condition.
+   *
+   * @param priority
+   *     the priority seen infinitely often
+   * @return true if the priority is accepting for the parity of this condition
+   */
   public boolean isAccepting(int priority) {
     return parity.isAccepting(priority);
   }
