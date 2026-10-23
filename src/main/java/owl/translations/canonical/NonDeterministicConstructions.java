@@ -334,6 +334,14 @@ public final class NonDeterministicConstructions {
       return new CoSafety(factories, formula);
     }
 
+    /**
+     * Returns the edge leading to a clause reached by a run of the co-safety construction.
+     *
+     * @param successor
+     *     the clause reached by the step
+     * @return the edge to {@code successor}, carrying the accepting index {@code 0} if the clause
+     *     is {@code true}
+     */
     @Override
     protected Edge<Formula> buildEdge(Formula successor) {
       return BooleanConstant.TRUE.equals(successor)
@@ -370,6 +378,13 @@ public final class NonDeterministicConstructions {
       return new Safety(factories, formula);
     }
 
+    /**
+     * Returns the edge leading to a clause reached by a run of the safety construction.
+     *
+     * @param successor
+     *     the clause reached by the step
+     * @return the edge to {@code successor}, which is always unconditionally accepting
+     */
     @Override
     protected Edge<Formula> buildEdge(Formula successor) {
       return Edge.of(successor);
@@ -463,6 +478,14 @@ public final class NonDeterministicConstructions {
           : successorTreeInternal(state, this::successorToEdge);
     }
 
+    /**
+     * Returns the edge leading to a clause reached by a run of the FG-safety construction.
+     *
+     * @param successor
+     *     the clause reached by the step
+     * @return the edge to {@code successor}, carrying the accepting index {@code 0} unless the
+     *     clause is the initial state of the automaton
+     */
     @Override
     protected Edge<Formula> buildEdge(Formula successor) {
       return initialState.equals(successor)

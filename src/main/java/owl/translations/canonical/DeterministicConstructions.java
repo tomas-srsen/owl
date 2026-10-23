@@ -268,6 +268,14 @@ public final class DeterministicConstructions {
       return new CoSafety(factories, normalise(formula));
     }
 
+    /**
+     * Returns the edge leading to a successor class of the co-safety construction.
+     *
+     * @param successor
+     *     the class reached by the step
+     * @return the edge to {@code successor}, carrying the accepting index {@code 0} if it implies
+     *     {@code true}, and {@code null} if it implies {@code false} and therefore has no successor
+     */
     @Override
     @Nullable
     protected Edge<EquivalenceClass> buildEdge(EquivalenceClass successor) {
@@ -333,6 +341,14 @@ public final class DeterministicConstructions {
       return new Safety(factories, normalise ? normalise(formula) : formula);
     }
 
+    /**
+     * Returns the edge leading to a successor class of the safety construction.
+     *
+     * @param successor
+     *     the class reached by the step
+     * @return the edge to {@code successor}, or {@code null} if it implies {@code false}, whose
+     *     sink this automaton omits
+     */
     @Override
     @Nullable
     protected Edge<EquivalenceClass> buildEdge(EquivalenceClass successor) {
@@ -789,8 +805,21 @@ public final class DeterministicConstructions {
   @AutoValue
   public abstract static class BreakpointStateAccepting {
 
+    /**
+     * Returns the obligations of the formula that are still active.
+     *
+     * @return the obligations that are still active
+     */
     public abstract EquivalenceClass all();
 
+    /**
+     * Returns the obligations whose fulfilment the acceptance condition follows.
+     *
+     * <p>The constant {@code true} means that this component was {@linkplain #suspend() dropped},
+     * so the state imposes no obligation on the run to be accepted.
+     *
+     * @return the fulfilled obligations, or {@code true} if this state is suspended
+     */
     public abstract EquivalenceClass accepting();
 
     /**
@@ -839,6 +868,12 @@ public final class DeterministicConstructions {
       return accepting().isTrue() ? this : of(all());
     }
 
+    /**
+     * Returns a description naming the active and the fulfilled obligations.
+     *
+     * @return a description of the two components of this state, showing a suspended one as {@code
+     *     [suspended]}
+     */
     @Override
     public final String toString() {
       return String.format("BreakpointStateAccepting{all=%s, accepting=%s}",
@@ -1081,8 +1116,21 @@ public final class DeterministicConstructions {
   @AutoValue
   public abstract static class BreakpointStateRejecting {
 
+    /**
+     * Returns the obligations of the formula that are still active.
+     *
+     * @return the obligations that are still active
+     */
     public abstract EquivalenceClass all();
 
+    /**
+     * Returns the obligations that have already been violated.
+     *
+     * <p>The constant {@code false} means that this component was {@linkplain #suspend() dropped},
+     * so the state has seen no violation to remember.
+     *
+     * @return the violated obligations, or {@code false} if this state is suspended
+     */
     public abstract EquivalenceClass rejecting();
 
     /**
@@ -1140,6 +1188,12 @@ public final class DeterministicConstructions {
       return rejecting().factory().of(false).equals(rejecting()) ? this : of(all());
     }
 
+    /**
+     * Returns a description naming the active and the violated obligations.
+     *
+     * @return a description of the two components of this state, showing a suspended one as {@code
+     *     [suspended]}
+     */
     @Override
     public final String toString() {
       return String.format("BreakpointStateRejecting{all=%s, rejecting=%s}",
@@ -1331,6 +1385,14 @@ public final class DeterministicConstructions {
           factories, initialState, suspensionCheck, complete, profilesCache);
     }
 
+    /**
+     * Releases the caches this construction needed while it explored its states.
+     *
+     * <p>The partitions of the accepting runs and the caches of the equivalence-class factory are
+     * dropped, so the automaton must not be queried afterwards. The automaton does not remember
+     * that it was asked for all its states, so a further query would rebuild the exploration
+     * without those caches.
+     */
     @Override
     protected void explorationCompleted() {
       // Release cache for GC.
@@ -1638,12 +1700,48 @@ public final class DeterministicConstructions {
   @AutoValue
   public abstract static class BreakpointStateAcceptingRoundRobin {
 
+    /**
+     * Returns the obligations of the formula that are still active.
+     *
+     * <p>The class is unfolded and, unless the state is suspended, uses the separate encoding of
+     * the atomic propositions and is neither a safety nor a co-safety formula.
+     *
+     * @return the obligations that are still active
+     */
     public abstract EquivalenceClass all();
 
+    /**
+     * Returns the obligations whose fulfilment the acceptance condition follows.
+     *
+     * <p>The class is a safety formula over the combined encoding of the atomic propositions, and
+     * {@code true} means that this component was {@linkplain #suspend() dropped}.
+     *
+     * @return the fulfilled obligations, or {@code true} if this state is suspended
+     */
     public abstract EquivalenceClass accepting();
 
+    /**
+     * Returns the greatest-fixpoint operators whose runs this state follows.
+     *
+     * <p>The profile is empty exactly while the state is suspended.
+     *
+     * @return the operators whose runs are being followed, in the order the state advances them
+     */
     public abstract Set<TemporalOperator> profile();
 
+    /**
+     * Creates a suspended state with the given obligations.
+     *
+     * <p>The fulfilled obligations and the profile of followed operators are both emptied, which is
+     * how this construction suspends a state whose remaining obligation needs no tracking.
+     *
+     * @param all
+     *     the unfolded obligations that are still active
+     * @return a state carrying {@code all} and nothing else
+     * @throws IllegalArgumentException
+     *     if {@code all} is not unfolded, or if it is encoded jointly and is a safety or a co-
+     *     safety formula
+     */
     public static BreakpointStateAcceptingRoundRobin of(
         EquivalenceClass all) {
 
@@ -1656,6 +1754,22 @@ public final class DeterministicConstructions {
           all, accepting, Set.of());
     }
 
+    /**
+     * Creates a state with the given obligations and the given profile of followed operators.
+     *
+     * @param all
+     *     the unfolded obligations that are still active, encoded separately
+     * @param accepting
+     *     the unfolded safety formula describing the fulfilled obligations, encoded jointly
+     * @param profile
+     *     the operators whose runs are being followed, all of which must occur in {@code accepting}
+     * @return a state carrying the three given components
+     * @throws IllegalArgumentException
+     *     if one of the classes is not unfolded, if either uses the wrong encoding, if {@code all}
+     *     is a safety or a co-safety formula, if {@code accepting} is not a safety formula, if
+     *     {@code profile} is empty, or if {@code accepting} does not contain every operator of
+     *     {@code profile}
+     */
     public static BreakpointStateAcceptingRoundRobin of(
         EquivalenceClass all, EquivalenceClass accepting, Set<TemporalOperator> profile) {
 
@@ -1687,6 +1801,12 @@ public final class DeterministicConstructions {
       return accepting().isTrue() ? this : of(all());
     }
 
+    /**
+     * Returns a description naming the active obligations, the fulfilled ones, and the profile.
+     *
+     * @return a description of the two components of this state, showing a suspended one as {@code
+     *     [suspended]}
+     */
     @Override
     public final String toString() {
       return String.format("BSARR{all=%s, accepting=%s, profile=%s}",
@@ -1792,6 +1912,14 @@ public final class DeterministicConstructions {
           factories, initialState, suspensionCheck, complete, profilesCache);
     }
 
+    /**
+     * Releases the caches this construction needed while it explored its states.
+     *
+     * <p>The partitions of the rejecting runs and the caches of the equivalence-class factory are
+     * dropped, so the automaton must not be queried afterwards. The automaton does not remember
+     * that it was asked for all its states, so a further query would rebuild the exploration
+     * without those caches.
+     */
     @Override
     protected void explorationCompleted() {
       // Release cache for GC.
@@ -2103,12 +2231,48 @@ public final class DeterministicConstructions {
   @AutoValue
   public abstract static class BreakpointStateRejectingRoundRobin {
 
+    /**
+     * Returns the obligations of the formula that are still active.
+     *
+     * <p>The class is unfolded and, unless the state is suspended, uses the separate encoding of
+     * the atomic propositions and is neither a safety nor a co-safety formula.
+     *
+     * @return the obligations that are still active
+     */
     public abstract EquivalenceClass all();
 
+    /**
+     * Returns the obligations that have already been violated.
+     *
+     * <p>The class is a co-safety formula over the combined encoding of the atomic propositions,
+     * and {@code false} means that this component was {@linkplain #suspend() dropped}.
+     *
+     * @return the violated obligations, or {@code false} if this state is suspended
+     */
     public abstract EquivalenceClass rejecting();
 
+    /**
+     * Returns the least-fixpoint operators whose runs this state follows.
+     *
+     * <p>The profile is empty exactly while the state is suspended.
+     *
+     * @return the operators whose runs are being followed, in the order the state advances them
+     */
     public abstract Set<TemporalOperator> profile();
 
+    /**
+     * Creates a suspended state with the given obligations.
+     *
+     * <p>The violated obligations and the profile of followed operators are both emptied, which is
+     * how this construction suspends a state whose remaining obligation needs no tracking.
+     *
+     * @param all
+     *     the unfolded obligations that are still active
+     * @return a state carrying {@code all} and nothing else
+     * @throws IllegalArgumentException
+     *     if {@code all} is not unfolded, or if it is encoded jointly and is a safety or a co-
+     *     safety formula
+     */
     public static BreakpointStateRejectingRoundRobin of(
         EquivalenceClass all) {
 
@@ -2121,6 +2285,22 @@ public final class DeterministicConstructions {
           all, accepting, Set.of());
     }
 
+    /**
+     * Creates a state with the given obligations and the given profile of followed operators.
+     *
+     * @param all
+     *     the unfolded obligations that are still active, encoded separately
+     * @param rejecting
+     *     the unfolded co-safety formula describing the violated obligations, encoded jointly
+     * @param profile
+     *     the operators whose runs are being followed, all of which must occur in {@code rejecting}
+     * @return a state carrying the three given components
+     * @throws IllegalArgumentException
+     *     if one of the classes is not unfolded, if either uses the wrong encoding, if {@code all}
+     *     is a safety or a co-safety formula, if {@code rejecting} is not a co-safety formula, if
+     *     {@code profile} is empty, or if {@code rejecting} does not contain every operator of
+     *     {@code profile}
+     */
     public static BreakpointStateRejectingRoundRobin of(
         EquivalenceClass all, EquivalenceClass rejecting, Set<TemporalOperator> profile) {
 
@@ -2152,6 +2332,12 @@ public final class DeterministicConstructions {
       return rejecting().isFalse() ? this : of(all());
     }
 
+    /**
+     * Returns a description naming the active obligations, the violated ones, and the profile.
+     *
+     * @return a description of the two components of this state, showing a suspended one as {@code
+     *     [suspended]}
+     */
     @Override
     public final String toString() {
       return String.format("BSRRR{all=%s, rejecting=%s, profile=%s}",
