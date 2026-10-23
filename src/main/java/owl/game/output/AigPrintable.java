@@ -23,5 +23,14 @@ package owl.game.output;
  * A structure that can describe itself as a sequential circuit.
  */
 public interface AigPrintable {
+  /**
+   * Describes this structure to the given consumer.
+   *
+   * <p>The implementation registers the inputs, latches and outputs of the structure with {@code
+   * consumer}, which then emits or stores the circuit; the names it passes may be empty.
+   *
+   * @param consumer
+   *     the sink to describe this structure to
+   */
   void feedTo(AigConsumer consumer);
 }

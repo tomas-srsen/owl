@@ -45,23 +45,53 @@ public interface SuccessorFunction<S> extends Function<S, Collection<S>> {
   }
 
   /**
-   * Returns all successors of the specified {@code state}.
+   * Returns the successors of the given state.
    *
    * @param state
-   *     The starting state of the transition.
-   *
-   * @return The successor collection.
-   *
+   *     the state to take the successors of
+   * @return the states reachable from {@code state} by one transition
    * @throws IllegalArgumentException
-   *     If the transition function is not defined for {@code state}
+   *     if the transition function is not defined for {@code state}
    */
   Collection<S> successors(S state);
 
+  /**
+   * Returns a successor function yielding the successors of the given automaton that stay inside
+   * {@code states}.
+   *
+   * <p>An edge leaving {@code states} is dropped, and a state outside {@code states} has no
+   * successors rather than raising an exception.
+   *
+   * @param automaton
+   *     the automaton to take the successors from
+   * @param states
+   *     the states to restrict the function to
+   * @param <S>
+   *     the type of the states of the automaton
+   * @return a function mapping every state onto its successors within {@code states}
+   */
   static <S> SuccessorFunction<S> filter(Automaton<S, ?> automaton,
     Set<S> states) {
     return filter(automaton, states, e -> true);
   }
 
+  /**
+   * Returns a successor function yielding the successors of the given automaton that are reached
+   * through an edge satisfying the given predicate and stay inside {@code states}.
+   *
+   * <p>Edge and successor must both pass their test, and a state outside {@code states} has no
+   * successors rather than raising an exception.
+   *
+   * @param automaton
+   *     the automaton to take the successors from
+   * @param states
+   *     the states to restrict the function to
+   * @param edgeFilter
+   *     the predicate every edge has to satisfy
+   * @param <S>
+   *     the type of the states of the automaton
+   * @return a function mapping every state onto its filtered successors within {@code states}
+   */
   static <S> SuccessorFunction<S> filter(Automaton<S, ?> automaton,
     Set<S> states, Predicate<? super Edge<S>> edgeFilter) {
     return state -> {

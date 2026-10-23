@@ -39,6 +39,12 @@ public interface CDoubleVector extends PointerBase {
   @CField
   CDoublePointer elements();
 
+  /**
+   * Writes the given pointer into the field read by {@link #elements()}.
+   *
+   * @param elements
+   *     the pointer to the contiguous elements
+   */
   @CField
   void elements(CDoublePointer elements);
 
@@ -48,6 +54,12 @@ public interface CDoubleVector extends PointerBase {
   @CField
   int size();
 
+  /**
+   * Writes the given count into the field read by {@link #size()}.
+   *
+   * @param size
+   *     the number of elements stored behind the pointer
+   */
   @CField
   void size(int size);
 }

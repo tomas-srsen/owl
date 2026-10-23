@@ -57,19 +57,186 @@ public interface Visitor<R> extends Function<Formula, R> {
   @Override
   default R apply(Formula formula)                 { return formula.accept(this); }
 
+  /**
+   * Computes the value of this visitor for the given {@link Biconditional}.
+   *
+   * <p>The default implementation rejects the operator, so only implementations overriding this
+   * method support it.
+   *
+   * @param biconditional
+   *     the formula to visit
+   * @return the value computed for {@code biconditional}
+   * @throws UnsupportedOperationException
+   *     if this visitor does not support the operator
+   */
   default R visit(Biconditional biconditional)     { throw uoe(biconditional);   }
+
+  /**
+   * Computes the value of this visitor for the given {@link BooleanConstant}.
+   *
+   * <p>The default implementation rejects the operator, so only implementations overriding this
+   * method support it.
+   *
+   * @param booleanConstant
+   *     the formula to visit
+   * @return the value computed for {@code booleanConstant}
+   * @throws UnsupportedOperationException
+   *     if this visitor does not support the operator
+   */
   default R visit(BooleanConstant booleanConstant) { throw uoe(booleanConstant); }
+
+  /**
+   * Computes the value of this visitor for the given {@link Conjunction}.
+   *
+   * <p>The default implementation rejects the operator, so only implementations overriding this
+   * method support it.
+   *
+   * @param conjunction
+   *     the formula to visit
+   * @return the value computed for {@code conjunction}
+   * @throws UnsupportedOperationException
+   *     if this visitor does not support the operator
+   */
   default R visit(Conjunction conjunction)         { throw uoe(conjunction);     }
+
+  /**
+   * Computes the value of this visitor for the given {@link Disjunction}.
+   *
+   * <p>The default implementation rejects the operator, so only implementations overriding this
+   * method support it.
+   *
+   * @param disjunction
+   *     the formula to visit
+   * @return the value computed for {@code disjunction}
+   * @throws UnsupportedOperationException
+   *     if this visitor does not support the operator
+   */
   default R visit(Disjunction disjunction)         { throw uoe(disjunction);     }
+
+  /**
+   * Computes the value of this visitor for the given {@link Literal}.
+   *
+   * <p>The default implementation rejects the operator, so only implementations overriding this
+   * method support it.
+   *
+   * @param literal
+   *     the formula to visit
+   * @return the value computed for {@code literal}
+   * @throws UnsupportedOperationException
+   *     if this visitor does not support the operator
+   */
   default R visit(Literal literal)                 { throw uoe(literal);         }
+
+  /**
+   * Computes the value of this visitor for the given {@link Negation}.
+   *
+   * <p>The default implementation rejects the operator, so only implementations overriding this
+   * method support it.
+   *
+   * @param negation
+   *     the formula to visit
+   * @return the value computed for {@code negation}
+   * @throws UnsupportedOperationException
+   *     if this visitor does not support the operator
+   */
   default R visit(Negation negation)               { throw uoe(negation);        }
 
+  /**
+   * Computes the value of this visitor for the given {@link FOperator}.
+   *
+   * <p>The default implementation rejects the operator, so only implementations overriding this
+   * method support it.
+   *
+   * @param fOperator
+   *     the formula to visit
+   * @return the value computed for {@code fOperator}
+   * @throws UnsupportedOperationException
+   *     if this visitor does not support the operator
+   */
   default R visit(FOperator fOperator)             { throw uoe(fOperator);       }
+
+  /**
+   * Computes the value of this visitor for the given {@link GOperator}.
+   *
+   * <p>The default implementation rejects the operator, so only implementations overriding this
+   * method support it.
+   *
+   * @param gOperator
+   *     the formula to visit
+   * @return the value computed for {@code gOperator}
+   * @throws UnsupportedOperationException
+   *     if this visitor does not support the operator
+   */
   default R visit(GOperator gOperator)             { throw uoe(gOperator);       }
+
+  /**
+   * Computes the value of this visitor for the given {@link MOperator}.
+   *
+   * <p>The default implementation rejects the operator, so only implementations overriding this
+   * method support it.
+   *
+   * @param mOperator
+   *     the formula to visit
+   * @return the value computed for {@code mOperator}
+   * @throws UnsupportedOperationException
+   *     if this visitor does not support the operator
+   */
   default R visit(MOperator mOperator)             { throw uoe(mOperator);       }
+
+  /**
+   * Computes the value of this visitor for the given {@link ROperator}.
+   *
+   * <p>The default implementation rejects the operator, so only implementations overriding this
+   * method support it.
+   *
+   * @param rOperator
+   *     the formula to visit
+   * @return the value computed for {@code rOperator}
+   * @throws UnsupportedOperationException
+   *     if this visitor does not support the operator
+   */
   default R visit(ROperator rOperator)             { throw uoe(rOperator);       }
+
+  /**
+   * Computes the value of this visitor for the given {@link UOperator}.
+   *
+   * <p>The default implementation rejects the operator, so only implementations overriding this
+   * method support it.
+   *
+   * @param uOperator
+   *     the formula to visit
+   * @return the value computed for {@code uOperator}
+   * @throws UnsupportedOperationException
+   *     if this visitor does not support the operator
+   */
   default R visit(UOperator uOperator)             { throw uoe(uOperator);       }
+
+  /**
+   * Computes the value of this visitor for the given {@link WOperator}.
+   *
+   * <p>The default implementation rejects the operator, so only implementations overriding this
+   * method support it.
+   *
+   * @param wOperator
+   *     the formula to visit
+   * @return the value computed for {@code wOperator}
+   * @throws UnsupportedOperationException
+   *     if this visitor does not support the operator
+   */
   default R visit(WOperator wOperator)             { throw uoe(wOperator);       }
+
+  /**
+   * Computes the value of this visitor for the given {@link XOperator}.
+   *
+   * <p>The default implementation rejects the operator, so only implementations overriding this
+   * method support it.
+   *
+   * @param xOperator
+   *     the formula to visit
+   * @return the value computed for {@code xOperator}
+   * @throws UnsupportedOperationException
+   *     if this visitor does not support the operator
+   */
   default R visit(XOperator xOperator)             { throw uoe(xOperator);       }
 
   private static UnsupportedOperationException uoe(Formula formula) {

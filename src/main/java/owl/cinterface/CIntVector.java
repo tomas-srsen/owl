@@ -33,15 +33,33 @@ import org.graalvm.word.PointerBase;
 @CStruct("int_vector")
 public interface CIntVector extends PointerBase {
 
+  /**
+   * The first of the {@link #size() size} stored ints.
+   */
   @CField
   CIntPointer elements();
 
+  /**
+   * Writes the given pointer into the field read by {@link #elements()}.
+   *
+   * @param elements
+   *     the pointer to the contiguous elements
+   */
   @CField
   void elements(CIntPointer elements);
 
+  /**
+   * The number of ints stored behind {@link #elements()}.
+   */
   @CField
   int size();
 
+  /**
+   * Writes the given count into the field read by {@link #size()}.
+   *
+   * @param size
+   *     the number of elements stored behind the pointer
+   */
   @CField
   void size(int size);
 }

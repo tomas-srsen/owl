@@ -195,6 +195,15 @@ public interface Game<S, A extends EmersonLeiAcceptance> extends Automaton<S, A>
     Collections3.forEachPair(outputNames, outputs, consumer::addOutput);
   }
 
+  /**
+   * Returns the predecessors of the given state that belong to the given player.
+   *
+   * @param state
+   *     the state to take the predecessors of
+   * @param owner
+   *     the player the predecessors have to belong to
+   * @return the predecessors of {@code state} owned by {@code owner}
+   */
   default Set<S> predecessors(S state, Owner owner) {
     return predecessors(Set.of(state), owner);
   }
@@ -208,10 +217,28 @@ public interface Game<S, A extends EmersonLeiAcceptance> extends Automaton<S, A>
     return predecessors;
   }
 
+  /**
+   * Returns the predecessors of all given states that belong to the given player.
+   *
+   * @param state
+   *     the states to take the predecessors of
+   * @param owner
+   *     the player the predecessors have to belong to
+   * @return the predecessors of {@code state} owned by {@code owner}
+   */
   default Set<S> predecessors(Iterable<S> state, Owner owner) {
     return Sets.filter(predecessors(state), x -> owner == owner(x));
   }
 
+  /**
+   * Returns the successors of the given state that belong to the given player.
+   *
+   * @param state
+   *     the state to take the successors of
+   * @param owner
+   *     the player the successors have to belong to
+   * @return the successors of {@code state} owned by {@code owner}
+   */
   default Set<S> successors(S state, Owner owner) {
     return successors(Set.of(state), owner);
   }
@@ -225,6 +252,15 @@ public interface Game<S, A extends EmersonLeiAcceptance> extends Automaton<S, A>
     return successors;
   }
 
+  /**
+   * Returns the successors of all given states that belong to the given player.
+   *
+   * @param states
+   *     the states to take the successors of
+   * @param owner
+   *     the player the successors have to belong to
+   * @return the successors of {@code states} owned by {@code owner}
+   */
   default Set<S> successors(Iterable<S> states, Owner owner) {
     return Sets.filter(successors(states), x -> owner == owner(x));
   }
