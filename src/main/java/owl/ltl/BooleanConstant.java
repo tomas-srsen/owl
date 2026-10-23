@@ -107,17 +107,42 @@ public final class BooleanConstant extends Formula.PropositionalOperator {
     return this;
   }
 
+  /**
+   * Prints the truth value of this constant.
+   *
+   * @return {@code true} or {@code false}
+   */
   @Override
   public String toString() {
     return value ? "true" : "false";
   }
 
+  /**
+   * Orders the two constants by their truth value, so that {@code false} precedes {@code true}.
+   *
+   * @param o
+   *     the constant to compare this one to
+   * @return a negative value, zero or a positive value as this constant is smaller than, equal to
+   *     or greater than {@code o}
+   */
   @Override
   protected int compareValue(Formula o) {
     BooleanConstant that = (BooleanConstant) o;
     return Boolean.compare(value, that.value);
   }
 
+  /**
+   * Reports the two constants as unequal.
+   *
+   * <p>The truth value is already part of the hash code compared by {@link #equals(Object)}, so
+   * this method is only reached by two constants that carry different values.
+   *
+   * @param o
+   *     the constant to compare this one to
+   * @return false
+   * @throws AssertionError
+   *     if both constants carry the same truth value
+   */
   @Override
   protected boolean equalsValue(Formula o) {
     assert o instanceof BooleanConstant;

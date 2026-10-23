@@ -135,6 +135,11 @@ public final class Biconditional extends Formula.PropositionalOperator {
     return Biconditional.of(left, right);
   }
 
+  /**
+   * Prints the two operands separated by {@code <->} in parentheses, e.g., {@code (p0 <-> p1)}.
+   *
+   * @return this formula as a string
+   */
   @Override
   public String toString() {
     return "(" + leftOperand() + " <-> " + rightOperand() + ')';

@@ -158,11 +158,26 @@ public final class Literal extends Formula.PropositionalOperator {
     return negation;
   }
 
+  /**
+   * Prints a positive literal as {@code p} followed by the index of its atomic proposition, and a
+   * negated one with an exclamation mark in front of it, e.g., {@code p3} and {@code !p3}.
+   *
+   * @return this literal as a string
+   */
   @Override
   public String toString() {
     return isNegated() ? "!" + negation : String.format("p%d", index - 1);
   }
 
+  /**
+   * Orders two literals by the index of their atomic proposition and puts the positive literal
+   * before its negation.
+   *
+   * @param o
+   *     the literal to compare this one to
+   * @return a negative value, zero or a positive value as this literal is smaller than, equal to or
+   *     greater than {@code o}
+   */
   @Override
   protected int compareValue(Formula o) {
     Literal that = (Literal) o;
@@ -175,6 +190,14 @@ public final class Literal extends Formula.PropositionalOperator {
     return Boolean.compare(isNegated(), that.isNegated());
   }
 
+  /**
+   * Compares the signed index of both literals, i.e., the atomic proposition together with the
+   * negation.
+   *
+   * @param o
+   *     the literal to compare this one to
+   * @return true if both literals negate the same atomic proposition in the same way
+   */
   @Override
   protected boolean equalsValue(Formula o) {
     Literal that = (Literal) o;

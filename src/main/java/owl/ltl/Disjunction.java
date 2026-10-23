@@ -219,6 +219,11 @@ public final class Disjunction extends Formula.NaryPropositionalOperator {
     return disjunction;
   }
 
+  /**
+   * Returns {@code |}, the symbol separating the operands of a disjunction.
+   *
+   * @return the disjunction symbol
+   */
   @Override
   protected String operatorSymbol() {
     return "|";

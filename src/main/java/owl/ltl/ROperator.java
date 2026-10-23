@@ -34,6 +34,19 @@ import owl.ltl.visitors.Visitor;
 public final class ROperator extends Formula.BinaryTemporalOperator
   implements Fixpoint.GreatestFixpoint {
 
+  /**
+   * Creates the formula {@code (phi R psi)} as a syntactic operator application.
+   *
+   * <p>Unlike {@link #of(Formula, Formula)}, which may return a simpler equivalent formula, this
+   * constructor always yields the operator itself.
+   *
+   * @param leftOperand
+   *     the left operand of the operator
+   * @param rightOperand
+   *     the right operand of the operator
+   * @throws NullPointerException
+   *     if either operand is null
+   */
   public ROperator(Formula leftOperand, Formula rightOperand) {
     super(ROperator.class, leftOperand, rightOperand);
   }

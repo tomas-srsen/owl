@@ -30,6 +30,17 @@ import owl.ltl.visitors.Visitor;
 public final class GOperator extends Formula.UnaryTemporalOperator
   implements Fixpoint.GreatestFixpoint {
 
+  /**
+   * Creates the formula {@code G operand} as a syntactic operator application.
+   *
+   * <p>Unlike {@link #of(Formula)}, which may return a simpler equivalent formula, this constructor
+   * always yields the operator itself.
+   *
+   * @param operand
+   *     the operand of the operator
+   * @throws NullPointerException
+   *     if {@code operand} is null
+   */
   public GOperator(Formula operand) {
     super(GOperator.class, operand);
   }

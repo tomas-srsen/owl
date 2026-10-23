@@ -220,6 +220,11 @@ public final class Conjunction extends Formula.NaryPropositionalOperator {
     return conjunction;
   }
 
+  /**
+   * Returns {@code &}, the symbol separating the operands of a conjunction.
+   *
+   * @return the conjunction symbol
+   */
   @Override
   protected String operatorSymbol() {
     return "&";

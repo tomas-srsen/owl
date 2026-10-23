@@ -30,6 +30,17 @@ import owl.ltl.visitors.Visitor;
  */
 public final class XOperator extends Formula.UnaryTemporalOperator {
 
+  /**
+   * Creates the formula {@code X operand} as a syntactic operator application.
+   *
+   * <p>Unlike {@link #of(Formula)}, which may return a simpler equivalent formula, this constructor
+   * always yields the operator itself.
+   *
+   * @param operand
+   *     the operand of the operator
+   * @throws NullPointerException
+   *     if {@code operand} is null
+   */
   public XOperator(Formula operand) {
     super(XOperator.class, operand);
   }

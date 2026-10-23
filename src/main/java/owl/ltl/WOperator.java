@@ -32,6 +32,19 @@ import owl.ltl.visitors.Visitor;
 public final class WOperator extends Formula.BinaryTemporalOperator
   implements Fixpoint.GreatestFixpoint {
 
+  /**
+   * Creates the formula {@code (phi W psi)} as a syntactic operator application.
+   *
+   * <p>Unlike {@link #of(Formula, Formula)}, which may return a simpler equivalent formula, this
+   * constructor always yields the operator itself.
+   *
+   * @param leftOperand
+   *     the left operand of the operator
+   * @param rightOperand
+   *     the right operand of the operator
+   * @throws NullPointerException
+   *     if either operand is null
+   */
   public WOperator(Formula leftOperand, Formula rightOperand) {
     super(WOperator.class, leftOperand, rightOperand);
   }

@@ -32,6 +32,19 @@ import owl.ltl.visitors.Visitor;
 public final class MOperator extends Formula.BinaryTemporalOperator
   implements Fixpoint.LeastFixpoint {
 
+  /**
+   * Creates the formula {@code (phi M psi)} as a syntactic operator application.
+   *
+   * <p>Unlike {@link #of(Formula, Formula)}, which may return a simpler equivalent formula, this
+   * constructor always yields the operator itself.
+   *
+   * @param leftOperand
+   *     the left operand of the operator
+   * @param rightOperand
+   *     the right operand of the operator
+   * @throws NullPointerException
+   *     if either operand is null
+   */
   public MOperator(Formula leftOperand, Formula rightOperand) {
     super(MOperator.class, leftOperand, rightOperand);
   }

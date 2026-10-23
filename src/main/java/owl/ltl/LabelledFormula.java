@@ -103,6 +103,12 @@ public abstract class LabelledFormula {
     return wrap(formula().nnf());
   }
 
+  /**
+   * Prints the formula with its atomic propositions named and with every operand parenthesized, in
+   * the form described by {@link owl.ltl.visitors.PrintVisitor}.
+   *
+   * @return this input as a string
+   */
   @Override
   public String toString() {
     return PrintVisitor.toString(this, true);

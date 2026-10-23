@@ -220,10 +220,34 @@ public abstract sealed class Formula implements Comparable<Formula> {
     return 0;
   }
 
+  /**
+   * Compares the value this formula carries besides its class and its operands.
+   *
+   * <p>Two formulas of the same class are ordered by their operands unless they carry a value of
+   * their own, which is what a subclass compares here. The method is reached by {@link
+   * #compareTo(Formula)} only once both formulas were found to share a class.
+   *
+   * @param o
+   *     the formula to compare this one to
+   * @return a negative value, zero or a positive value as this formula is smaller than, equal to or
+   *     greater than {@code o}
+   */
   protected int compareValue(Formula o) {
     return 0;
   }
 
+  /**
+   * Tests whether the given object is a formula of the same class that carries the same value and
+   * is built from equal operands in the same order.
+   *
+   * <p>The stored hash code and the height of both formulas are compared first, so a difference in
+   * either one decides the result before {@link #equalsValue(Formula)} and the operands are
+   * examined.
+   *
+   * @param o
+   *     the object to compare this formula to
+   * @return true if {@code o} is a formula equal to this one
+   */
   @Override
   public final boolean equals(Object o) {
     if (this == o) {
@@ -241,10 +265,24 @@ public abstract sealed class Formula implements Comparable<Formula> {
         && this.operands.equals(that.operands);
   }
 
+  /**
+   * Tests whether this formula carries the same value as the given one, disregarding the class, the
+   * height and the operands that {@link #equals(Object)} has compared already.
+   *
+   * @param o
+   *     the formula to compare this one to
+   * @return true if both formulas carry the same value
+   */
   protected boolean equalsValue(Formula o) {
     return true;
   }
 
+  /**
+   * Returns the hash code of this formula, which was derived from its class, its operands and a
+   * value specific component when the formula was created.
+   *
+   * @return the hash code of this formula
+   */
   @Override
   public final int hashCode() {
     return hashCode;
@@ -424,6 +462,8 @@ public abstract sealed class Formula implements Comparable<Formula> {
 
     /**
      * Returns the symbol this operator is printed with.
+     *
+     * @return the symbol of this operator
      */
     public abstract String operatorSymbol();
 
@@ -445,12 +485,27 @@ public abstract sealed class Formula implements Comparable<Formula> {
     // @Override
     // public abstract TemporalOperator not();
 
+    /**
+     * Returns zero, since a temporal operator carries no value beyond its class and its operands.
+     *
+     * @param o
+     *     the formula to compare this one to
+     * @return zero
+     */
     @SuppressWarnings("PMD")
     @Override
     protected final int compareValue(Formula o) {
       return 0;
     }
 
+    /**
+     * Returns true, since a temporal operator carries no value beyond its class and its operands,
+     * which {@link #equals(Object)} compares itself.
+     *
+     * @param o
+     *     the formula to compare this one to
+     * @return true
+     */
     @Override
     protected final boolean equalsValue(Formula o) {
       return true;
@@ -467,6 +522,11 @@ public abstract sealed class Formula implements Comparable<Formula> {
       super(clazz, List.of(operand));
     }
 
+    /**
+     * Prints the symbol of the operator directly in front of its operand, e.g., {@code Gp0}.
+     *
+     * @return this formula as a string
+     */
     @Override
     public String toString() {
       return operatorSymbol() + operand();
@@ -507,6 +567,12 @@ public abstract sealed class Formula implements Comparable<Formula> {
       return false;
     }
 
+    /**
+     * Prints the two operands separated by the symbol of the operator and puts the result in
+     * parentheses, e.g., {@code (p0Up1)}.
+     *
+     * @return this formula as a string
+     */
     @Override
     public final String toString() {
       return String.format("(%s%s%s)", leftOperand(), operatorSymbol(), rightOperand());
@@ -570,6 +636,12 @@ public abstract sealed class Formula implements Comparable<Formula> {
       return mapInternal(mapper);
     }
 
+    /**
+     * Prints the operands separated by the symbol of the operator, in their stored order, and puts
+     * the result in parentheses, e.g., {@code (p0&p1)}.
+     *
+     * @return this formula as a string
+     */
     @Override
     public final String toString() {
       return operands.stream()
@@ -577,12 +649,27 @@ public abstract sealed class Formula implements Comparable<Formula> {
           .collect(Collectors.joining(operatorSymbol(), "(", ")"));
     }
 
+    /**
+     * Returns the given formulas as a list ordered by {@link #compareTo(Formula)}.
+     *
+     * @param children
+     *     the children of an operator
+     * @return an immutable list of {@code children} in the canonical order
+     */
     protected static List<? extends Formula> sortedList(Set<? extends Formula> children) {
       var arrayChildren = children.toArray(Formula[]::new);
       Arrays.sort(arrayChildren);
       return List.of(arrayChildren);
     }
 
+    /**
+     * Returns a fresh mutable list containing the result of applying the given function to every
+     * operand, in the order of the operands.
+     *
+     * @param mapper
+     *     the function to apply to every operand
+     * @return the mapped operands
+     */
     @SuppressWarnings("PMD.LooseCoupling")
     protected final ArrayList<Formula> mapInternal(UnaryOperator<Formula> mapper) {
       var mappedChildren = new ArrayList<>(operands);
@@ -590,6 +677,11 @@ public abstract sealed class Formula implements Comparable<Formula> {
       return mappedChildren;
     }
 
+    /**
+     * Returns the symbol separating the operands of this operator.
+     *
+     * @return the symbol of this operator
+     */
     protected abstract String operatorSymbol();
   }
 
