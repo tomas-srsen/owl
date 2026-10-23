@@ -84,6 +84,7 @@ public final class DeterministicConstructionsPortfolio<A extends EmersonLeiAccep
    * @return an automaton accepting the models of {@code formula}, or an empty optional if no
    *     construction applies to it
    */
+  @Override
   public Optional<Automaton<?, ? extends A>> apply(LabelledFormula formula) {
     if (isAllowed(AllAcceptance.class)
       && SyntacticFragments.isSafety(formula.formula())) {
