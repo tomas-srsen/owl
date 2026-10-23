@@ -42,9 +42,10 @@ import owl.thirdparty.picocli.CommandLine.Model.CommandSpec;
  * The entry point of the owl command-line interface, registered under the command name {@code owl}.
  *
  * <p>The class carries no functionality of its own beyond the usage help and the version option; it
- * only registers the subcommands of {@link LtlTranslationCommands}, {@link LtlConversionCommands},
- * {@link AutomatonConversionCommands}, and {@link MiscCommands} and delegates to them. Invoking
- * {@code owl} without a subcommand is reported as a missing required subcommand.
+ * only registers the subcommands of {@link AutomatonConversionCommands} and of the package-private
+ * containers {@code LtlTranslationCommands}, {@code LtlConversionCommands} and
+ * {@code MiscCommands}, and delegates to them. Invoking {@code owl} without a subcommand is
+ * reported as missing.
  */
 @Command(name = "owl",
          description =
@@ -131,6 +132,11 @@ public final class OwlCommand extends AbstractOwlCommand {
     throw new ParameterException(spec.commandLine(), "Missing required subcommand.");
   }
 
+  /**
+   * Returns the arguments the executable was started with.
+   *
+   * @return the arguments of the root command, as passed to the JVM
+   */
   @Override
   protected List<String> rawArgs() {
     return args;

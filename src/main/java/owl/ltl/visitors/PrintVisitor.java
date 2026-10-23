@@ -41,11 +41,13 @@ import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 
 /**
- * Prints a formula as a string in the syntax accepted by the parser.
+ * Prints a formula as a string in the syntax that the parser accepts.
  *
- * <p>The visitor optionally parenthesises every operator and prints atomic propositions by their
- * name
- * <p>when a list of names is available.
+ * <p>The biconditional, the conjunction and the disjunction are always printed in parentheses, the
+ * negation and the temporal operators put their symbol in front of a parenthesized operand, and an
+ * atomic proposition is printed under its name if the formula carries a list of names and as {@code
+ * p} followed by its index otherwise. The flag {@code parenthesize} additionally parenthesizes
+ * every operand.
  */
 public final class PrintVisitor implements Visitor<String> {
   private final boolean parenthesize;
@@ -73,17 +75,38 @@ public final class PrintVisitor implements Visitor<String> {
     return formula.formula().accept(visitor);
   }
 
+  /**
+   * Prints the two operands separated by {@code <->}, in parentheses.
+   *
+   * @param biconditional
+   *     the biconditional to print
+   * @return the printed biconditional
+   */
   @Override
   public String visit(Biconditional biconditional) {
     return '(' + visitParenthesized(biconditional.leftOperand())
       + " <-> " + visitParenthesized(biconditional.rightOperand()) + ')';
   }
 
+  /**
+   * Prints a constant as its own string.
+   *
+   * @param booleanConstant
+   *     the constant to print
+   * @return {@code true} or {@code false}
+   */
   @Override
   public String visit(BooleanConstant booleanConstant) {
     return booleanConstant.toString();
   }
 
+  /**
+   * Prints the operands separated by {@code &}, in their order, in parentheses.
+   *
+   * @param conjunction
+   *     the conjunction to print
+   * @return the printed conjunction
+   */
   @Override
   public String visit(Conjunction conjunction) {
     assert Comparators.isInStrictOrder(conjunction.operands, Comparator.naturalOrder());
@@ -92,6 +115,13 @@ public final class PrintVisitor implements Visitor<String> {
       .collect(Collectors.joining(" & ")) + ')';
   }
 
+  /**
+   * Prints the operands separated by {@code |}, in their order, in parentheses.
+   *
+   * @param disjunction
+   *     the disjunction to print
+   * @return the printed disjunction
+   */
   @Override
   public String visit(Disjunction disjunction) {
     assert Comparators.isInStrictOrder(disjunction.operands, Comparator.naturalOrder());
@@ -100,21 +130,52 @@ public final class PrintVisitor implements Visitor<String> {
       .collect(Collectors.joining(" | ")) + ')';
   }
 
+  /**
+   * Prints the operator symbol followed by its operand in parentheses.
+   *
+   * @param fOperator
+   *     the operator to print
+   * @return the printed operator
+   */
   @Override
   public String visit(FOperator fOperator) {
     return visit((Formula.UnaryTemporalOperator) fOperator);
   }
 
+  /**
+   * Prints the operator symbol followed by its operand in parentheses.
+   *
+   * @param gOperator
+   *     the operator to print
+   * @return the printed operator
+   */
   @Override
   public String visit(GOperator gOperator) {
     return visit((Formula.UnaryTemporalOperator) gOperator);
   }
 
+  /**
+   * Prints an exclamation mark, a space, and the operand in parentheses.
+   *
+   * @param negation
+   *     the negation to print
+   * @return the printed negation
+   */
   @Override
   public String visit(Negation negation) {
     return "! " + visitParenthesized(negation.operand());
   }
 
+  /**
+   * Prints the name of the proposition, preceded by an exclamation mark if the literal is negated.
+   *
+   * @param literal
+   *     the literal to print
+   * @return the name of the proposition of {@code literal}, or {@code p} followed by its index when
+   *     no list of names is available
+   * @throws IndexOutOfBoundsException
+   *     if the list of names does not reach the index of the proposition
+   */
   @Override
   public String visit(Literal literal) {
     String name = atomicPropositions == null
@@ -123,26 +184,65 @@ public final class PrintVisitor implements Visitor<String> {
     return literal.isNegated() ? '!' + name : name;
   }
 
+  /**
+   * Prints both operands in parentheses, separated by the operator symbol, and wraps the result in
+   * parentheses.
+   *
+   * @param mOperator
+   *     the operator to print
+   * @return the printed operator
+   */
   @Override
   public String visit(MOperator mOperator) {
     return visit((Formula.BinaryTemporalOperator) mOperator);
   }
 
+  /**
+   * Prints both operands in parentheses, separated by the operator symbol, and wraps the result in
+   * parentheses.
+   *
+   * @param rOperator
+   *     the operator to print
+   * @return the printed operator
+   */
   @Override
   public String visit(ROperator rOperator) {
     return visit((Formula.BinaryTemporalOperator) rOperator);
   }
 
+  /**
+   * Prints both operands in parentheses, separated by the operator symbol, and wraps the result in
+   * parentheses.
+   *
+   * @param uOperator
+   *     the operator to print
+   * @return the printed operator
+   */
   @Override
   public String visit(UOperator uOperator) {
     return visit((Formula.BinaryTemporalOperator) uOperator);
   }
 
+  /**
+   * Prints both operands in parentheses, separated by the operator symbol, and wraps the result in
+   * parentheses.
+   *
+   * @param wOperator
+   *     the operator to print
+   * @return the printed operator
+   */
   @Override
   public String visit(WOperator wOperator) {
     return visit((Formula.BinaryTemporalOperator) wOperator);
   }
 
+  /**
+   * Prints the operator symbol followed by its operand in parentheses.
+   *
+   * @param xOperator
+   *     the operator to print
+   * @return the printed operator
+   */
   @Override
   public String visit(XOperator xOperator) {
     return visit((Formula.UnaryTemporalOperator) xOperator);

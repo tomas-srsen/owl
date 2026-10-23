@@ -41,6 +41,9 @@ import owl.ltl.XOperator;
 /**
  * Prints a formula as a LaTeX string, using the mathematical symbols for the temporal operators and
  * subscripted indices for the atomic propositions of the given alphabet.
+ *
+ * <p>The negation and the biconditional are not supported and throw an {@link
+ * UnsupportedOperationException}.
  */
 public class LatexPrintVisitor implements Visitor<String> {
 
@@ -56,57 +59,148 @@ public class LatexPrintVisitor implements Visitor<String> {
     this.alphabet = List.copyOf(alphabet);
   }
 
+  /**
+   * Prints a constant as the LaTeX command naming its value.
+   *
+   * @param booleanConstant
+   *     the constant to print
+   * @return {@code \true} or {@code \false}, each surrounded by a space
+   */
   @Override
   public String visit(BooleanConstant booleanConstant) {
     return booleanConstant.value ? " \\true " : " \\false ";
   }
 
+  /**
+   * Joins the printed operands of a conjunction with {@code \wedge}.
+   *
+   * <p>An operand that is itself an n-ary connective or a biconditional is parenthesized.
+   *
+   * @param conjunction
+   *     the conjunction to print
+   * @return the printed conjunction
+   */
   @Override
   public String visit(Conjunction conjunction) {
     return visit(conjunction, " \\wedge ");
   }
 
+  /**
+   * Joins the printed operands of a disjunction with {@code \vee}.
+   *
+   * <p>An operand that is itself an n-ary connective or a biconditional is parenthesized.
+   *
+   * @param disjunction
+   *     the disjunction to print
+   * @return the printed disjunction
+   */
   @Override
   public String visit(Disjunction disjunction) {
     return visit(disjunction, " \\vee ");
   }
 
+  /**
+   * Prints the operator as a command in front of its operand, which is parenthesized unless it is a
+   * literal or another unary temporal operator.
+   *
+   * @param fOperator
+   *     the operator to print
+   * @return the printed operator
+   */
   @Override
   public String visit(FOperator fOperator) {
     return visit((Formula.UnaryTemporalOperator) fOperator);
   }
 
+  /**
+   * Prints the operator as a command in front of its operand, which is parenthesized unless it is a
+   * literal or another unary temporal operator.
+   *
+   * @param gOperator
+   *     the operator to print
+   * @return the printed operator
+   */
   @Override
   public String visit(GOperator gOperator) {
     return visit((Formula.UnaryTemporalOperator) gOperator);
   }
 
+  /**
+   * Prints the name the alphabet gives the proposition, inside an {@code \overline} command if the
+   * literal is negated.
+   *
+   * @param literal
+   *     the literal to print
+   * @return the name of the proposition of {@code literal} in the alphabet of this visitor
+   * @throws IndexOutOfBoundsException
+   *     if the alphabet does not reach the index of the proposition
+   */
   @Override
   public String visit(Literal literal) {
     String name = alphabet.get(literal.getAtom());
     return literal.isNegated() ? "\\overline{" + name + '}' : name;
   }
 
+  /**
+   * Prints the two operands separated by the operator as a command, parenthesizing every operand
+   * that is not a literal.
+   *
+   * @param mOperator
+   *     the operator to print
+   * @return the printed operator
+   */
   @Override
   public String visit(MOperator mOperator) {
     return visit((Formula.BinaryTemporalOperator) mOperator);
   }
 
+  /**
+   * Prints the two operands separated by the operator as a command, parenthesizing every operand
+   * that is not a literal.
+   *
+   * @param rOperator
+   *     the operator to print
+   * @return the printed operator
+   */
   @Override
   public String visit(ROperator rOperator) {
     return visit((Formula.BinaryTemporalOperator) rOperator);
   }
 
+  /**
+   * Prints the two operands separated by the operator as a command, parenthesizing every operand
+   * that is not a literal.
+   *
+   * @param uOperator
+   *     the operator to print
+   * @return the printed operator
+   */
   @Override
   public String visit(UOperator uOperator) {
     return visit((Formula.BinaryTemporalOperator) uOperator);
   }
 
+  /**
+   * Prints the two operands separated by the operator as a command, parenthesizing every operand
+   * that is not a literal.
+   *
+   * @param wOperator
+   *     the operator to print
+   * @return the printed operator
+   */
   @Override
   public String visit(WOperator wOperator) {
     return visit((Formula.BinaryTemporalOperator) wOperator);
   }
 
+  /**
+   * Prints the operator as a command in front of its operand, which is parenthesized unless it is a
+   * literal or another unary temporal operator.
+   *
+   * @param xOperator
+   *     the operator to print
+   * @return the printed operator
+   */
   @Override
   public String visit(XOperator xOperator) {
     return visit((Formula.UnaryTemporalOperator) xOperator);

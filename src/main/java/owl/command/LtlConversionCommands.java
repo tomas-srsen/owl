@@ -44,7 +44,7 @@ import owl.translations.mastertheorem.Normalisation.NormalisationMethod;
  *
  * <p>{@code ltl-utilities} applies one of the simplifiers of {@link
  * owl.ltl.rewriter.SimplifierRepository}, {@code ltl2delta2} computes the Δ₂-normal-form, and
- * {@code rltl2ltl} turns a robust LTL formula into the set of LTL formulas characterising one of
+ * {@code rltl2ltl} turns a robust LTL formula into the set of LTL formulas characterizing one of
  * its truth values.
  */
 @SuppressWarnings("PMD.ImmutableField")
@@ -205,7 +205,7 @@ final class LtlConversionCommands {
 
   /**
    * The {@code rltl2ltl} subcommand, which parses a robust LTL formula and prints the LTL formula
-   * characterising the truth value selected by the mandatory option {@code -t}.
+   * characterizing the truth value selected by the mandatory option {@code -t}.
    */
   @Command(
     name = "rltl2ltl",

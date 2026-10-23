@@ -30,8 +30,12 @@ import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 
 /**
- * Visitor skeleton implementation that views the formula as propositional formula. For this reason
- * all methods for modal operators are final and need to be handled uniformly.
+ * A visitor that reads a formula as a propositional formula whose atoms are the literals and the
+ * temporal operators.
+ *
+ * <p>The {@code visit} methods of the seven temporal operators are final and only forward to {@link
+ * #visit(Formula.TemporalOperator)}, so an implementation treats them uniformly and never descends
+ * into their operands. The Boolean connectives are left to the implementation.
  */
 public abstract class PropositionalVisitor<T> implements Visitor<T> {
 
@@ -45,39 +49,102 @@ public abstract class PropositionalVisitor<T> implements Visitor<T> {
    */
   protected abstract T visit(Formula.TemporalOperator formula);
 
+  /**
+   * Computes the value of a literal, one of the atoms of the propositional skeleton.
+   *
+   * @param literal
+   *     the literal to visit
+   * @return the value computed for {@code literal}
+   */
   @Override
   public abstract T visit(Literal literal);
 
+  /**
+   * Visits an {@code F} operator as an atom, handing it to {@link #visit(Formula.TemporalOperator)}
+   * without visiting its operand.
+   *
+   * @param fOperator
+   *     the operator to visit
+   * @return the value computed for {@code F}
+   */
   @Override
   public final T visit(FOperator fOperator) {
     return this.visit((Formula.TemporalOperator) fOperator);
   }
 
+  /**
+   * Visits an {@code G} operator as an atom, handing it to {@link #visit(Formula.TemporalOperator)}
+   * without visiting its operand.
+   *
+   * @param gOperator
+   *     the operator to visit
+   * @return the value computed for {@code G}
+   */
   @Override
   public final T visit(GOperator gOperator) {
     return this.visit((Formula.TemporalOperator) gOperator);
   }
 
+  /**
+   * Visits an {@code M} operator as an atom, handing it to {@link #visit(Formula.TemporalOperator)}
+   * without visiting its operand.
+   *
+   * @param mOperator
+   *     the operator to visit
+   * @return the value computed for {@code M}
+   */
   @Override
   public final T visit(MOperator mOperator) {
     return this.visit((Formula.TemporalOperator) mOperator);
   }
 
+  /**
+   * Visits an {@code R} operator as an atom, handing it to {@link #visit(Formula.TemporalOperator)}
+   * without visiting its operand.
+   *
+   * @param rOperator
+   *     the operator to visit
+   * @return the value computed for {@code R}
+   */
   @Override
   public final T visit(ROperator rOperator) {
     return this.visit((Formula.TemporalOperator) rOperator);
   }
 
+  /**
+   * Visits an {@code U} operator as an atom, handing it to {@link #visit(Formula.TemporalOperator)}
+   * without visiting its operand.
+   *
+   * @param uOperator
+   *     the operator to visit
+   * @return the value computed for {@code U}
+   */
   @Override
   public final T visit(UOperator uOperator) {
     return this.visit((Formula.TemporalOperator) uOperator);
   }
 
+  /**
+   * Visits an {@code W} operator as an atom, handing it to {@link #visit(Formula.TemporalOperator)}
+   * without visiting its operand.
+   *
+   * @param wOperator
+   *     the operator to visit
+   * @return the value computed for {@code W}
+   */
   @Override
   public final T visit(WOperator wOperator) {
     return this.visit((Formula.TemporalOperator) wOperator);
   }
 
+  /**
+   * Visits an {@code X} operator as an atom, handing it to {@link #visit(Formula.TemporalOperator)}
+   * without visiting its operand.
+   *
+   * @param xOperator
+   *     the operator to visit
+   * @return the value computed for {@code X}
+   */
   @Override
   public final T visit(XOperator xOperator) {
     return this.visit((Formula.TemporalOperator) xOperator);

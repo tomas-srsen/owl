@@ -31,11 +31,18 @@ import owl.util.OwlVersion;
  * build time.
  *
  * <p>It registers the root command, every declared subcommand, their nested classes, and the mixins
- * of {@link Mixins}, and it excludes the field backing {@code --run-in-non-native-mode} so that the
+ * of {@code Mixins}, and it excludes the field backing {@code --run-in-non-native-mode} so that the
  * flag does not appear in the help of the native executable.
  */
 public class OwlCommandRuntimeReflectionRegistrationFeature implements Feature {
 
+  /**
+   * Registers the root command, its subcommands and its mixins for reflection.
+   *
+   * @throws IllegalStateException
+   *     if a class the interface is built from is missing, or if the field hiding {@code --run-in-
+   *     non-native-mode} was renamed
+   */
   @Override
   public void beforeAnalysis(BeforeAnalysisAccess access) {
     try {

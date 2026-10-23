@@ -65,8 +65,8 @@ import owl.translations.nbadet.NbaLangInclusions;
  * <p>Every subcommand derives from a common base class that reads all input automata, applies the
  * acceptance simplifier unless {@code --skip-acceptance-simplifier} is given, reports diagnostics,
  * and writes the converted automata: {@code aut2parity} turns any acceptance condition into a
- * parity condition, {@code nba2dpa} determinises a non-deterministic Büchi automaton, {@code
- * ngba2ldba} builds a limit-deterministic Büchi automaton, {@code gfg-minimisation} computes the
+ * parity condition, {@code nba2dpa} determinizes a non-deterministic Büchi automaton, {@code
+ * ngba2ldba} builds a limit-deterministic Büchi automaton, {@code gfg-minimization} computes the
  * minimal good-for-games Co-Büchi automaton, {@code nbasim} quotients an automaton by a simulation
  * relation, and {@code aut-utilities} exposes the remaining simple transformations.
  */
@@ -88,6 +88,12 @@ public class AutomatonConversionCommands {
     @Mixin
     private Diagnostics diagnostics = null;
 
+    /**
+     * Reads every input automaton, converts it, and writes the result.
+     *
+     * <p>The acceptance simplifier is applied to the input unless {@code --skip-acceptance-
+     * simplifier} is given, and to the output unless {@link #allowSimplifierOnOutput()} forbids it.
+     */
     @Override
     protected int run() throws IOException, HOAConsumerException {
       var conversion = conversion();
@@ -123,11 +129,26 @@ public class AutomatonConversionCommands {
       return 0;
     }
 
+    /**
+     * Returns the acceptance condition the input automata are read with.
+     *
+     * @return the class of the acceptance condition of the input
+     */
     protected abstract Class<A> acceptanceClass();
 
     protected abstract
+      /**
+       * Returns the conversion this subcommand applies to every input automaton.
+       *
+       * @return the function turning an automaton into an automaton of this subcommand
+       */
       Function<? super Automaton<?, ? extends A>, ? extends Automaton<?, ? extends B>> conversion();
 
+    /**
+     * Returns whether the acceptance simplifier may still be applied to the output.
+     *
+     * @return {@code true} unless the conversion would be spoiled by simplifying its result
+     */
     protected boolean allowSimplifierOnOutput() {
       return true;
     }
@@ -175,7 +196,7 @@ public class AutomatonConversionCommands {
   }
 
   /**
-   * The {@code gfg-minimisation} subcommand, which computes the minimal equivalent transition-based
+   * The {@code gfg-minimization} subcommand, which computes the minimal equivalent transition-based
    * good-for-games Co-Büchi automaton for a deterministic Co-Büchi automaton.
    */
   @Command(
@@ -202,7 +223,7 @@ public class AutomatonConversionCommands {
 
   /**
    * The {@code aut-utilities} subcommand, which applies one of three simple transformations
-   * selected as a mutually exclusive group: {@code --degeneralize} removes the generalisation of a
+   * selected as a mutually exclusive group: {@code --degeneralize} removes the generalization of a
    * generalized Büchi or Rabin condition, {@code --deterministic-complement} complements a
    * deterministic automaton by negating its acceptance condition, and {@code --convert-parity-
    * condition} rewrites a parity condition into another parity type. Without any of them the
@@ -324,7 +345,7 @@ public class AutomatonConversionCommands {
    * The {@code nbasim} subcommand, which computes the quotient of a non-deterministic Büchi
    * automaton by a simulation relation. The relation is selected by {@code -s}, and the options
    * {@code -c} and {@code -l} configure the number of pebbles and the lookahead of the game
-   * characterising it.
+   * characterizing it.
    */
   @Command(
     name = "nbasim",
@@ -373,31 +394,66 @@ public class AutomatonConversionCommands {
     )
     private boolean verboseFine = false;
 
+    /**
+     * Returns the simulation relation the quotient is built from.
+     *
+     * @return the simulation type selected by {@code --simulation}
+     */
     public BuchiSimulation.SimulationType simulationType() {
       return simulationType;
     }
 
+    /**
+     * Returns the number of pebbles the duplicator may use.
+     *
+     * @return the number given by {@code --pebbles}, or {@code 1}
+     */
     public int pebbleCount() {
       return pebbleCount;
     }
 
+    /**
+     * Returns the number of moves of the spoiler the duplicator may anticipate.
+     *
+     * @return the number given by {@code --lookahead}, or {@code 1}
+     */
     public int maxLookahead() {
       return lookahead;
     }
 
+    /**
+     * Returns whether the quotient is checked against the input.
+     *
+     * @return {@code true} if the verifier mixin is present and asked to verify the result
+     */
     public boolean sanity() {
       return verifier != null && verifier.verify;
     }
 
+    /**
+     * Returns whether the computation reports at the logging level {@code FINE}.
+     *
+     * @return {@code true} if {@code --verbose} was given
+     */
     public boolean verboseFine() {
       return verboseFine;
     }
 
+    /**
+     * Returns the acceptance condition the input automata are read with.
+     *
+     * @return {@link BuchiAcceptance}
+     */
     @Override
     protected Class<BuchiAcceptance> acceptanceClass() {
       return BuchiAcceptance.class;
     }
 
+    /**
+     * Returns the function computing the quotient by the selected simulation.
+     *
+     * @return {@link BuchiSimulation#compute} configured by this command
+     */
     @Override
     protected Function<Automaton<?, ? extends BuchiAcceptance>,
       Automaton<?, ? extends BuchiAcceptance>> conversion() {
@@ -405,11 +461,21 @@ public class AutomatonConversionCommands {
       return aut -> BuchiSimulation.compute((Automaton) aut, this);
     }
 
+    /**
+     * Returns whether the acceptance simplifier may still be applied to the quotient.
+     *
+     * @return {@code false}, because simplifying the acceptance condition undoes the quotient
+     */
     @Override
     protected boolean allowSimplifierOnOutput() {
       return false;
     }
 
+    /**
+     * Returns a description naming the configuration of this command.
+     *
+     * @return the simulation type, the pebble count, the lookahead, and the two flags
+     */
     @Override
     public String toString() {
       return String.format(
@@ -419,12 +485,12 @@ public class AutomatonConversionCommands {
   }
 
   /**
-   * The {@code nba2dpa} subcommand, also known under the alias {@code nbadet}, which determinises a
+   * The {@code nba2dpa} subcommand, also known under the alias {@code nbadet}, which determinizes a
    * non-deterministic Büchi automaton into a deterministic parity automaton.
    *
    * <p>The option {@code -m} selects the merge method of the construction and {@code -l} the
    * algorithms computing language inclusions on the input automaton; the remaining switches turn
-   * the optimisations of the determinisation on and off, namely the use of simulation results
+   * the optimizations of the determinization on and off, namely the use of simulation results
    * inside the construction, the powerset structure, the on-the-fly redirection of successors, and
    * the separate handling of rejecting, accepting, cyclic, deterministic, and remaining SCCs.
    */
@@ -546,12 +612,20 @@ public class AutomatonConversionCommands {
     )
     private boolean sepMix = true;
 
+    /**
+     * Creates a command in which no option has been parsed yet.
+     *
+     * <p>Every field then holds the value of its declaration, which is the default of its option
+     * except for {@code --compute-lang-inclusions}: its field starts out empty although the option
+     * declares a default, so {@link #computeSims()} fails until picocli has parsed the command
+     * line.
+     */
     public Nba2DpaCommand() {
       // default constructor for picocli.
     }
 
     /**
-     * Creates a command that runs the same determinisation as the given one but with the given
+     * Creates a command that runs the same determinization as the given one but with the given
      * merge method.
      *
      * @param that
@@ -574,11 +648,21 @@ public class AutomatonConversionCommands {
       this.sepMix = that.sepMix();
     }
 
+    /**
+     * Returns the acceptance condition the input automata are read with.
+     *
+     * @return {@link BuchiAcceptance}
+     */
     @Override
     protected Class<BuchiAcceptance> acceptanceClass() {
       return BuchiAcceptance.class;
     }
 
+    /**
+     * Returns the function determinizing one input automaton.
+     *
+     * @return {@link owl.translations.nbadet.NbaDet#determinize} configured by this command
+     */
     @Override
     protected Function<Automaton<?, ? extends BuchiAcceptance>,
       Automaton<?, ? extends ParityAcceptance>> conversion() {
@@ -586,54 +670,123 @@ public class AutomatonConversionCommands {
       return automaton -> NbaDet.determinize(automaton, this);
     }
 
+    /**
+     * Returns the method that merges the branches of the determinization.
+     *
+     * @return the merge method selected by {@code --merge-mode}
+     */
     public NbaDetConf.UpdateMode mergeMode() {
       return mergeMode;
     }
 
+    /**
+     * Returns the name of the logging level the computation reports at.
+     *
+     * @return the level given by {@code --verbosity}, or {@code WARNING}
+     */
     public String verbosity() {
       return verbosity;
     }
 
+    /**
+     * Returns the algorithms that compute language inclusions on the input automaton.
+     *
+     * @return the list given by {@code --compute-lang-inclusions}
+     * @throws NullPointerException
+     *     if no command line was parsed into this command, which leaves the options unassigned
+     */
     public List<NbaLangInclusions.SimType> computeSims() {
       return List.of(computeSims);
     }
 
+    /**
+     * Returns whether the simulation results of the input are used for preprocessing.
+     *
+     * @return {@code true} if {@code --use-sim-external} was given; the optimization is disabled by
+     *     default because it may produce wrong results
+     */
     public boolean simExt() {
       return simExt;
     }
 
+    /**
+     * Returns whether simulation results prune the deterministic states.
+     *
+     * @return {@code true} unless {@code --use-sim-internal} was negated
+     */
     public boolean simInt() {
       return simInt;
     }
 
+    /**
+     * Returns whether the powerset structure of the input guides the determinization.
+     *
+     * @return {@code true} unless {@code --use-powersets} was negated
+     */
     public boolean usePowersets() {
       return usePowersets;
     }
 
+    /**
+     * Returns whether successors are redirected to a suitable existing state on the fly.
+     *
+     * @return {@code true} unless {@code --use-smart-succ} was negated
+     */
     public boolean useSmartSucc() {
       return useSmartSucc;
     }
 
+    /**
+     * Returns whether states in a rejecting SCC are handled by the simplified procedure.
+     *
+     * @return {@code true} unless {@code --sep-rej} was negated
+     */
     public boolean sepRej() {
       return sepRej;
     }
 
+    /**
+     * Returns whether states in an accepting SCC are handled by the simplified procedure.
+     *
+     * @return {@code true} if {@code --sep-acc} was given
+     */
     public boolean sepAcc() {
       return sepAcc;
     }
 
+    /**
+     * Returns whether accepting SCCs use the cyclic breakpoint construction.
+     *
+     * @return {@code true} if {@code --sep-acc-cycle} was given, the usually better variant of
+     *     {@code --sep-acc}
+     */
     public boolean sepAccCyc() {
       return sepAccCyc;
     }
 
+    /**
+     * Returns whether states in a deterministic SCC are handled by the simplified procedure.
+     *
+     * @return {@code true} unless {@code --sep-det} was negated
+     */
     public boolean sepDet() {
       return sepDet;
     }
 
+    /**
+     * Returns whether the remaining SCCs are handled separately.
+     *
+     * @return {@code true} unless {@code --sep-sccs} was negated
+     */
     public boolean sepMix() {
       return sepMix;
     }
 
+    /**
+     * Returns a description naming the configuration of this command.
+     *
+     * @return the merge method, the verbosity, the inclusion algorithms, and the eight switches
+     */
     @Override
     public String toString() {
       return String.format(

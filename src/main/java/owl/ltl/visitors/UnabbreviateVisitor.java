@@ -31,22 +31,21 @@ import owl.ltl.UOperator;
 import owl.ltl.WOperator;
 
 /**
- * Rewrites the operators of a given set into a chosen set of primitives.
+ * Rewrites the operators of a given set into the primitives of LTL.
  *
- * <p>The operators {@code W}, {@code M} and {@code R} are the ones that can be eliminated: each is
- * replaced by the combination of the remaining operators given by its definition, while the other
- *
- * <p>operators are only rewritten bottom-up.
+ * <p>Only {@code W}, {@code M} and {@code R} can be eliminated: each is replaced by the combination
+ * of the remaining operators that its definition gives, while every other operator is only
+ * rewritten bottom-up.
  */
 public class UnabbreviateVisitor extends Converter {
 
   private final Set<Class<? extends Formula>> classes;
 
   /**
-   * Creates a visitor that rewrites away every operator class missing from the given set.
+   * Creates a visitor that expands the given operator classes into primitives.
    *
    * @param classes
-   *     the operator classes to keep; the release operators outside this set are expanded
+   *     the operator classes to eliminate; every other operator is rebuilt unchanged
    */
   public UnabbreviateVisitor(Set<Class<? extends Formula>> classes) {
     super(SyntacticFragment.NNF);
