@@ -26,7 +26,14 @@ import java.util.Objects;
  * components together with the finite history of the letters read so far.
  */
 public final class State<T> {
+  /**
+   * The finite history of the letters read so far, needed to evaluate the subformulas of bounded
+   * {@code X}-depth.
+   */
   public final History past;
+  /**
+   * The state of the product of the dependency-tree components that the history is paired with.
+   */
   public final ProductState<T> productState;
 
   State() {
@@ -39,6 +46,13 @@ public final class State<T> {
     this.productState = state;
   }
 
+  /**
+   * Tests whether the given object is a state with the same product state and the same history.
+   *
+   * @param o
+   *     the object to compare this state to
+   * @return true if {@code o} is a state equal to this one
+   */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -54,11 +68,21 @@ public final class State<T> {
       && Objects.equals(past, state.past);
   }
 
+  /**
+   * Returns the hash code derived from the product state and the history of this state.
+   *
+   * @return the hash code of this state
+   */
   @Override
   public int hashCode() {
     return Objects.hash(productState, past);
   }
 
+  /**
+   * Prints the three maps of the product state and the history, each under a fixed label.
+   *
+   * @return this state as a string
+   */
   @Override
   public String toString() {
     return "Fallback: " + productState.fallback()
