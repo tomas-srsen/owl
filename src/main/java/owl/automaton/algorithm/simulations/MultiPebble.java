@@ -124,6 +124,11 @@ public abstract class MultiPebble<S> {
     );
   }
 
+  /**
+   * Prints the pebbles of this multipebble in their order.
+   *
+   * @return this multipebble as a string
+   */
   @Override
   public String toString() {
     return pebbles().toString();
@@ -162,6 +167,19 @@ public abstract class MultiPebble<S> {
       .collect(Collectors.toSet());
   }
 
+  /**
+   * Returns the multipebbles placing their pebbles on predecessors of the pebbles of this one.
+   *
+   * <p>Each pebble is moved back on its own and the union of the results is recombined into all
+   * k-tuples, so the pebbles of a result need not line up with the pebbles of this multipebble.
+   * Moving back is more expensive than moving on, since every state of the automaton is scanned.
+   *
+   * @param aut
+   *     the automaton the pebbles lie on
+   * @param val
+   *     the valuation to move the pebbles back by
+   * @return the multipebbles that can move onto the pebbles of this one
+   */
   public Set<MultiPebble<S>> predecessors(Automaton<S, ? extends BuchiAcceptance> aut, BitSet val) {
     Set<Pebble<S>> predecessors = pebbles()
       .parallelStream()

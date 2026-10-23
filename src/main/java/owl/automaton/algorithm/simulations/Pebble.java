@@ -91,6 +91,11 @@ public abstract class Pebble<S> {
     return Pebble.of(state(), b);
   }
 
+  /**
+   * Prints the flag of this pebble as {@code T} or {@code F} in front of the state it stands on.
+   *
+   * @return this pebble as a string
+   */
   @Override
   public String toString() {
     return (flag() ? "T" : "F") + state();

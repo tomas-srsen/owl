@@ -216,7 +216,7 @@ public class ColorRefinement<S> {
 
   /**
    * Computes the color refinement (i.e. direct simulation relation) for a given automaton. Based
-   * on the algorithm "StrongFairSimulationReduction" presented in "Optimizing Buchi Automata" by
+   * on the algorithm "StrongFairSimulationReduction" presented in "Optimizing Büchi Automata" by
    * Etessami and Holzmann in 2000.
    *
    * @param automaton The automaton to compute the refinement for.
@@ -232,15 +232,48 @@ public class ColorRefinement<S> {
    */
   @AutoValue
   public abstract static class NeighborType {
+    /**
+     * Returns the color the reached successor had in the previous round of the refinement.
+     *
+     * @return the color of the successor
+     */
     public abstract int colour();
 
     // conversion to int and back is needed as AutoValue acts up otherwise
+    /**
+     * Returns the valuation of the transition leading to the successor, encoded as an integer.
+     *
+     * @return the valuation of the transition
+     */
     public abstract int valuation();
 
+    /**
+     * Returns whether the transition leading to the successor was an accepting one.
+     *
+     * @return true if the transition is accepting
+     */
     public abstract boolean accepting();
 
+    /**
+     * Returns the factory the valuations of the analyzed automaton belong to.
+     *
+     * @return the factory of the analyzed automaton
+     */
     public abstract BddSetFactory factory();
 
+    /**
+     * Creates the type of a successor of the given color reached under the given valuation.
+     *
+     * @param colour
+     *     the color the successor had in the previous round
+     * @param set
+     *     the valuation the transition to the successor is taken under
+     * @param factory
+     *     the factory the valuation belongs to
+     * @param a
+     *     whether the transition is accepting
+     * @return the neighbor type with these components
+     */
     public static NeighborType of(int colour, BitSet set, BddSetFactory factory, boolean a) {
       return new AutoValue_ColorRefinement_NeighborType(
         colour, BitSet2.toInt(set), a, factory
@@ -266,6 +299,11 @@ public class ColorRefinement<S> {
         && (!other.accepting() || accepting()));
     }
 
+    /**
+     * Prints the color and the valuation of this type in parentheses.
+     *
+     * @return this type as a string
+     */
     @Override
     public String toString() {
       return "("
@@ -282,10 +320,29 @@ public class ColorRefinement<S> {
    */
   @AutoValue
   public abstract static class Neighborhood {
+    /**
+     * Returns the neighbor types of the state that no other one of them dominates.
+     *
+     * @return the maximal neighbor types of the state
+     */
     public abstract Set<NeighborType> types();
 
+    /**
+     * Returns the valuations under which the state has an outgoing transition.
+     *
+     * @return the valuations the state can move under
+     */
     public abstract BddSet available();
 
+    /**
+     * Creates the neighborhood of a state from its maximal neighbor types and available valuations.
+     *
+     * @param nts
+     *     the maximal neighbor types of the state
+     * @param available
+     *     the valuations under which the state has an outgoing transition
+     * @return the neighborhood with these components
+     */
     public static Neighborhood of(Set<NeighborType> nts, BddSet available) {
       return new AutoValue_ColorRefinement_Neighborhood(nts, available);
     }
@@ -398,7 +455,7 @@ public class ColorRefinement<S> {
   }
 
   /**
-   * Represents a coloring of the state set of a Buchi automaton.
+   * Represents a coloring of the state set of a Büchi automaton.
    *
    * @param <S> Type of state of the underlying automaton.
    */

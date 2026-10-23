@@ -70,6 +70,12 @@ public class SimulationStates {
       );
     }
 
+    /**
+     * Prints whose turn it is, the states of the two players and, where any were made, the recorded
+     * moves.
+     *
+     * @return this game state as a string
+     */
     @Override
     public String toString() {
       return (owner().isOdd() ? "O: " : "E: ")
@@ -153,6 +159,11 @@ public class SimulationStates {
       );
     }
 
+    /**
+     * Prints whose turn it is, the pebbles of the two players and the valuation.
+     *
+     * @return this game state as a string
+     */
     @Override
     public String toString() {
       return (owner().isOdd() ? "O: " : "E: ")

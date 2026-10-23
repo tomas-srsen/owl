@@ -142,6 +142,11 @@ public abstract class Transition<S> {
     return moves.get(pos - 1).target();
   }
 
+  /**
+   * Prints the move as an arrow to its target, doubling the arrow when the transition is accepting.
+   *
+   * @return this transition as a string
+   */
   @Override
   public String toString() {
     return '-' + (flag() ? ">>" : ">") + target();

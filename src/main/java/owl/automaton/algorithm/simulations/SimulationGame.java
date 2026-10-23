@@ -78,6 +78,11 @@ public class SimulationGame<S, T extends SimulationState>
     throw new UnsupportedOperationException();
   }
 
+  /**
+   * Prints the game as an automaton in the HOA format.
+   *
+   * @return the HOA print of this game
+   */
   @Override
   public String toString() {
     return HoaWriter.toString(this);
