@@ -197,12 +197,28 @@ public final class ParityAcceptance extends EmersonLeiAcceptance {
     return new ParityAcceptance(colours, parity);
   }
 
+  /**
+   * Tests whether the given object is a parity condition with the same number of acceptance sets
+   * and the same parity variant.
+   *
+   * <p>The Boolean expression is derived from these two and is therefore not compared.
+   *
+   * @param o
+   *     the object to compare this condition to
+   * @return true if {@code o} is a parity condition equal to this one
+   */
   @Override
   public boolean equals(Object o) {
     return o instanceof ParityAcceptance that
       && acceptanceSets() == that.acceptanceSets() && parity == that.parity;
   }
 
+  /**
+   * Returns the hash code derived from the number of acceptance sets and the parity variant,
+   * consistent with {@link #equals(Object)}.
+   *
+   * @return the hash code of this condition
+   */
   @Override
   public int hashCode() {
     return (31 * (31 + acceptanceSets())) + parity.hashCode();
@@ -311,6 +327,16 @@ public final class ParityAcceptance extends EmersonLeiAcceptance {
       return max() ? "max" : "min";
     }
 
+    /**
+     * Tests whether a priority of this parity variant is an accepting one.
+     *
+     * <p>The end of the priority range the variant inspects, {@link #max()}, does not influence
+     * which priorities are accepting.
+     *
+     * @param priority
+     *     the priority a run reaches infinitely often
+     * @return true if the parity of {@code priority} agrees with {@link #even()}
+     */
     public boolean isAccepting(int priority) {
       return priority % 2 == 0 ^ !even();
     }

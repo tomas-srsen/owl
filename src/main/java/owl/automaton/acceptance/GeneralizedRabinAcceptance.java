@@ -500,6 +500,14 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
       return "(" + finIndex + ", " + infIndex + ')';
     }
 
+    /**
+     * Orders two pairs by their {@code Fin} index and then by their {@code Inf} index.
+     *
+     * @param o
+     *     the pair to compare this one to
+     * @return a negative value if this pair starts at a smaller {@code Fin} index, or at an equal
+     *     one ends at a smaller {@code Inf} index
+     */
     @Override
     public int compareTo(RabinPair o) {
       return Comparator.comparingInt((RabinPair x) -> x.finIndex)

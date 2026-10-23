@@ -79,11 +79,17 @@ public sealed class EmersonLeiAcceptance permits
   }
 
   /**
-   * Find heuristically the weakest acceptance condition for the given expression and construct it.
-   * Only simple syntactic checks on the boolean expression of the acceptance conditions are
-   * performed. For advanced (and complete) techniques use the typeness implementations.
+   * Creates an acceptance condition for the given Boolean expression, looking for the syntactically
+   * simple conditions first.
    *
-   * @return the acceptance condition.
+   * <p>The expression is tested against the known conditions in turn and the first match is
+   * returned. Since only simple syntactic checks are performed, an expression that is equivalent to
+   * a weak condition but not written as one yields a plain Emerson-Lei condition; use the typeness
+   * implementations for a complete analysis.
+   *
+   * @param expression
+   *     the Boolean expression over acceptance set indices the condition accepts
+   * @return a condition accepting exactly the sets of indices satisfying {@code expression}
    */
   public static EmersonLeiAcceptance of(PropositionalFormula<Integer> expression) {
     var normalisedExpression = expression.nnf();
@@ -271,6 +277,19 @@ public sealed class EmersonLeiAcceptance permits
         edge -> edge.colours().last().orElse(-1) < acceptanceSets()));
   }
 
+  /**
+   * Tests whether the given object is an acceptance condition with the same number of acceptance
+   * sets and the same Boolean expression.
+   *
+   * <p>The comparison demands the exact class {@code EmersonLeiAcceptance}, so a condition of a
+   * subclass that does not override this method is never equal to another instance of that
+   * subclass.
+   *
+   * @param o
+   *     the object to compare this condition to
+   * @return true if {@code o} is a condition with the same number of acceptance sets and the same
+   *     Boolean expression
+   */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -285,11 +304,26 @@ public sealed class EmersonLeiAcceptance permits
     return sets == that.sets && booleanExpression().equals(that.booleanExpression());
   }
 
+  /**
+   * Returns the hash code derived from the Boolean expression and the number of acceptance sets,
+   * consistent with {@link #equals(Object)}.
+   *
+   * @return the hash code of this condition
+   */
   @Override
   public int hashCode() {
     return 31 * booleanExpression().hashCode() + sets;
   }
 
+  /**
+   * Prints the name of this condition, its number of acceptance sets and its Boolean expression,
+   * separated by a colon.
+   *
+   * <p>A condition without a standard {@link #name()} is printed under the simple name of its
+   * class, and the arguments of a name are printed in square brackets right behind the name.
+   *
+   * @return this condition as a string
+   */
   @Override
   public final String toString() {
     String name = name();
