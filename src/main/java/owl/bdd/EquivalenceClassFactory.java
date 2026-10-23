@@ -28,8 +28,8 @@ import owl.ltl.Formula;
 /**
  * A factory for creating propositional equivalence classes for LTL formulas.
  *
- * @implNote Since at creation time the set of atomic propositions is fixed only formulas using
- *     these atomic propositions might be used.
+ * <p>Since at creation time the set of atomic propositions is fixed, only formulas using these
+ * atomic propositions might be used.
  */
 public interface EquivalenceClassFactory {
 

@@ -29,7 +29,7 @@ import owl.bdd.MtBdd;
 /**
  * A propositional equivalence class of an LTL formula.
  *
- * @implSpec If two implementing objects were created by different factories, methods combining or
+ * <p>If two implementing objects were created by different factories, methods combining or
  * comparing these objects are allowed to throw exceptions.
  */
 public interface EquivalenceClass extends LtlLanguageExpressible {

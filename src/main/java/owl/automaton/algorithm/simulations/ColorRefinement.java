@@ -41,10 +41,10 @@ import owl.collections.Pair;
  * until a fixed point is reached.
  *
  * <p>The implementation follows the algorithm {@code StrongFairSimulationReduction} presented in
- * {@em Optimizing Büchi Automata} by Etessami and Holzmann in 2000. States start out colored by the
- * valuations under which they can take an accepting transition, and are recolored in every round by
- * the maximal neighborhood of their successors, where a neighborhood is the set of neighbor types
- * that none of the other types of the state dominates.
+ * <i>Optimizing Büchi Automata</i> by Etessami and Holzmann in 2000. States start out colored by
+ * the valuations under which they can take an accepting transition, and are recolored in every
+ * round by the maximal neighborhood of their successors, where a neighborhood is the set of
+ * neighbor types that none of the other types of the state dominates.
  */
 public class ColorRefinement<S> {
   final Automaton<S, BuchiAcceptance> aut;
