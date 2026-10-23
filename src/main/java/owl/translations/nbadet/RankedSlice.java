@@ -41,9 +41,21 @@ import owl.collections.Pair;
  */
 @AutoValue
 //@SuppressWarnings("PMD.LooseCoupling")
+/**
+ * Ranked set of pairwise disjoint state sets: each set carries a rank and the sets appear in the
+ * order in which the determinization reads them.
+ *
+ * <p>The ranks of a slice are distinct numbers bounded by the number of states of the input
+ * automaton, and every set is non-empty unless the slice is a pre-slice that has not been cleaned
+ * up yet. Every method of this class returns a new slice and leaves the one it was called on
+ * unchanged.
+ */
 public abstract class RankedSlice {
 
   //wrapped raw slice
+  /**
+   * The sets of this slice together with their ranks, in the order the construction reads them.
+   */
   public abstract List<Pair<BitSet, Integer>> slice();
 
   /**
@@ -62,6 +74,11 @@ public abstract class RankedSlice {
     return new AutoValue_RankedSlice(copy);
   }
 
+  /**
+   * Returns the slice holding no ranked set.
+   *
+   * @return an empty slice
+   */
   public static RankedSlice empty() {
     return new AutoValue_RankedSlice(new ArrayList<>());
   }
@@ -113,6 +130,16 @@ public abstract class RankedSlice {
   }
 
   //if L(a)>=L(b) and a left of b in slice, remove b
+  /**
+   * Removes from each set the states that an earlier set of this slice makes redundant.
+   *
+   * <p>A state becomes redundant once a set to its left holds a state whose language contains its
+   * own, and it then stays removed from every set to the right as well.
+   *
+   * @param incl
+   *     the known language inclusions between the states of the input automaton
+   * @return a copy of this slice with the redundant states removed
+   */
   public RankedSlice prunedWithSim(SubsumedStatesMap incl) {
     BitSet useless = new BitSet();
     var sl = new ArrayList<Pair<BitSet, Integer>>();
@@ -149,6 +176,11 @@ public abstract class RankedSlice {
     return RankedSlice.of(sl);
   }
 
+  /**
+   * Prints the sets of this slice by their bit indices, each followed by a colon and its rank.
+   *
+   * @return this slice as a string
+   */
   @Override
   public final String toString() {
     //default printer: prints just set bits
@@ -156,6 +188,13 @@ public abstract class RankedSlice {
   }
 
   //custom printer takes a mapping from bits to states
+  /**
+   * Prints this slice with the bit indices replaced by the states they stand for.
+   *
+   * @param stateMap
+   *     the bijection from a bit index to the state encoded by it
+   * @return this slice as a string
+   */
   public final String toString(IntFunction<?> stateMap) {
     return slice().stream()
         .map(e -> BitSet2.asSet(e.fst(), stateMap) + ":" + e.snd())

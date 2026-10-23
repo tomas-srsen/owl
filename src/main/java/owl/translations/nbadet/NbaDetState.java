@@ -35,11 +35,15 @@ import owl.collections.Numbering;
 import owl.collections.Pair;
 
 /**
- * This is the state type of the deterministic parity automaton produced by nbadet.
- * It provides an implementation of the modular determinization construction as described in:
- * https://doi.org/10.1007/978-3-030-31784-3_18
- * If you for some reason need to convert the bit-encoded states back to the actual NBA states,
- * you can use the {@code states} field which gives you the mapping.
+ * State of the deterministic parity automaton produced by {@link NbaDet}: the states of the input
+ * automaton the macro state currently tracks, split into the components the modular construction of
+ * {@link owl.Bibliography#ATVA_19} keeps apart.
+ *
+ * <p>The parts follow the switches of the run: the states lying in a rejecting component, a
+ * breakpoint construction over the accepting ones, and a ranked slice per deterministic and per
+ * remaining component. The states are held as bits of the numbering of the input automaton, which
+ * the determinized automaton does not carry, so the package-private {@code states} field keeps that
+ * numbering for the sake of {@link #toString()}.
  */
 @AutoValue
 @SuppressWarnings("PMD.LooseCoupling")
@@ -78,6 +82,20 @@ public abstract class NbaDetState<S> {
     return of(conf, BitSet2.copyOf(initialSet, conf.aut().stateMap()::lookup));
   }
 
+  /**
+   * Distributes the states of the given set into the determinization components of the
+   * configuration.
+   *
+   * <p>Every component the set meets starts out with a single ranked set holding its states and a
+   * fresh rank, and the breakpoint construction over the accepting states starts out with all of
+   * them inactive.
+   *
+   * @param conf
+   *     the configuration whose components the set is split into
+   * @param nbaSet
+   *     the states of the input automaton the state tracks
+   * @return the state tracking {@code nbaSet}
+   */
   public static <S> NbaDetState<S> of(NbaDetConf<S> conf, BitSet nbaSet) {
     final var rank = NbaDetStateFactory.RankGen.from(0);
 
@@ -111,6 +129,18 @@ public abstract class NbaDetState<S> {
     return ret;
   }
 
+  /**
+   * Returns the edge leading from this state under the given valuation.
+   *
+   * <p>The priorities carried by the edge are the events the transition caused on the ranks of the
+   * ranked slices.
+   *
+   * @param conf
+   *     the configuration to compute the successor with
+   * @param val
+   *     the valuation the taken transition is labelled with
+   * @return the edge leading to the successor of this state
+   */
   public Edge<NbaDetState<S>> successor(NbaDetConf<S> conf, BitSet val) {
     return NbaDetStateFactory.successor(this, conf, val);
   }

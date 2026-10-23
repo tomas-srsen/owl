@@ -38,12 +38,16 @@ import owl.collections.Pair;
 import owl.collections.TrieMap;
 
 /**
- * This class acts like a "smart cache" for the states produced during NBA determinization.
- * When called for a (state,sym) pair the first time,
- * it checks whether "suitable" successors already exists and returns one of them if possible,
- * instead of returning a new state.
- * This uses perations to transform between ranked slices and a certain different encoding.
- * If not useSmartSucc is enabled, this class just passes through successor calculation.
+ * Cache that redirects an edge of the {@link NbaDet} determinization onto an already built state
+ * whenever that state can stand in for the one the run would have created.
+ *
+ * <p>Every built state is stored under the word its ranked slices encode to. When a successor is
+ * asked for, the cache first computes the successor with the plainest merge mode and then looks
+ * among the states stored under the same k-equivalent prefix for one that the plain successor
+ * refines and that agrees with it up to the rank the transition saturates; the edge to it carries
+ * the priorities of the plain successor. {@link #sanityCheckSuccessor} checks exactly that
+ * condition. With {@code --use-smart-succ} turned off, the cache only passes the computed successor
+ * through.
  */
 public class SmartSucc<S> {
   private static final Logger logger = Logger.getLogger(NbaDet.class.getName());
@@ -57,6 +61,15 @@ public class SmartSucc<S> {
 
   private final boolean smartSuccEnabled;
 
+  /**
+   * Creates the successor cache of one determinization run.
+   *
+   * <p>Besides the given configuration the cache keeps a second one that only ever performs the
+   * plainest merges, because the successor computed with it is the one a redirect may replace.
+   *
+   * @param conf
+   *     the configuration to compute successors with
+   */
   public SmartSucc(NbaDetConf<S> conf) {
     this.detConf = conf;
     this.refConf = conf.withUpdateMode(NbaDetConf.UpdateMode.MUELLER_SCHUPP);
@@ -113,6 +126,23 @@ public class SmartSucc<S> {
     return ret;
   }
 
+  /**
+   * Returns the edges the cache can offer in place of the successor of the given state.
+   *
+   * <p>The successor computed with the plainest merge mode fixes the rank the transition saturates
+   * and therefore how far down the encoded slices of a state may still differ. Among the states
+   * stored under the matching prefix, the search returns those the plain successor refines and in
+   * which no state dropped below the level the cut allows. Each of them comes back on an edge
+   * carrying the priorities of the plain successor.
+   *
+   * @param cur
+   *     the state whose successor is sought
+   * @param sym
+   *     the valuation the taken transition is labelled with
+   * @param getAll
+   *     whether to return every suitable state or to stop at the first one found
+   * @return the edges leading to a suitable state, empty if there is none
+   */
   public List<Edge<NbaDetState<S>>> getSuitable(NbaDetState<S> cur, BitSet sym, boolean getAll) {
     // Get MullerSchupp successor to span largest trieMap subtree possible
     var refSuc = cur.successor(refConf, sym);
@@ -143,6 +173,20 @@ public class SmartSucc<S> {
   }
 
   //this is mainly for debugging purposes
+  /**
+   * Compares a redirected edge against the two successors it stands in for and logs what it finds.
+   *
+   * <p>The method reports a change of the priorities, a state that the plain successor does not
+   * refine, and a state that moved some set to a worse rank than the saturated one allows. It never
+   * throws; a violation is only logged.
+   *
+   * @param cur
+   *     the state the successors were computed from
+   * @param sym
+   *     the valuation the taken transition is labelled with
+   * @param altSuc
+   *     the edge to check
+   */
   public void sanityCheckSuccessor(NbaDetState<S> cur, BitSet sym, Edge<NbaDetState<S>> altSuc) {
     var usrSuc = cur.successor(detConf, sym); //the successor as configured
     if (usrSuc.equals(altSuc)) {
@@ -167,9 +211,18 @@ public class SmartSucc<S> {
   }
 
   /**
-   * Wraps successor calculation. Performs smart successor choice, if enabled in config.
-   * If enabled, first checks for existing suitable successors.
-   * Returns existing if possible and otherwise computes new one using default policy.
+   * Returns the edge leading from the given state under the given valuation.
+   *
+   * <p>Unless the optimization is turned off, a suitable edge computed earlier is preferred: the
+   * first request for a state and valuation is answered by a stored state when one is suitable, and
+   * by a newly constructed state otherwise. Either answer is remembered, so a later request for the
+   * same pair gets the very same edge.
+   *
+   * @param cur
+   *     the state to leave from
+   * @param sym
+   *     the valuation the taken transition is labelled with
+   * @return the edge leading to the successor state
    */
   public Edge<NbaDetState<S>> successor(NbaDetState<S> cur, BitSet sym) {
     if (!smartSuccEnabled) { //pass through
@@ -360,6 +413,19 @@ public class SmartSucc<S> {
     return true;
   }
 
+  /**
+   * Returns what a trieMap-encoded slice must not contain above the cut and must contain below it.
+   *
+   * <p>The first component holds the states of the leading powerset entry that no entry from the
+   * cut on contains, and the second holds one set per level from the cut downwards: the union of
+   * all entries from that level on.
+   *
+   * @param th
+   *     the slice as a word, its first entry being the powerset
+   * @param k
+   *     the index of the level the cut starts at
+   * @return the states forbidden from the cut on and the states each level from it on must hold
+   */
   public static Pair<BitSet,List<BitSet>> kCutMask(List<BitSet> th, int k) {
     var masks = new ArrayList<BitSet>();
     var tmp = new BitSet();

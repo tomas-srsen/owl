@@ -132,11 +132,18 @@ public final class NbaAdjMat<S> {
   }
 
   /**
-   * Optimized successor function for a fixed valuation.
-   * It uses the provided accepting sinks and language inclusions to modify/shrink the result.
-   * @param state current set of states
-   * @param valuation active transition
-   * @return all successors + successors reached by at least one accepting edge
+   * Returns the successors of a whole set of states under one valuation, shrunk by the
+   * optimizations this matrix was built with.
+   *
+   * <p>If the set reaches an accepting pseudo-sink, only that sink is returned. Otherwise every
+   * successor whose language is contained in the language of another successor is dropped, which is
+   * only sound because the given inclusions form a partial order.
+   *
+   * @param state
+   *     the set of states to take the successors of
+   * @param valuation
+   *     the valuation the taken transitions are labelled with
+   * @return the set of all successors and the subset of them reached along an accepting transition
    */
   public Pair<BitSet,BitSet> powerSucc(BitSet state, BitSet valuation) {
     final var sym = BitSet2.toInt(valuation); //numeric value of transition valuation
@@ -179,6 +186,12 @@ public final class NbaAdjMat<S> {
     return stateMap.lookup(st) + "\t-[" + symStr + "]>\t" + aSuccs + ", " + nSuccs + '\n';
   }
 
+  /**
+   * Prints one line per state and valuation, holding the acceptingly and the non-acceptingly
+   * reached successors of that state, and skips the pairs without any successor.
+   *
+   * @return the whole matrix as a string
+   */
   @Override
   public String toString() {
     return IntStream.range(0, aut.states().size()).mapToObj(st ->

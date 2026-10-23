@@ -34,10 +34,14 @@ import owl.collections.Numbering;
 import owl.command.AutomatonConversionCommands;
 
 /**
- * these sets reflect the different determinisation components to be used in the DetState
- * i.e. rsccStates + asccsStates + dsccsStates + msccsStates form a labelled partition of
- * the state space of the input Büchi automaton, where each partition is handled separately
- * corresponding to its type (this refers to the different SCC-based optimizations)
+ * The state sets the components of a {@link NbaDetState} are built from: the states of the
+ * rejecting components, the states of the accepting ones, and one set per deterministic and per
+ * remaining strongly connected component of the input automaton.
+ *
+ * <p>Every strongly connected component contributes to exactly one of these parts, either by
+ * getting a part of its own or by falling in with the remaining ones, so the components of a
+ * determinization state partition the states it tracks. Which components get a part of their own
+ * follows from the switches of the {@code nba2dpa} command.
  */
 @AutoValue
 @SuppressWarnings("PMD.LooseCoupling")
@@ -50,17 +54,64 @@ public abstract class NbaDetConfSets {
    * msccs_states pw. disj.
    */
 
+  /**
+   * The states of the rejecting strongly connected components of the input automaton.
+   *
+   * <p>The set is empty unless {@code --sep-rej} is set.
+   */
   public abstract BitSet rsccStates();
 
+  /**
+   * The union of the states of the accepting strongly connected components of the input automaton.
+   *
+   * <p>The set is empty unless {@code --sep-acc} is set.
+   */
   public abstract BitSet asccStates();
 
   //those are being cycled through if accSepCyc enabled
+  /**
+   * The states of the accepting strongly connected components, one set per component.
+   *
+   * <p>The list is empty unless {@code --sep-acc} is set, and it holds a single set with all
+   * accepting states unless {@code --sep-acc-cycle} asks for the components to be cycled through
+   * one after another.
+   */
   public abstract List<BitSet> asccsStates();
 
+  /**
+   * The states of the deterministic strongly connected components that are neither accepting nor
+   * rejecting, one set per component.
+   *
+   * <p>The list is empty unless {@code --sep-det} is set. These components are never merged with
+   * one another because the construction handles each of them on its own.
+   */
   public abstract List<BitSet> dsccsStates();
 
+  /**
+   * The states of the strongly connected components no other part claims, one set per component.
+   *
+   * <p>The list holds a single set with all of them unless {@code --sep-sccs} asks for the
+   * components to be kept apart.
+   */
   public abstract List<BitSet> msccsStates();
 
+  /**
+   * Splits the states of the input automaton into the sets the determinization components are built
+   * from.
+   *
+   * <p>A rejecting, accepting or deterministic component contributes to its own part only when the
+   * matching switch is set, and every component none of them claims becomes a mixed one. The
+   * accepting and the mixed parts hold one set per component, or a single merged set where the
+   * switches ask for less separation.
+   *
+   * @param args
+   *     the switches selecting which components are handled separately
+   * @param scci
+   *     the strongly connected components of the input automaton
+   * @param stateMap
+   *     the bijection between the states and the bit indices the returned sets use
+   * @return the state sets of the determinization components
+   */
   public static <S> NbaDetConfSets of(
     AutomatonConversionCommands.Nba2DpaCommand args,
     SccDecomposition<? extends S> scci,

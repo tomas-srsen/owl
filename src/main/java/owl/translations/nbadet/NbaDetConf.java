@@ -143,6 +143,18 @@ public abstract class NbaDetConf<S> {
   }
 
 
+  /**
+   * Returns the inclusions the pruning inside a determinization state may use.
+   *
+   * <p>These are the inclusions between two distinct states that lie in the same strongly connected
+   * component of the input automaton.
+   *
+   * @param incl
+   *     the language inclusions between the states of the input automaton
+   * @param scci
+   *     the strongly connected components of the input automaton
+   * @return the inclusions whose two states lie in one component
+   */
   public static <S> Set<Pair<S,S>> filterInternalIncl(
     Set<? extends Pair<S, S>> incl, SccDecomposition<? super S> scci) {
 
@@ -159,6 +171,22 @@ public abstract class NbaDetConf<S> {
     //and also the DetConfSet partition is required for the check
   }
 
+  /**
+   * Returns the inclusions the pruning of the tracked state sets may use.
+   *
+   * <p>An inclusion of {@code b} into {@code a} is usable only if {@code b} does not reach {@code
+   * a} back. The states the remaining inclusions make equivalent keep only the inclusions going
+   * from the smaller bit index to the larger one, so that the relation stays a partial order.
+   *
+   * @param incl
+   *     the language inclusions between the states of the input automaton
+   * @param scci
+   *     the strongly connected components of the input automaton
+   * @param stm
+   *     the bijection between the states and their bit indices, used to order the inclusions within
+   *     an equivalence class
+   * @return the inclusions usable on the tracked state sets
+   */
   public static <S> Set<Pair<S, S>> filterExternalIncl(
     Set<? extends Pair<S, S>> incl,
     SccDecomposition<? super S> scci,
@@ -258,6 +286,13 @@ public abstract class NbaDetConf<S> {
     return ret;
   }
 
+  /**
+   * Prints the numbering of the input automaton, its accepting pseudo-sinks, the two masks of
+   * usable inclusions and the state sets of the determinization components, always as the states
+   * they hold.
+   *
+   * @return this configuration as a string
+   */
   @Override
   public String toString() {
     IntFunction<S> inv = aut().stateMap()::lookup;

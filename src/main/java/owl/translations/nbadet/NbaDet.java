@@ -50,7 +50,7 @@ import owl.command.AutomatonConversionCommands;
 /**
  * This class provides the entry-point for the translation from non-deterministic Büchi automata to
  * deterministic parity automata described in {@link Bibliography#ICALP_19_1} with
- * optimisations from {@link Bibliography#ATVA_19}.
+ * optimizations from {@link Bibliography#ATVA_19}.
  */
 public final class NbaDet {
   private static final Logger logger = Logger.getLogger(NbaDet.class.getName());
@@ -58,6 +58,16 @@ public final class NbaDet {
   /** make PMD silent. */
   private NbaDet() {}
 
+  /**
+   * Sets the level of every handler of the global logger and of the determinization logger.
+   *
+   * <p>The determinization logs at {@code FINE} and below, which the {@code --verbosity} option of
+   * the {@code nba2dpa} command selects.
+   *
+   * @param verbosity
+   *     the level to log at
+   * @return the level every handler had before this call
+   */
   public static Map<Handler, Level> overrideLogLevel(Level verbosity) {
     final var rootLogger = LogManager.getLogManager().getLogger("");
     final var oldLogLevels = Arrays.stream(rootLogger.getHandlers())
@@ -69,13 +79,30 @@ public final class NbaDet {
     return oldLogLevels;
   }
 
+  /**
+   * Gives every handler touched by {@link #overrideLogLevel(Level)} the level it had before.
+   *
+   * @param oldLogLevels
+   *     the levels saved by {@link #overrideLogLevel(Level)}
+   */
   public static void restoreLogLevel(Map<Handler, Level> oldLogLevels) {
     oldLogLevels.forEach(Handler::setLevel);
   }
 
   /**
-   * Compute selected simulations. if possible, shrink automaton using computed equivalences.
-   * Returns (possibly quotiented) automaton and known language inclusions.
+   * Computes the language inclusions between the states of the given automaton and quotients the
+   * automaton by them when it is safe to do so.
+   *
+   * <p>The inclusions come from the simulations selected by {@code args}. Quotienting is only
+   * applied when every one of them may be quotiented by, and the inclusions are then lifted to the
+   * classes they were found on. The automaton is always returned as an automaton over sets of its
+   * original states, so that the types match whether or not the quotienting took place.
+   *
+   * @param aut
+   *     the automaton to preprocess
+   * @param args
+   *     the switches selecting which simulations to compute
+   * @return the automaton to determinize and the language inclusions known about its states
    */
   public static <S> Pair<Automaton<Set<S>, BuchiAcceptance>, Set<Pair<Set<S>,Set<S>>>> preprocess(
     Automaton<S, BuchiAcceptance> aut, AutomatonConversionCommands.Nba2DpaCommand args) {
@@ -117,7 +144,22 @@ public final class NbaDet {
   }
 
   /**
-   * Main method of module.
+   * Determinizes the given Büchi automaton into a deterministic parity automaton.
+   *
+   * <p>The automaton is preprocessed first, the configuration of the run is then assembled from it
+   * and the given switches, and the resulting deterministic automaton is explored lazily: either
+   * state by state, or along the strongly connected components of the powerset structure of the
+   * input automaton.
+   *
+   * @param <S>
+   *     the type of the states of {@code aut}
+   * @param aut
+   *     the automaton to determinize
+   * @param args
+   *     the switches controlling the construction
+   * @return a deterministic parity automaton accepting the language of {@code aut}
+   * @throws UnsupportedOperationException
+   *     if {@code aut} uses more than 30 atomic propositions
    */
   public static <S> Automaton<?, ParityAcceptance> determinize(
     Automaton<S, ? extends BuchiAcceptance> aut,
@@ -149,6 +191,16 @@ public final class NbaDet {
     return resultDpa;
   }
 
+  /**
+   * Explores the deterministic parity automaton of the input automaton state by state.
+   *
+   * <p>The initial state tracks the initial states of the input automaton, and every other state
+   * appears once the exploration reaches it.
+   *
+   * @param conf
+   *     the configuration to determinize with, holding the input automaton
+   * @return the deterministic parity automaton of the input automaton
+   */
   public static <S> Automaton<NbaDetState<S>, ParityAcceptance> determinizeNba(NbaDetConf<S> conf) {
     logger.log(Level.FINE, "Start naive exploration of DPA.");
     var succHelper = new SmartSucc<>(conf);
@@ -171,11 +223,18 @@ public final class NbaDet {
   }
 
   /**
-   * Determinize automaton, utilizing "topological" optimization, i.e. determinize each SCC of
-   * the powerset structure of the NBA separately and prune the partial DPAs (keep one bottom SCC
-   * of the partial DPAs).
-   * @param conf prepared determinization config (which includes the input NBA)
-   * @return resulting DPA
+   * Determinizes the input automaton along the strongly connected components of its powerset
+   * structure.
+   *
+   * <p>Each of those components is determinized on its own and trimmed down to its smallest bottom
+   * strongly connected component, and the resulting partial automata are then joined into one. Its
+   * states carry the identifier of the component they came from because two partial automata may
+   * yield equal states that must stay apart.
+   *
+   * @param conf
+   *     the configuration to determinize with, holding the input automaton
+   * @return the deterministic parity automaton of the input automaton, tagged by the powerset
+   *     component
    */
   public static <S> Automaton<Pair<Integer,NbaDetState<S>>, ParityAcceptance> determinizeNbaTopo(
       NbaDetConf<S> conf) {
@@ -265,10 +324,21 @@ public final class NbaDet {
   }
 
   /**
-   * Determinize provided NBA partially, while not leaving some automaton refScc.
-   * Returns partial DPA and a mapping from all reference states to some representative DPA state.
-   * refScc should be some kind of powerset SCC (i.e. deterministic structure) of the NBA.
-   * The exploration starts from the unique initial state of that powerset SCC automaton.
+   * Determinizes the input automaton partially, following the given reference automaton and never
+   * leaving it.
+   *
+   * <p>The exploration starts at the unique initial state of the reference automaton and stops
+   * wherever that automaton has no successor. The partial automaton is then trimmed down to its
+   * smallest bottom strongly connected component, and every state of the reference automaton is
+   * mapped to the state of that component it reaches.
+   *
+   * @param refScc
+   *     the reference automaton to stay inside, typically one strongly connected component of the
+   *     powerset structure of the input automaton
+   * @param conf
+   *     the configuration to determinize with, holding the input automaton
+   * @return the trimmed partial automaton and a representative state for every state of {@code
+   *     refScc}
    */
   public static <S> Pair<Automaton<NbaDetState<S>, ParityAcceptance>, Map<BitSet,NbaDetState<S>>>
       determinizeNbaAlongScc(Automaton<BitSet,?> refScc, NbaDetConf<S> conf) {
@@ -355,10 +425,16 @@ public final class NbaDet {
   }
 
   /**
-   * Create a powerset automaton of NBA where state sets are represented by BitSets.
-   * @param <S> state type of underlying NBA
-   * @param adjMat BitSet-based transitions for underlying NBA
-   * @return the resulting powerset automaton
+   * Returns the powerset automaton of the input automaton, tracking its sets of states as bit sets.
+   *
+   * <p>The automaton is complete and accepts everything: it only serves as a reference for the
+   * exploration of the deterministic automaton.
+   *
+   * @param <S>
+   *     the type of the states of the underlying automaton
+   * @param adjMat
+   *     the adjacency matrix of the underlying automaton
+   * @return the powerset automaton of the underlying automaton
    */
   public static <S> Automaton<BitSet, AllAcceptance> createPowerSetAutomaton(NbaAdjMat<S> adjMat) {
     return new AbstractMemoizingAutomaton.EdgeImplementation<>(
