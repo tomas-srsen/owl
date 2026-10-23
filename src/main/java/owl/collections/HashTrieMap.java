@@ -153,6 +153,18 @@ public class HashTrieMap<K,V> extends AbstractMap<List<K>, V> implements TrieMap
     return subTrie != null && subTrie.value != null;
   }
 
+  /**
+   * Tests whether any key of this trie is associated with the given value.
+   *
+   * <p>A value may be associated with a key of any length, so the search visits every subtree and
+   * is more expensive than a key lookup.
+   *
+   * @param value
+   *     the value to look for
+   * @return true if some key of this trie is associated with {@code value}
+   * @throws NullPointerException
+   *     if {@code value} is null
+   */
   @Override
   public boolean containsValue(Object value) {
     if (value.equals(this.value)) { // Implicit null check

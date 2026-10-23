@@ -54,6 +54,16 @@ public abstract class NullablePair<A, B> {
     return new AutoValue_NullablePair<>(fst, snd);
   }
 
+  /**
+   * Returns the Cartesian product of the two given sets as pairs.
+   *
+   * @param fstSet
+   *     the possible first components
+   * @param sndSet
+   *     the possible second components
+   * @return a fresh set containing every combination of an element of {@code fstSet} and one of
+   *     {@code sndSet}
+   */
   public static <A, B> Set<NullablePair<A, B>> allPairs(Set<A> fstSet, Set<B> sndSet) {
     Set<NullablePair<A, B>> pairs = new HashSet<>();
 
@@ -66,18 +76,54 @@ public abstract class NullablePair<A, B> {
     return pairs;
   }
 
+  /**
+   * Returns a pair with the two components exchanged.
+   *
+   * @return the pair consisting of {@link #snd()} followed by {@link #fst()}
+   */
   public final NullablePair<B, A> swap() {
     return NullablePair.of(snd(), fst());
   }
 
+  /**
+   * Applies the given function to the first component and pairs its result with the unchanged
+   * second component.
+   *
+   * <p>The function is called without a null check, so it receives {@code null} if this pair has no
+   * first component.
+   *
+   * @param mapper
+   *     the function applied to the first component
+   * @param <C>
+   *     the type of the new first component
+   * @return a pair consisting of the mapped first and the unchanged second component
+   */
   public final <C> NullablePair<C, B> mapFst(Function<A, C> mapper) {
     return NullablePair.of(mapper.apply(fst()), snd());
   }
 
+  /**
+   * Applies the given function to the second component and pairs the unchanged first component with
+   * its result.
+   *
+   * <p>The function is called without a null check, so it receives {@code null} if this pair has no
+   * second component.
+   *
+   * @param mapper
+   *     the function applied to the second component
+   * @param <C>
+   *     the type of the new second component
+   * @return a pair consisting of the unchanged first and the mapped second component
+   */
   public final <C> NullablePair<A, C> mapSnd(Function<B,C> mapper) {
     return NullablePair.of(fst(), mapper.apply(snd()));
   }
 
+  /**
+   * Returns the two components in parentheses, printing an absent component as {@code null}.
+   *
+   * @return the components of this pair in parentheses
+   */
   @Override
   public final String toString() {
     return String.format("(%s, %s)", fst(), snd());

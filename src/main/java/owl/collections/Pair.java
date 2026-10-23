@@ -76,14 +76,43 @@ public abstract class Pair<A, B> {
     return Pair.of(snd(), fst());
   }
 
+  /**
+   * Applies the given function to the first component and pairs its result with the unchanged
+   * second component.
+   *
+   * @param mapper
+   *     the function applied to the first component
+   * @param <C>
+   *     the type of the new first component
+   * @return a pair consisting of the mapped first and the unchanged second component
+   * @throws NullPointerException
+   *     if the function returns {@code null}
+   */
   public <C> Pair<C, B> mapFst(Function<? super A, ? extends C> mapper) {
     return Pair.of(mapper.apply(fst()), snd());
   }
 
+  /**
+   * Applies the given function to the second component and pairs the unchanged first component with
+   * its result.
+   *
+   * @param mapper
+   *     the function applied to the second component
+   * @param <C>
+   *     the type of the new second component
+   * @return a pair consisting of the unchanged first and the mapped second component
+   * @throws NullPointerException
+   *     if the function returns {@code null}
+   */
   public <C> Pair<A, C> mapSnd(Function<? super B, ? extends C> mapper) {
     return Pair.of(fst(), mapper.apply(snd()));
   }
 
+  /**
+   * Returns the two components in parentheses.
+   *
+   * @return the components of this pair in parentheses
+   */
   @Override
   public final String toString() {
     return String.format("(%s, %s)", fst(), snd());

@@ -94,6 +94,12 @@ public abstract class Either<A, B> {
     }
   }
 
+  /**
+   * Returns the contained value prefixed by the side carrying it: {@code A[...]} for a left value
+   * and {@code B[...]} for a right one.
+   *
+   * @return a string naming the side and the contained value
+   */
   @Override
   public final String toString() {
     return map(a -> "A[" + a + ']', b -> "B[" + b + ']');

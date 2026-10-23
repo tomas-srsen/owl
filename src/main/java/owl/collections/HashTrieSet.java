@@ -66,36 +66,86 @@ public class HashTrieSet<E> extends AbstractSet<List<E>> implements TrieSet<E> {
     collection.forEach(element -> map.put(element, PRESENT));
   }
 
+  /**
+   * Returns true if this set stores no sequence.
+   *
+   * @return true if this set is empty
+   */
   @Override
   public boolean isEmpty() {
     return map.isEmpty();
   }
 
+  /**
+   * Tests whether the given sequence is stored.
+   *
+   * <p>The argument is compared element-wise, so any {@link List} of the same elements in the same
+   * order is found.
+   *
+   * @param o
+   *     the sequence to look for
+   * @return true if {@code o} is a stored sequence
+   * @throws NullPointerException
+   *     if {@code o} is null
+   */
   @Override
   public boolean contains(Object o) {
     return map.containsKey(o);
   }
 
+  /**
+   * Stores the given sequence.
+   *
+   * @param es
+   *     the sequence to store
+   * @return true if the sequence was not stored before
+   * @throws NullPointerException
+   *     if {@code es} or one of its elements is null
+   */
   @Override
   public boolean add(List<E> es) {
     return map.put(es, PRESENT) == null;
   }
 
+  /**
+   * Removes the given sequence, leaving the nodes it occupies in the trie.
+   *
+   * @param o
+   *     the sequence to remove
+   * @return true if {@code o} was stored
+   * @throws NullPointerException
+   *     if {@code o} is null
+   */
   @Override
   public boolean remove(Object o) {
     return map.remove(o) == PRESENT;
   }
 
+  /**
+   * Removes all stored sequences, leaving this set empty.
+   */
   @Override
   public void clear() {
     map.clear();
   }
 
+  /**
+   * Returns an iterator over the stored sequences.
+   *
+   * <p>The order is that of the backing map and carries no meaning.
+   *
+   * @return an iterator over the stored sequences
+   */
   @Override
   public Iterator<List<E>> iterator() {
     return map.keySet().iterator();
   }
 
+  /**
+   * Returns the number of stored sequences.
+   *
+   * @return the number of stored sequences
+   */
   @Override
   public int size() {
     return map.size();
@@ -140,11 +190,22 @@ public class HashTrieSet<E> extends AbstractSet<List<E>> implements TrieSet<E> {
     return new HashTrieSet<>(map.subTrie(prefix));
   }
 
+  /**
+   * Returns a stream over the stored sequences.
+   *
+   * @return a stream over the stored sequences
+   */
   @Override
   public Stream<List<E>> stream() {
     return map.keySet().stream();
   }
 
+  /**
+   * Applies the given action to every stored sequence.
+   *
+   * @param action
+   *     the action applied to each stored sequence
+   */
   @Override
   public void forEach(Consumer<? super List<E>> action) {
     map.forEach((x, y) -> action.accept(x));

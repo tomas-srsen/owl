@@ -251,6 +251,11 @@ public sealed abstract class ImmutableBitSet
    */
   public abstract OptionalInt lower(int e);
 
+  /**
+   * Returns true if this set contains no element.
+   *
+   * @return true if this set is empty
+   */
   @Override
   public abstract boolean isEmpty();
 
@@ -318,6 +323,15 @@ public sealed abstract class ImmutableBitSet
    */
   public abstract PrimitiveIterator.OfInt intIterator();
 
+  /**
+   * Applies the given action to every element of this set, in increasing order.
+   *
+   * <p>The action is forwarded to {@link #forEach(IntConsumer)}; if it is an {@link IntConsumer}
+   * itself, no element is boxed.
+   *
+   * @param action
+   *     the action applied to each element
+   */
   @Override
   public final void forEach(Consumer<? super Integer> action) {
     if (action instanceof IntConsumer intAction) {
