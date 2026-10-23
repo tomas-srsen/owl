@@ -40,11 +40,32 @@ import owl.ltl.XOperator;
 public final class NonDeterministicConstructionsPortfolio<A extends EmersonLeiAcceptance>
   extends AbstractPortfolio<A> {
 
+  /**
+   * Creates a portfolio that only returns automata with an allowed acceptance condition.
+   *
+   * @param acceptance
+   *     the class of the acceptance conditions the portfolio may return, e.g. {@code
+   *     BuchiAcceptance.class}
+   */
   public NonDeterministicConstructionsPortfolio(Class<A> acceptance) {
     super(acceptance);
   }
 
-  @Override
+  /**
+   * Returns the automaton of the construction that suits the formula, if there is one.
+   *
+   * <p>The constructions are tried in a fixed order, and one is only used when its acceptance
+   * condition is allowed by the bound of this portfolio and the formula lies in the fragment it
+   * requires: the safety construction, the co-safety construction, the GF-co-safety construction
+   * applied to the conjuncts of the formula, and the FG-safety construction. A formula that starts
+   * with next operators is handed to the same procedure without them and the automaton is delayed
+   * by {@link GenericConstructions#delay}.
+   *
+   * @param formula
+   *     the formula to translate
+   * @return an automaton accepting the models of {@code formula}, or an empty optional if no
+   *     construction applies to it
+   */
   public Optional<Automaton<?, ? extends A>> apply(LabelledFormula formula) {
     if (isAllowed(AllAcceptance.class)
       && SyntacticFragments.isSafety(formula.formula())) {
@@ -92,18 +113,49 @@ public final class NonDeterministicConstructionsPortfolio<A extends EmersonLeiAc
     return Optional.empty();
   }
 
+  /**
+   * Returns the non-deterministic Büchi automaton for a co-safety formula.
+   *
+   * <p>The factories of the automaton are taken from {@link FactorySupplier#defaultSupplier()}.
+   *
+   * @param formula
+   *     the co-safety formula to translate
+   * @return the automaton of {@link NonDeterministicConstructions.CoSafety} for {@code formula}
+   */
   public static Automaton<Formula, BuchiAcceptance> coSafety(
     LabelledFormula formula) {
     var factories = FactorySupplier.defaultSupplier().getFactories(formula.atomicPropositions());
     return NonDeterministicConstructions.CoSafety.of(factories, formula.formula());
   }
 
+  /**
+   * Returns the non-deterministic automaton with trivial acceptance for a safety formula.
+   *
+   * <p>The factories of the automaton are taken from {@link FactorySupplier#defaultSupplier()}.
+   *
+   * @param formula
+   *     the safety formula to translate
+   * @return the automaton of {@link NonDeterministicConstructions.Safety} for {@code formula}
+   */
   public static Automaton<Formula, AllAcceptance> safety(
     LabelledFormula formula) {
     var factories = FactorySupplier.defaultSupplier().getFactories(formula.atomicPropositions());
     return NonDeterministicConstructions.Safety.of(factories, formula.formula());
   }
 
+  /**
+   * Returns the non-deterministic automaton for the sum of the conjuncts of a formula.
+   *
+   * <p>The factories of the automaton are taken from {@link FactorySupplier#defaultSupplier()}.
+   *
+   * @param formula
+   *     the formula whose conjuncts become the summands, or the formula itself if it is not a
+   *     conjunction
+   * @param generalized
+   *     whether the single-step conjuncts are pulled out of the summands
+   * @return the automaton of {@link NonDeterministicConstructions.GfCoSafety} for the conjuncts of
+   *     {@code formula}
+   */
   public static Automaton<RoundRobinState<Formula>, GeneralizedBuchiAcceptance> gfCoSafety(
     LabelledFormula formula, boolean generalized) {
     var factories = FactorySupplier.defaultSupplier().getFactories(formula.atomicPropositions());
@@ -113,6 +165,15 @@ public final class NonDeterministicConstructionsPortfolio<A extends EmersonLeiAc
     return NonDeterministicConstructions.GfCoSafety.of(factories, formulas, generalized);
   }
 
+  /**
+   * Returns the non-deterministic Büchi automaton for an FG-safety formula.
+   *
+   * <p>The factories of the automaton are taken from {@link FactorySupplier#defaultSupplier()}.
+   *
+   * @param formula
+   *     the FG-safety formula to translate
+   * @return the automaton of {@link NonDeterministicConstructions.FgSafety} for {@code formula}
+   */
   public static Automaton<Formula, BuchiAcceptance> fgSafety(
     LabelledFormula formula) {
     var factories = FactorySupplier.defaultSupplier().getFactories(formula.atomicPropositions());

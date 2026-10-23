@@ -236,10 +236,11 @@ public final class DeterministicConstructions {
   }
 
   /**
-   * Deterministic co-Büchi automaton for a co-safety formula.
+   * Deterministic Büchi automaton for a co-safety formula.
    *
-   * <p>Accepting states are the classes implying {@code true}: a run is rejecting as soon as it
-   * reaches one, so the automaton accepts exactly the words with a good prefix.
+   * <p>The only accepting state is the class implying {@code true}, and that class is a sink: a run
+   * accepts exactly the words that reach a good prefix of the formula and then stay in it. The sink
+   * for {@code false} is omitted, so a run that violates the formula gets stuck instead.
    */
   public static final class CoSafety extends Looping<BuchiAcceptance> {
 
@@ -247,6 +248,21 @@ public final class DeterministicConstructions {
       super(factories, formula, BuchiAcceptance.INSTANCE);
     }
 
+    /**
+     * Creates the deterministic Büchi automaton for a co-safety formula.
+     *
+     * <p>The formula is simplified before its initial class is created, and the operands of its
+     * {@code G} and {@code F} operators that occur only once are merged. The states are explored
+     * lazily.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     * @param formula
+     *     the co-safety formula to translate
+     * @return a freshly created automaton accepting the models of {@code formula}
+     * @throws IllegalArgumentException
+     *     if {@code formula} is not a co-safety formula
+     */
     public static CoSafety of(Factories factories, Formula formula) {
       checkArgument(isCoSafety(formula), formula);
       return new CoSafety(factories, normalise(formula));
@@ -277,10 +293,41 @@ public final class DeterministicConstructions {
       super(factories, formula, AllAcceptance.INSTANCE);
     }
 
+    /**
+     * Creates the deterministic automaton with trivial acceptance for a safety formula.
+     *
+     * <p>Shorthand for {@link #of(Factories, Formula, boolean)} with {@code normalise} set to
+     * {@code true}.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     * @param formula
+     *     the safety formula to translate
+     * @return a freshly created automaton accepting the models of {@code formula}
+     * @throws IllegalArgumentException
+     *     if {@code formula} is not a safety formula
+     */
     public static Safety of(Factories factories, Formula formula) {
       return of(factories, formula, true);
     }
 
+    /**
+     * Creates the deterministic automaton with trivial acceptance for a safety formula.
+     *
+     * <p>Every state is accepting and the sink for {@code false} is omitted, so a word is accepted
+     * if the run over it never gets stuck. The states are explored lazily.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     * @param formula
+     *     the safety formula to translate
+     * @param normalise
+     *     whether to simplify the formula and to merge the operands of its singly occurring {@code
+     *     G} and {@code F} operators
+     * @return a freshly created automaton accepting the models of {@code formula}
+     * @throws IllegalArgumentException
+     *     if {@code formula} is not a safety formula
+     */
     public static Safety of(Factories factories, Formula formula, boolean normalise) {
       checkArgument(isSafety(formula), formula);
       return new Safety(factories, normalise ? normalise(formula) : formula);
@@ -293,6 +340,17 @@ public final class DeterministicConstructions {
     }
 
     // TODO: this method violates the assumption of AbstractCachedStatesAutomaton
+    /**
+     * Returns the initial state of this automaton conjoined with the given remainder.
+     *
+     * <p>The resulting class is not a state of this automaton: it is neither cached by it nor
+     * reported as an initial state.
+     *
+     * @param remainder
+     *     the class that the run additionally has to satisfy
+     * @return the conjunction of the initial state of this automaton and the unfolded {@code
+     *     remainder}
+     */
     public EquivalenceClass onlyInitialStateWithRemainder(EquivalenceClass remainder) {
       return initialState().and(initialStateInternal(remainder));
     }
@@ -306,11 +364,32 @@ public final class DeterministicConstructions {
    */
   public static final class Tracking extends Base<EquivalenceClass, AllAcceptance> {
 
+    /**
+     * Creates the tracking automaton over the propositions of {@code factories}.
+     *
+     * <p>The automaton starts in the class implying {@code true} and imposes no acceptance
+     * condition on its runs, which makes it a component for constructions that have to follow a
+     * formula without constraining it; {@link #asInitialState(Formula)} starts such a run from a
+     * given formula.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     */
     public Tracking(Factories factories) {
       super(factories, factories.eqFactory.of(BooleanConstant.TRUE), AllAcceptance.INSTANCE);
     }
 
     // TODO: this method violates the assumption of AbstractCachedStatesAutomaton
+    /**
+     * Returns the state this automaton starts in when it is to follow the given formula.
+     *
+     * <p>The class of the formula is unfolded once, and a class implying {@code true} or {@code
+     * false} is replaced by the corresponding constant so that the states remain canonical.
+     *
+     * @param state
+     *     the formula the run has to satisfy
+     * @return the unfolded class of {@code state}, canonicalised for the two constants
+     */
     public EquivalenceClass asInitialState(Formula state) {
       var initialState = factory.of(state).unfold();
 
@@ -323,6 +402,17 @@ public final class DeterministicConstructions {
       return initialState;
     }
 
+    /**
+     * Returns the tree of the successors of a class under every valuation.
+     *
+     * <p>Every leaf holds the unfolded result of the temporal step, replaced by the constant {@code
+     * true} or {@code false} where the step implies one of them. Unlike {@link
+     * #edgeTreeImpl(EquivalenceClass)}, the leaves are classes rather than edges.
+     *
+     * @param clazz
+     *     the class to step from
+     * @return the tree of the successor classes of {@code clazz}
+     */
     public MtBdd<EquivalenceClass> successorTree(EquivalenceClass clazz) {
       return clazz.temporalStepTree().map(x -> transformSet(x, y -> {
         var yUnfold = y.unfold();
@@ -380,6 +470,27 @@ public final class DeterministicConstructions {
       this.initialStatesSuccessorTree = tree;
     }
 
+    /**
+     * Creates the deterministic automaton for a set of GF-co-safety formulas, accepting their
+     * conjunction.
+     *
+     * <p>The formulas become the summands of an alternating cycle that the automaton advances in
+     * the order recorded by {@link RoundRobinState}, and it accepts once every summand has been
+     * satisfied; with {@code generalized} set, the conjuncts lying in {@link
+     * SyntacticFragment#SINGLE_STEP} are handled by a common tree of single-step obligations and
+     * each of them adds one Büchi set to the acceptance condition. The initial state is obtained by
+     * performing one step over the empty valuation, which avoids an unreachable initial state.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     * @param formulas
+     *     the formulas to conjoin, all of which have to be GF-co-safety formulas
+     * @param generalized
+     *     whether the single-step conjuncts are pulled out of the summands
+     * @return a complete automaton accepting the models of the conjunction of {@code formulas}
+     * @throws IllegalArgumentException
+     *     if {@code formulas} is empty or contains a formula that is not a GF-co-safety formula
+     */
     public static GfCoSafety of(Factories factories, Set<? extends Formula> formulas,
         boolean generalized) {
 
@@ -520,10 +631,45 @@ public final class DeterministicConstructions {
       this.complete = complete;
     }
 
+    /**
+     * Creates the deterministic co-Büchi automaton for a co-safety-safety formula.
+     *
+     * <p>Shorthand for {@link #of(Factories, Formula, boolean, boolean)} with both switches turned
+     * off.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     * @param formula
+     *     the co-safety-safety formula to translate
+     * @return a freshly created automaton accepting the models of {@code formula}
+     * @throws IllegalArgumentException
+     *     if {@code formula} is not a co-safety-safety formula
+     */
     public static CoSafetySafety of(Factories factories, Formula formula) {
       return of(factories, formula, false, false);
     }
 
+    /**
+     * Creates the deterministic co-Büchi automaton for a co-safety-safety formula.
+     *
+     * <p>The initial state pairs the unfolding of the formula with the obligations the acceptance
+     * condition follows, unless that unfolding is already blocked for one of the components, in
+     * which case the initial state is suspended from the start.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     * @param formula
+     *     the co-safety-safety formula to translate
+     * @param complete
+     *     whether to keep a rejecting sink for the classes implying {@code false} instead of
+     *     omitting the edges into them
+     * @param deactivateSuspensionCheckOnInitialFormula
+     *     whether to derive the blocking obligations from {@code true} instead of from the formula,
+     *     which leaves only the obligations the fragment imposes on every class
+     * @return a freshly created automaton accepting the models of {@code formula}
+     * @throws IllegalArgumentException
+     *     if {@code formula} is not a co-safety-safety formula
+     */
     public static CoSafetySafety of(Factories factories, Formula formula, boolean complete,
         boolean deactivateSuspensionCheckOnInitialFormula) {
       checkArgument(SyntacticFragments.isCoSafetySafety(formula));
@@ -647,11 +793,32 @@ public final class DeterministicConstructions {
 
     public abstract EquivalenceClass accepting();
 
+    /**
+     * Creates a suspended state with the given obligations.
+     *
+     * @param all
+     *     the obligations that are still active
+     * @return a state carrying {@code all} and no fulfilled obligations
+     */
     public static BreakpointStateAccepting of(EquivalenceClass all) {
       return new AutoValue_DeterministicConstructions_BreakpointStateAccepting(
           all, all.factory().of(true));
     }
 
+    /**
+     * Creates a state with the given obligations.
+     *
+     * <p>A state whose active obligations are {@code true} has nothing left to do and is therefore
+     * suspended, which this factory expresses by dropping the fulfilled obligations.
+     *
+     * @param all
+     *     the obligations that are still active
+     * @param accepting
+     *     the obligations whose fulfilment the acceptance condition follows
+     * @return a state carrying {@code all} and {@code accepting}
+     * @throws IllegalArgumentException
+     *     if {@code all} is {@code true} while {@code accepting} is not
+     */
     public static BreakpointStateAccepting of(EquivalenceClass all, EquivalenceClass accepting) {
       if (all.isTrue()) {
         checkArgument(accepting.isTrue());
@@ -662,6 +829,12 @@ public final class DeterministicConstructions {
       return new AutoValue_DeterministicConstructions_BreakpointStateAccepting(all, accepting);
     }
 
+    /**
+     * Returns this state with the fulfilled obligations forgotten.
+     *
+     * @return this state if it is already suspended, and otherwise a suspended state carrying the
+     *     same active obligations
+     */
     public final BreakpointStateAccepting suspend() {
       return accepting().isTrue() ? this : of(all());
     }
@@ -681,6 +854,10 @@ public final class DeterministicConstructions {
    */
   public static final class SafetyCoSafety extends Base<BreakpointStateRejecting, BuchiAcceptance> {
 
+    /**
+     * The check that decides which classes may extend an obligation of one of the two components,
+     * and that therefore prunes the states of this automaton.
+     */
     public final SuspensionCheck suspensionCheck;
     private final boolean complete;
 
@@ -695,16 +872,62 @@ public final class DeterministicConstructions {
       this.complete = complete;
     }
 
+    /**
+     * Creates the deterministic Büchi automaton for a safety-co-safety formula.
+     *
+     * <p>The factories of the automaton are taken from {@link FactorySupplier#defaultSupplier()}.
+     *
+     * @param formula
+     *     the safety-co-safety formula to translate
+     * @return a freshly created automaton accepting the models of {@code formula}
+     * @throws IllegalArgumentException
+     *     if {@code formula} is not a safety-co-safety formula
+     */
     public static SafetyCoSafety of(LabelledFormula formula) {
       return of(
           FactorySupplier.defaultSupplier().getFactories(formula.atomicPropositions()),
           formula.formula());
     }
 
+    /**
+     * Creates the deterministic Büchi automaton for a safety-co-safety formula.
+     *
+     * <p>Shorthand for {@link #of(Factories, Formula, boolean, boolean)} with both switches turned
+     * off.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     * @param formula
+     *     the safety-co-safety formula to translate
+     * @return a freshly created automaton accepting the models of {@code formula}
+     * @throws IllegalArgumentException
+     *     if {@code formula} is not a safety-co-safety formula
+     */
     public static SafetyCoSafety of(Factories factories, Formula formula) {
       return of(factories, formula, false, false);
     }
 
+    /**
+     * Creates the deterministic Büchi automaton for a safety-co-safety formula.
+     *
+     * <p>The initial state pairs the unfolding of the formula with the obligations that have
+     * already been violated, unless that unfolding is already blocked for one of the components, in
+     * which case the initial state is suspended from the start.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     * @param formula
+     *     the safety-co-safety formula to translate
+     * @param complete
+     *     whether to keep a sink for the classes implying {@code false} instead of omitting the
+     *     edges into them
+     * @param deactivateSuspensionCheckOnInitialFormula
+     *     whether to derive the blocking obligations from {@code true} instead of from the formula,
+     *     which leaves only the obligations the fragment imposes on every class
+     * @return a freshly created automaton accepting the models of {@code formula}
+     * @throws IllegalArgumentException
+     *     if {@code formula} is not a safety-co-safety formula
+     */
     public static SafetyCoSafety of(Factories factories, Formula formula, boolean complete,
         boolean deactivateSuspensionCheckOnInitialFormula) {
 
@@ -720,6 +943,17 @@ public final class DeterministicConstructions {
     }
 
     // TODO: this method violates the assumption of AbstractCachedStatesAutomaton
+    /**
+     * Returns the state the automaton starts in when it is to follow the given formula.
+     *
+     * <p>The resulting state is not a state of this automaton: it is neither cached by it nor
+     * reported as an initial state.
+     *
+     * @param formula
+     *     the formula the run has to satisfy
+     * @return the breakpoint state of the class of {@code formula}, suspended if that class is
+     *     blocked
+     */
     public BreakpointStateRejecting initialState(Formula formula) {
       return initialState(factory.of(formula), suspensionCheck);
     }
@@ -851,11 +1085,32 @@ public final class DeterministicConstructions {
 
     public abstract EquivalenceClass rejecting();
 
+    /**
+     * Creates a suspended state with the given obligations.
+     *
+     * @param all
+     *     the obligations that are still active
+     * @return a state carrying {@code all} and no violated obligations
+     */
     public static BreakpointStateRejecting of(EquivalenceClass all) {
       return new AutoValue_DeterministicConstructions_BreakpointStateRejecting(
           all, all.factory().of(false));
     }
 
+    /**
+     * Creates a state with the given obligations.
+     *
+     * <p>A state whose active obligations are {@code false} cannot be satisfied any more and is
+     * therefore suspended, which this factory expresses by dropping the violated obligations.
+     *
+     * @param all
+     *     the obligations that are still active
+     * @param rejecting
+     *     the obligations that have already been violated
+     * @return a state carrying {@code all} and {@code rejecting}
+     * @throws IllegalArgumentException
+     *     if {@code all} is {@code false} while {@code rejecting} is not
+     */
     public static BreakpointStateRejecting of(EquivalenceClass all, EquivalenceClass rejecting) {
       if (all.isFalse()) {
         checkArgument(rejecting.isFalse());
@@ -866,10 +1121,21 @@ public final class DeterministicConstructions {
       return new AutoValue_DeterministicConstructions_BreakpointStateRejecting(all, rejecting);
     }
 
+    /**
+     * Returns whether this state has forgotten its violated obligations.
+     *
+     * @return true if the violated obligations of this state are {@code false}
+     */
     public final boolean isSuspended() {
       return rejecting().factory().of(false).equals(rejecting());
     }
 
+    /**
+     * Returns this state with the violated obligations forgotten.
+     *
+     * @return this state if it is already suspended, and otherwise a suspended state carrying the
+     *     same active obligations
+     */
     public final BreakpointStateRejecting suspend() {
       return rejecting().factory().of(false).equals(rejecting()) ? this : of(all());
     }
@@ -903,24 +1169,65 @@ public final class DeterministicConstructions {
       blockingSafety = Set.copyOf(BlockingElements.blockingSafetyFormulas(formulaClass));
     }
 
+    /**
+     * Returns whether a class may not extend an obligation of any of the components.
+     *
+     * @param clazz
+     *     the class to check, which is assumed to be unfolded
+     * @return true if the class is blocked by the transient, the co-safety, or the safety component
+     */
     public boolean isBlocked(EquivalenceClass clazz) {
       return isBlockedByTransient(clazz)
           || isBlockedByCoSafety(clazz)
           || isBlockedBySafety(clazz);
     }
 
+    /**
+     * Returns whether a class may not extend an obligation of the co-safety component.
+     *
+     * <p>This is the case if the class mentions one of the blocking obligations of the initial
+     * formula, or if all of its successors that stay in the same strongly connected component are
+     * blocked by a co-safety obligation. The answer is remembered for every class this check was
+     * asked about.
+     *
+     * @param clazz
+     *     the class to check, which is assumed to be unfolded
+     * @return true if the class is blocked by the co-safety component
+     */
     public boolean isBlockedByCoSafety(EquivalenceClass clazz) {
       return coSafetyBlocked.computeIfAbsent(clazz,
           x -> !Collections.disjoint(x.temporalOperators(true), blockingCoSafety)
               || BlockingElements.isBlockedByCoSafety(x));
     }
 
+    /**
+     * Returns whether a class may not extend an obligation of the safety component.
+     *
+     * <p>This is the case if the class mentions one of the blocking obligations of the initial
+     * formula, or if all of its successors that stay in the same strongly connected component are
+     * blocked by a safety obligation. The answer is remembered for every class this check was asked
+     * about.
+     *
+     * @param clazz
+     *     the class to check, which is assumed to be unfolded
+     * @return true if the class is blocked by the safety component
+     */
     public boolean isBlockedBySafety(EquivalenceClass clazz) {
       return safetyBlocked.computeIfAbsent(clazz,
           x -> !Collections.disjoint(x.temporalOperators(true), blockingSafety)
               || BlockingElements.isBlockedBySafety(x));
     }
 
+    /**
+     * Returns whether a class may not extend an obligation because it cannot be revisited.
+     *
+     * <p>This is the case if every successor of the class leaves its strongly connected component.
+     * The answer is remembered for every class this check was asked about.
+     *
+     * @param clazz
+     *     the class to check, which is assumed to be unfolded
+     * @return true if the class is blocked by the transient component
+     */
     public boolean isBlockedByTransient(EquivalenceClass clazz) {
       return transientBlocked.computeIfAbsent(clazz, BlockingElements::isBlockedByTransient);
     }
@@ -956,12 +1263,46 @@ public final class DeterministicConstructions {
       this.profilesCache = profilesCache;
     }
 
+    /**
+     * Creates the round-robin co-safety-safety automaton for a formula.
+     *
+     * <p>The factories of the automaton are taken from {@link FactorySupplier#defaultSupplier()}
+     * and use the separate encoding of the atomic propositions, which this construction requires.
+     *
+     * @param labelledFormula
+     *     the co-safety-safety formula to translate
+     * @return a freshly created automaton accepting the models of {@code labelledFormula}
+     * @throws IllegalArgumentException
+     *     if the formula is not a co-safety-safety formula
+     */
     public static CoSafetySafetyRoundRobin of(LabelledFormula labelledFormula) {
       var factories = FactorySupplier.defaultSupplier().getFactories(
           labelledFormula.atomicPropositions(), AP_SEPARATE);
       return of(factories, labelledFormula.formula(), false, false);
     }
 
+    /**
+     * Creates the round-robin co-safety-safety automaton for a formula.
+     *
+     * <p>Unlike {@link CoSafetySafety}, this construction keeps the obligations of both components
+     * in a single class and advances them in the order of the profile of pending operators, so it
+     * does not normalise the formula.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     * @param formula
+     *     the co-safety-safety formula to translate
+     * @param complete
+     *     whether to keep a rejecting sink for the classes implying {@code false} instead of
+     *     omitting the edges into them
+     * @param deactivateSuspensionCheckOnInitialFormula
+     *     whether to derive the blocking obligations from {@code true} instead of from the formula,
+     *     which leaves only the obligations the fragment imposes on every class
+     * @return a freshly created automaton accepting the models of {@code formula}
+     * @throws IllegalArgumentException
+     *     if the factories do not use the separate encoding of the atomic propositions, or if
+     *     {@code formula} is not a co-safety-safety formula
+     */
     public static CoSafetySafetyRoundRobin of(
         Factories factories, Formula formula,
         boolean complete, boolean deactivateSuspensionCheckOnInitialFormula) {
@@ -1336,6 +1677,12 @@ public final class DeterministicConstructions {
           all, accepting, Set.copyOf(profile));
     }
 
+    /**
+     * Returns this state with the fulfilled obligations and the pending profile forgotten.
+     *
+     * @return this state if it is already suspended, and otherwise a suspended state carrying the
+     *     same active obligations
+     */
     public final BreakpointStateAcceptingRoundRobin suspend() {
       return accepting().isTrue() ? this : of(all());
     }
@@ -1377,12 +1724,46 @@ public final class DeterministicConstructions {
       this.profilesCache = profilesCache;
     }
 
+    /**
+     * Creates the round-robin safety-co-safety automaton for a formula.
+     *
+     * <p>The factories of the automaton are taken from {@link FactorySupplier#defaultSupplier()}
+     * and use the separate encoding of the atomic propositions, which this construction requires.
+     *
+     * @param labelledFormula
+     *     the safety-co-safety formula to translate
+     * @return a freshly created automaton accepting the models of {@code labelledFormula}
+     * @throws IllegalArgumentException
+     *     if the formula is not a safety-co-safety formula
+     */
     public static SafetyCoSafetyRoundRobin of(LabelledFormula labelledFormula) {
       var factories = FactorySupplier.defaultSupplier().getFactories(
           labelledFormula.atomicPropositions(), AP_SEPARATE);
       return of(factories, labelledFormula.formula(), false, false);
     }
 
+    /**
+     * Creates the round-robin safety-co-safety automaton for a formula.
+     *
+     * <p>Unlike {@link SafetyCoSafety}, this construction keeps the obligations of both components
+     * in a single class and advances them in the order of the profile of pending operators, so it
+     * does not normalise the formula.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     * @param formula
+     *     the safety-co-safety formula to translate
+     * @param complete
+     *     whether to keep a sink for the classes implying {@code false} instead of omitting the
+     *     edges into them
+     * @param deactivateSuspensionCheckOnInitialFormula
+     *     whether to derive the blocking obligations from {@code true} instead of from the formula,
+     *     which leaves only the obligations the fragment imposes on every class
+     * @return a freshly created automaton accepting the models of {@code formula}
+     * @throws IllegalArgumentException
+     *     if the factories do not use the separate encoding of the atomic propositions, or if
+     *     {@code formula} is not a safety-co-safety formula
+     */
     public static SafetyCoSafetyRoundRobin of(
         Factories factories, Formula formula,
         boolean complete, boolean deactivateSuspensionCheckOnInitialFormula) {
@@ -1761,6 +2142,12 @@ public final class DeterministicConstructions {
           all, rejecting, Set.copyOf(profile));
     }
 
+    /**
+     * Returns this state with the violated obligations and the pending profile forgotten.
+     *
+     * @return this state if it is already suspended, and otherwise a suspended state carrying the
+     *     same active obligations
+     */
     public final BreakpointStateRejectingRoundRobin suspend() {
       return rejecting().isFalse() ? this : of(all());
     }

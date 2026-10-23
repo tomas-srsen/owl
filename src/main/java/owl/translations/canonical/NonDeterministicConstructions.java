@@ -306,7 +306,11 @@ public final class NonDeterministicConstructions {
   }
 
   /**
-   * Non-deterministic co-Büchi automaton for a co-safety formula, accepting via the good prefixes.
+   * Non-deterministic Büchi automaton for a co-safety formula, accepting via the good prefixes.
+   *
+   * <p>The only accepting transitions are the ones reaching the clause {@code true}, which carry
+   * the accepting index {@code 0}; a run that never reaches a good prefix therefore visits it only
+   * finitely often.
    */
   public static final class CoSafety extends NonLooping<BuchiAcceptance> {
 
@@ -314,6 +318,17 @@ public final class NonDeterministicConstructions {
       super(factories, formula, BuchiAcceptance.INSTANCE);
     }
 
+    /**
+     * Creates the non-deterministic Büchi automaton for a co-safety formula.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     * @param formula
+     *     the co-safety formula to translate
+     * @return a freshly created automaton accepting the models of {@code formula}
+     * @throws IllegalArgumentException
+     *     if {@code formula} is not a co-safety formula
+     */
     public static CoSafety of(Factories factories, Formula formula) {
       Preconditions.checkArgument(SyntacticFragments.isCoSafety(formula));
       return new CoSafety(factories, formula);
@@ -339,6 +354,17 @@ public final class NonDeterministicConstructions {
       this.initialFormula = formula;
     }
 
+    /**
+     * Creates the non-deterministic automaton with trivial acceptance for a safety formula.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     * @param formula
+     *     the safety formula to translate
+     * @return a freshly created automaton accepting the models of {@code formula}
+     * @throws IllegalArgumentException
+     *     if {@code formula} is not a safety formula
+     */
     public static Safety of(Factories factories, Formula formula) {
       Preconditions.checkArgument(SyntacticFragments.isSafety(formula));
       return new Safety(factories, formula);
@@ -350,6 +376,17 @@ public final class NonDeterministicConstructions {
     }
 
     // TODO: this method violates the assumption of AbstractCachedStatesAutomaton
+    /**
+     * Returns the initial states of this automaton conjoined with the given remainder.
+     *
+     * <p>The returned clauses are not states of this automaton: they are neither cached by it nor
+     * reported as its initial states.
+     *
+     * @param remainder
+     *     the formula that the run additionally has to satisfy
+     * @return one clause per disjunct of the conjunction of the initial formula of this automaton
+     *     and {@code remainder}
+     */
     public Set<Formula> initialStatesWithRemainder(Formula remainder) {
       return reducedDnf(factory.of(Conjunction.of(initialFormula, remainder)));
     }
@@ -361,6 +398,17 @@ public final class NonDeterministicConstructions {
    */
   public static final class Tracking extends NonLooping<AllAcceptance> {
 
+    /**
+     * Creates the tracking automaton following the given formula.
+     *
+     * <p>The automaton imposes no acceptance condition on its runs, which makes it a component for
+     * constructions that have to follow a formula without constraining it.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     * @param formula
+     *     the formula the runs of the automaton have to satisfy
+     */
     public Tracking(Factories factories, Formula formula) {
       super(factories, formula, AllAcceptance.INSTANCE);
     }
@@ -389,6 +437,20 @@ public final class NonDeterministicConstructions {
           = successorTreeInternal(initialState.operand(), Function.identity());
     }
 
+    /**
+     * Creates the non-deterministic Büchi automaton for an FG-safety formula.
+     *
+     * <p>The initial state is the formula itself, and every state reached from it is accepting, so
+     * a run accepts as soon as the safety obligation of the formula is satisfied.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     * @param formula
+     *     the FG-safety formula to translate
+     * @return a freshly created automaton accepting the models of {@code formula}
+     * @throws IllegalArgumentException
+     *     if {@code formula} is not an FG-safety formula
+     */
     public static FgSafety of(Factories factories, Formula formula) {
       Preconditions.checkArgument(SyntacticFragments.isFgSafety(formula));
       return new FgSafety(factories, (FOperator) formula);
@@ -429,6 +491,28 @@ public final class NonDeterministicConstructions {
       this.initialStatesSuccessorTree = tree;
     }
 
+    /**
+     * Creates the non-deterministic automaton for a set of GF-co-safety formulas, accepting their
+     * conjunction.
+     *
+     * <p>The formulas become the summands of an alternating cycle that the automaton advances in
+     * the order recorded by {@link RoundRobinState}, and it accepts once every summand has been
+     * satisfied; with {@code generalized} set, the conjuncts lying in {@link
+     * SyntacticFragment#SINGLE_STEP} are handled by a common tree of single-step obligations and
+     * each of them adds one Büchi set to the acceptance condition. The initial states are obtained
+     * by performing one step over the empty valuation, which avoids unreachable initial states.
+     *
+     * @param factories
+     *     the equivalence-class and valuation factories to build the automaton on
+     * @param formulas
+     *     the formulas to conjoin, all of which have to be GF-co-safety formulas
+     * @param generalized
+     *     whether the single-step conjuncts are pulled out of the summands
+     * @return a freshly created automaton accepting the models of the conjunction of {@code
+     *     formulas}
+     * @throws IllegalArgumentException
+     *     if {@code formulas} is empty or contains a formula that is not a GF-co-safety formula
+     */
     public static GfCoSafety of(Factories factories, Set<? extends Formula> formulas,
         boolean generalized) {
       Preconditions.checkArgument(!formulas.isEmpty());
