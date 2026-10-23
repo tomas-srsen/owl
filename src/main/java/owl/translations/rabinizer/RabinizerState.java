@@ -30,8 +30,18 @@ import owl.ltl.EquivalenceClass;
  */
 @AutoValue
 public abstract class RabinizerState {
+  /**
+   * Returns the state of the master automaton the monitors are paired with.
+   *
+   * @return the state of the master automaton
+   */
   public abstract EquivalenceClass masterState();
 
+  /**
+   * Returns the state of every monitor of the product.
+   *
+   * @return the states of the monitors
+   */
   public abstract List<MonitorState> monitorStates();
 
   static RabinizerState of(EquivalenceClass masterState, MonitorState[] monitorStates) {
@@ -42,13 +52,34 @@ public abstract class RabinizerState {
     return new AutoValue_RabinizerState(masterState, List.copyOf(monitorStates));
   }
 
+  /**
+   * Tests whether the given object is a state with the same components as this one.
+   *
+   * <p>AutoValue generates the implementation from the accessors of the state.
+   *
+   * @param object
+   *     the object to compare this state to
+   * @return true if {@code object} is a state equal to this one
+   */
   @Override
   public abstract boolean equals(Object object);
 
+  /**
+   * Returns the hash code AutoValue derives from the components compared by {@link
+   * #equals(Object)}, computed on the first call and stored afterwards.
+   *
+   * @return the hash code of this state
+   */
   @Memoized
   @Override
   public abstract int hashCode();
 
+  /**
+   * Prints the master state and the monitor states separated by {@code ::} and enclosed in double
+   * angle brackets.
+   *
+   * @return this state as a string
+   */
   @Override
   public String toString() {
     StringBuilder builder = new StringBuilder(50 * (1 + monitorStates().size()));

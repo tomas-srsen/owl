@@ -31,6 +31,12 @@ import owl.ltl.EquivalenceClass;
  */
 @AutoValue
 public abstract class MonitorState {
+  /**
+   * Returns the ranking of the monitored operand, ordered from the most recently produced
+   * equivalence class to the oldest one.
+   *
+   * @return the classes of the monitored ranking
+   */
   public abstract List<EquivalenceClass> formulaRanking();
 
   static MonitorState of(EquivalenceClass initialClass) {
@@ -41,13 +47,33 @@ public abstract class MonitorState {
     return new AutoValue_MonitorState(List.copyOf(ranking));
   }
 
+  /**
+   * Tests whether the given object is a state with the same components as this one.
+   *
+   * <p>AutoValue generates the implementation from the accessors of the state.
+   *
+   * @param object
+   *     the object to compare this state to
+   * @return true if {@code object} is a state equal to this one
+   */
   @Override
   public abstract boolean equals(Object object);
 
+  /**
+   * Returns the hash code AutoValue derives from the components compared by {@link
+   * #equals(Object)}, computed on the first call and stored afterwards.
+   *
+   * @return the hash code of this state
+   */
   @Memoized
   @Override
   public abstract int hashCode();
 
+  /**
+   * Prints the classes of the ranking separated by a vertical bar.
+   *
+   * @return this state as a string
+   */
   @Override
   public String toString() {
     return String.join("|", Iterables.transform(formulaRanking(), Object::toString));

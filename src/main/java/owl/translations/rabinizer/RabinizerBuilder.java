@@ -314,7 +314,7 @@ public final class RabinizerBuilder {
      * where Acc^G_r(psi) is the rabin pair of the corresponding monitor (R(psi, |G|)) with number
      * r(psi). Since the monitors are stored as min odd parity automata, these are all edges with
      * a) even priority less than or equal to r(psi) / 2 (fin) and b) odd priority equal to
-     * r(psi) / 2 + 1. Further, M^|G|_r is a co-Buchi condition on the master automaton edge,
+     * r(psi) / 2 + 1. Further, M^|G|_r is a co-Büchi condition on the master automaton edge,
      * requiring that finitely often the current master state may not be entailed by |G| and the
      * monitor states. */
     GeneralizedRabinAcceptance.Builder builder = new GeneralizedRabinAcceptance.Builder();
