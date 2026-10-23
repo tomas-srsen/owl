@@ -153,6 +153,15 @@ public final class AsymmetricEvaluatedFixpoints
     return new AsymmetricEvaluatedFixpoints(fixpoints, gSafety, gCoSafety, gfCoSafety, language);
   }
 
+  /**
+   * Compares two selections by the fixpoints they were built from, and then by their safety,
+   * co-safety and GF-co-safety parts in that order.
+   *
+   * @param that
+   *     the selection to compare this one to
+   * @return a negative value, zero or a positive value as this selection is smaller than, equal to
+   *     or greater than {@code that}
+   */
   @Override
   public int compareTo(AsymmetricEvaluatedFixpoints that) {
     int comparison = fixpoints.compareTo(that.fixpoints);
@@ -176,6 +185,16 @@ public final class AsymmetricEvaluatedFixpoints
     return Collections3.compare(gfCoSafety, that.gfCoSafety);
   }
 
+  /**
+   * Tests whether the given object was built from the same fixpoints and split into the same three
+   * parts.
+   *
+   * <p>The language of the selection follows from its parts and is not compared.
+   *
+   * @param o
+   *     the object to compare this selection to
+   * @return true if {@code o} is a selection equal to this one
+   */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -193,6 +212,11 @@ public final class AsymmetricEvaluatedFixpoints
         && gfCoSafety.equals(that.gfCoSafety);
   }
 
+  /**
+   * Returns the hash code derived from the components that {@link #equals(Object)} compares.
+   *
+   * @return the hash code of this selection
+   */
   @Override
   public int hashCode() {
     return Objects.hash(fixpoints, gSafety, gCoSafety, gfCoSafety);
@@ -220,6 +244,12 @@ public final class AsymmetricEvaluatedFixpoints
     return language;
   }
 
+  /**
+   * Prints the three parts of this selection as sorted sets, followed by the fixpoints it was built
+   * from, all in parentheses.
+   *
+   * @return this selection as a string
+   */
   @Override
   public String toString() {
     return String.format("(%s, %s, %s, %s)",

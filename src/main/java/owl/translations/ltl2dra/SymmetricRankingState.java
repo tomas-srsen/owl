@@ -45,8 +45,22 @@ public abstract class SymmetricRankingState
   @Override
   public abstract Map<Integer, EquivalenceClass> state();
 
+  /**
+   * The accepting-component states currently held in the ranking, indexed by the position of the
+   * initial-component state that was left when they were added and by the fixpoint selection they
+   * check.
+   *
+   * @return the ranking of this state as a table
+   */
   public abstract Table<Integer, SymmetricEvaluatedFixpoints, SymmetricProductState> table();
 
+  /**
+   * Returns the state over the given macro state with an empty ranking.
+   *
+   * @param state
+   *     the current state of the initial component
+   * @return a ranking state holding no accepting-component state
+   */
   public static SymmetricRankingState of(Map<Integer, EquivalenceClass> state) {
     return of(state, ImmutableTable.of());
   }
@@ -58,13 +72,33 @@ public abstract class SymmetricRankingState
     return new AutoValue_SymmetricRankingState(copiedState, copiedRanking);
   }
 
+  /**
+   * Tests whether the given object is a state with the same components.
+   *
+   * <p>AutoValue generates the implementation from the accessors of the state.
+   *
+   * @param object
+   *     the object to compare this state to
+   * @return true if {@code object} is a state equal to this one
+   */
   @Override
   public abstract boolean equals(Object object);
 
+  /**
+   * Returns the hash code AutoValue derives from the components compared by {@link
+   * #equals(Object)}, computed on the first call and stored afterwards.
+   *
+   * @return the hash code of this state
+   */
   @Memoized
   @Override
   public abstract int hashCode();
 
+  /**
+   * Prints the macro state and the ranking separated by {@code ::} and enclosed in vertical bars.
+   *
+   * @return this state as a string
+   */
   @Override
   public String toString() {
     return String.format("|%s :: %s|", state(), table());

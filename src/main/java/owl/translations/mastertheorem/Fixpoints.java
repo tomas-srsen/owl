@@ -107,11 +107,27 @@ public abstract class Fixpoints implements Comparable<Fixpoints> {
     return waitingFixpoints.isEmpty();
   }
 
+  /**
+   * Compares the union of the selected least and greatest fixpoints with {@link Formulas#compare(
+   * Set, Set)}: by size, then by the maximum height of their elements, and then element-wise.
+   *
+   * @param that
+   *     the selection to compare this one to
+   * @return a negative value, zero or a positive value as this selection is smaller than, equal to
+   *     or greater than {@code that}
+   */
   @Override
   public int compareTo(Fixpoints that) {
     return Formulas.compare((Set) this.fixpoints(), (Set) that.fixpoints());
   }
 
+  /**
+   * Tests whether the given object selects the same least and the same greatest fixpoints.
+   *
+   * @param o
+   *     the object to compare this selection to
+   * @return true if {@code o} selects the same fixpoints
+   */
   @Override
   public abstract boolean equals(Object o);
 
@@ -123,6 +139,12 @@ public abstract class Fixpoints implements Comparable<Fixpoints> {
     return Set.copyOf(Sets.union(leastFixpoints(), greatestFixpoints()));
   }
 
+  /**
+   * Returns the hash code AutoValue derives from the two selected sets of fixpoints, computed on
+   * the first call and stored afterwards.
+   *
+   * @return the hash code of this selection
+   */
   @Memoized
   @Override
   public abstract int hashCode();

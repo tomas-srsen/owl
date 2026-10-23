@@ -88,10 +88,22 @@ public class Rewriter {
     private final Set<ROperator> rOperators;
     private final Set<WOperator> wOperators;
 
+    /**
+     * Prepares the rewriter for the greatest fixpoints of the given selection.
+     *
+     * @param fixpoints
+     *     the selection whose greatest fixpoints are rewritten into co-safety formulas
+     */
     public ToCoSafety(Fixpoints fixpoints) {
       this(fixpoints.greatestFixpoints());
     }
 
+    /**
+     * Prepares the rewriter for the given greatest fixpoints.
+     *
+     * @param y
+     *     the fixpoints to rewrite into co-safety formulas
+     */
     public ToCoSafety(Iterable<? extends Fixpoint.GreatestFixpoint> y) {
       Set<GOperator> gOperators = new HashSet<>();
       Set<ROperator> rOperators = new HashSet<>();
@@ -217,10 +229,22 @@ public class Rewriter {
     private final Set<MOperator> mOperators;
     private final Set<UOperator> uOperators;
 
+    /**
+     * Prepares the rewriter for the least fixpoints of the given selection.
+     *
+     * @param fixpoints
+     *     the selection whose least fixpoints are rewritten into safety formulas
+     */
     public ToSafety(Fixpoints fixpoints) {
       this(fixpoints.leastFixpoints());
     }
 
+    /**
+     * Prepares the rewriter for the given least fixpoints.
+     *
+     * @param x
+     *     the fixpoints to rewrite into safety formulas
+     */
     public ToSafety(Iterable<? extends Fixpoint.LeastFixpoint> x) {
       Set<FOperator> fOperators = new HashSet<>();
       Set<MOperator> mOperators = new HashSet<>();

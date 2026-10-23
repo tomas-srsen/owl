@@ -44,13 +44,35 @@ public abstract class BreakpointState<S> {
     return new AutoValue_BreakpointState<>(i, Set.copyOf(m), Set.copyOf(n));
   }
 
+  /**
+   * Tests whether the given object is a breakpoint with the same tracked states and the same
+   * round-robin index.
+   *
+   * <p>AutoValue generates the implementation from the three package-private accessors of the
+   * state.
+   *
+   * @param object
+   *     the object to compare this breakpoint to
+   * @return true if {@code object} is a breakpoint equal to this one
+   */
   @Override
   public abstract boolean equals(Object object);
 
+  /**
+   * Returns the hash code AutoValue derives from the components compared by {@link
+   * #equals(Object)}, computed on the first call and stored afterwards.
+   *
+   * @return the hash code of this state
+   */
   @Memoized
   @Override
   public abstract int hashCode();
 
+  /**
+   * Prints the round-robin index and the two tracked sets in parentheses.
+   *
+   * @return this breakpoint as a string
+   */
   @Override
   public String toString() {
     return String.format("(%d, %s, %s)", ix(), mx(), nx());

@@ -228,6 +228,15 @@ public final class SymmetricEvaluatedFixpoints
     return fixpointsSet;
   }
 
+  /**
+   * Compares two selections by the size of their parts, putting the selections with a large
+   * infinitely-often part first and those with a large almost-always part later.
+   *
+   * @param that
+   *     the selection to compare this one to
+   * @return a negative value, zero or a positive value as this selection is smaller than, equal to
+   *     or greater than {@code that}
+   */
   @Override
   public int compareTo(SymmetricEvaluatedFixpoints that) {
     // Order fixpoints with large infinitelyOften components early.
@@ -248,6 +257,16 @@ public final class SymmetricEvaluatedFixpoints
     return this.fixpoints.compareTo(that.fixpoints);
   }
 
+  /**
+   * Tests whether the given object was built from the same fixpoints and split into the same two
+   * parts.
+   *
+   * <p>The language of the selection follows from its parts and is not compared.
+   *
+   * @param o
+   *     the object to compare this selection to
+   * @return true if {@code o} is a selection equal to this one
+   */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -264,6 +283,11 @@ public final class SymmetricEvaluatedFixpoints
         && infinitelyOften.equals(that.infinitelyOften);
   }
 
+  /**
+   * Returns the hash code derived from the components that {@link #equals(Object)} compares.
+   *
+   * @return the hash code of this selection
+   */
   @Override
   public int hashCode() {
     return Objects.hash(fixpoints, almostAlways, infinitelyOften);
@@ -295,6 +319,12 @@ public final class SymmetricEvaluatedFixpoints
     return language;
   }
 
+  /**
+   * Prints the almost-always part and the infinitely-often part of this selection in angle
+   * brackets.
+   *
+   * @return this selection as a string
+   */
   @Override
   public String toString() {
     return "<" + almostAlways + ", " + infinitelyOften + '>';
@@ -351,8 +381,15 @@ public final class SymmetricEvaluatedFixpoints
    */
   public static final class DeterministicAutomata {
 
+    /**
+     * The automaton recognizing the infinitely-often part of the selection, or {@code null} if the
+     * selection has no such part.
+     */
     @Nullable
     public final DeterministicConstructions.GfCoSafety gfCoSafetyAutomaton;
+    /**
+     * The automaton recognizing the almost-always part of the selection.
+     */
     public final DeterministicConstructions.Safety safetyAutomaton;
 
     private DeterministicAutomata(
@@ -368,8 +405,15 @@ public final class SymmetricEvaluatedFixpoints
    */
   public static final class NonDeterministicAutomata {
 
+    /**
+     * The automaton recognizing the infinitely-often part of the selection, or {@code null} if the
+     * selection has no such part.
+     */
     @Nullable
     public final NonDeterministicConstructions.GfCoSafety gfCoSafetyAutomaton;
+    /**
+     * The automaton recognizing the almost-always part of the selection.
+     */
     public final NonDeterministicConstructions.Safety safetyAutomaton;
 
     private NonDeterministicAutomata(
