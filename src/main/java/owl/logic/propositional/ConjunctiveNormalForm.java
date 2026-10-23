@@ -232,6 +232,11 @@ public final class ConjunctiveNormalForm<V> {
     }
   }
 
+  /**
+   * Prints the clauses and the variable mapping of this form under their names.
+   *
+   * @return this form as a string
+   */
   @Override
   public String toString() {
     return "ConjunctiveNormalForm{clauses=" + clauses

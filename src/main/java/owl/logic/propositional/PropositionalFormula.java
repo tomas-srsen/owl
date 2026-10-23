@@ -287,6 +287,14 @@ public sealed interface PropositionalFormula<T> {
    */
   void countVariables(Map<T, Integer> occurrences);
 
+  /**
+   * Renders this formula as a string, using the Unicode symbols for the operators and the
+   * constants.
+   *
+   * <p>This is {@link #toString(boolean)} with {@code utf8} set.
+   *
+   * @return a string representation of this formula
+   */
   @Override
   String toString();
 
@@ -328,7 +336,21 @@ public sealed interface PropositionalFormula<T> {
    * since an equivalence may depend on a variable in both ways at once.
    */
   enum Polarity {
-    POSITIVE, NEGATIVE, MIXED
+
+    /**
+     * The variable occurs in the formula unnegated only.
+     */
+    POSITIVE,
+
+    /**
+     * The variable occurs in the formula negated only.
+     */
+    NEGATIVE,
+
+    /**
+     * The variable occurs in the formula both negated and unnegated.
+     */
+    MIXED
   }
 
   /**
@@ -366,6 +388,18 @@ public sealed interface PropositionalFormula<T> {
                           PropositionalFormula<T> rightOperand)
       implements PropositionalFormula<T> {
 
+    /**
+     * Creates a formula satisfied exactly when both operands evaluate to the same value, resolving
+     * constants and equal operands.
+     *
+     * @param leftOperand
+     *     the left operand of the equivalence
+     * @param rightOperand
+     *     the right operand of the equivalence
+     * @return the other operand if one of them is the constant true, the negation of the other one
+     *     if one of them is the constant false, the constant true for two equal operands, and an
+     *     equivalence over them otherwise
+     */
     public static <T> PropositionalFormula<T> of(
         PropositionalFormula<T> leftOperand, PropositionalFormula<T> rightOperand) {
 
@@ -513,6 +547,17 @@ public sealed interface PropositionalFormula<T> {
       }
     }
 
+    /**
+     * Creates the conjunction of the two given operands, flattening nested conjunctions and
+     * yielding the constant false for a false operand.
+     *
+     * @param operand1
+     *     the first operand of the conjunction
+     * @param operand2
+     *     the second operand of the conjunction
+     * @return the constant false if an operand is the constant false, and a conjunction over the
+     *     operands otherwise
+     */
     public static <T> PropositionalFormula<T> of(
         PropositionalFormula<T> operand1,
         PropositionalFormula<T> operand2) {
@@ -520,6 +565,19 @@ public sealed interface PropositionalFormula<T> {
       return ofTrusted(new ArrayList<>(List.of(operand1, operand2)));
     }
 
+    /**
+     * Creates the conjunction of the three given operands, flattening nested conjunctions and
+     * yielding the constant false for a false operand.
+     *
+     * @param operand1
+     *     the first operand of the conjunction
+     * @param operand2
+     *     the second operand of the conjunction
+     * @param operand3
+     *     the third operand of the conjunction
+     * @return the constant false if an operand is the constant false, and a conjunction over the
+     *     operands otherwise
+     */
     public static <T> PropositionalFormula<T> of(
         PropositionalFormula<T> operand1,
         PropositionalFormula<T> operand2,
@@ -528,6 +586,15 @@ public sealed interface PropositionalFormula<T> {
       return ofTrusted(new ArrayList<>(List.of(operand1, operand2, operand3)));
     }
 
+    /**
+     * Creates the conjunction of the given operands, flattening nested conjunctions.
+     *
+     * @param conjuncts
+     *     the formulas to conjoin
+     * @return the constant false if an operand is the constant false, the constant true if no
+     *     operand is left, the single remaining operand if only one is left, and a conjunction over
+     *     the operands otherwise
+     */
     public static <T> PropositionalFormula<T>
     of(List<? extends PropositionalFormula<T>> conjuncts) {
 
@@ -729,6 +796,17 @@ public sealed interface PropositionalFormula<T> {
       }
     }
 
+    /**
+     * Creates the disjunction of the two given operands, flattening nested disjunctions and
+     * yielding the constant true for a true operand.
+     *
+     * @param operand1
+     *     the first operand of the disjunction
+     * @param operand2
+     *     the second operand of the disjunction
+     * @return the constant true if an operand is the constant true, and a disjunction over the
+     *     operands otherwise
+     */
     public static <T> PropositionalFormula<T> of(
         PropositionalFormula<T> operand1,
         PropositionalFormula<T> operand2) {
@@ -736,6 +814,19 @@ public sealed interface PropositionalFormula<T> {
       return ofTrusted(new ArrayList<>(List.of(operand1, operand2)));
     }
 
+    /**
+     * Creates the disjunction of the three given operands, flattening nested disjunctions and
+     * yielding the constant true for a true operand.
+     *
+     * @param operand1
+     *     the first operand of the disjunction
+     * @param operand2
+     *     the second operand of the disjunction
+     * @param operand3
+     *     the third operand of the disjunction
+     * @return the constant true if an operand is the constant true, and a disjunction over the
+     *     operands otherwise
+     */
     public static <T> PropositionalFormula<T> of(
         PropositionalFormula<T> operand1,
         PropositionalFormula<T> operand2,
@@ -744,6 +835,15 @@ public sealed interface PropositionalFormula<T> {
       return ofTrusted(new ArrayList<>(List.of(operand1, operand2, operand3)));
     }
 
+    /**
+     * Creates the disjunction of the given operands, flattening nested disjunctions.
+     *
+     * @param disjuncts
+     *     the formulas to disjoin
+     * @return the constant true if an operand is the constant true, the constant false if no
+     *     operand is left, the single remaining operand if only one is left, and a disjunction over
+     *     the operands otherwise
+     */
     public static <T> PropositionalFormula<T>
     of(List<? extends PropositionalFormula<T>> disjuncts) {
 
@@ -937,6 +1037,15 @@ public sealed interface PropositionalFormula<T> {
       Preconditions.checkArgument(!(operand instanceof Negation));
     }
 
+    /**
+     * Creates the negation of the given formula, resolving constants and collapsing a negation of a
+     * negation.
+     *
+     * @param operand
+     *     the formula to negate
+     * @return the opposite constant for a constant operand, the operand itself for a negation, and
+     *     a negation of {@code operand} otherwise
+     */
     public static <T> PropositionalFormula<T> of(PropositionalFormula<T> operand) {
       if (operand.isTrue()) {
         return falseConstant();
@@ -1053,6 +1162,15 @@ public sealed interface PropositionalFormula<T> {
       Objects.requireNonNull(variable);
     }
 
+    /**
+     * Creates the formula consisting of the single given variable.
+     *
+     * @param variable
+     *     the variable the formula consists of
+     * @return a formula satisfied exactly if an assignment contains {@code variable}
+     * @throws NullPointerException
+     *     if {@code variable} is {@code null}
+     */
     public static <T> Variable<T> of(T variable) {
       return new Variable<>(variable);
     }
