@@ -74,16 +74,39 @@ public sealed abstract class ImmutableBitSet
   private ImmutableBitSet() {
   }
 
+  /**
+   * Returns the empty set, which is a shared instance.
+   *
+   * @return the empty set
+   */
   public static ImmutableBitSet of() {
     return Small.SMALL_CACHE.get(0);
   }
 
+  /**
+   * Returns the set containing the given element.
+   *
+   * @param element
+   *     the single element of the returned set
+   * @return an immutable bit set containing exactly {@code element}
+   * @throws IllegalArgumentException
+   *     if {@code element} is negative
+   */
   public static ImmutableBitSet of(int element) {
     Preconditions.checkArgument(element >= 0);
     return element < Small.SMALL_CACHE_LIMIT ? Small.SMALL_CACHE.get(element + 1)
         : new Small(element);
   }
 
+  /**
+   * Returns the set containing the given elements.
+   *
+   * @param elements
+   *     the elements of the returned set
+   * @return an immutable bit set containing exactly the given elements
+   * @throws IllegalArgumentException
+   *     if two of the given elements are equal
+   */
   public static ImmutableBitSet of(int... elements) {
     BitSet builder = new BitSet();
 
@@ -95,6 +118,18 @@ public sealed abstract class ImmutableBitSet
     return Large.of(builder);
   }
 
+  /**
+   * Returns the set of all elements from {@code startInclusive} (inclusive) to {@code endExclusive}
+   * (exclusive).
+   *
+   * <p>The result is empty if {@code startInclusive} is not smaller than {@code endExclusive}.
+   *
+   * @param startInclusive
+   *     the smallest element of the returned set
+   * @param endExclusive
+   *     the first element not contained in the returned set
+   * @return an immutable bit set containing all integers in the given range
+   */
   public static ImmutableBitSet range(int startInclusive, int endExclusive) {
     if (startInclusive >= endExclusive) {
       return of();
@@ -107,6 +142,17 @@ public sealed abstract class ImmutableBitSet
     }
   }
 
+  /**
+   * Returns an immutable bit set containing the set bits of the given bit set.
+   *
+   * <p>The bits are copied, so later modifications of {@code bitSet} do not affect the result.
+   *
+   * @param bitSet
+   *     the bit set to copy
+   * @return an immutable bit set containing exactly the set bits of {@code bitSet}
+   * @throws NullPointerException
+   *     if {@code bitSet} is null
+   */
   public static ImmutableBitSet copyOf(BitSet bitSet) {
     switch (bitSet.cardinality()) {
       case 0:
@@ -131,6 +177,18 @@ public sealed abstract class ImmutableBitSet
     }
   }
 
+  /**
+   * Returns an immutable bit set containing the elements of the given collection, or the collection
+   * itself if it already is an {@code ImmutableBitSet}.
+   *
+   * <p>Repeated elements are ignored.
+   *
+   * @param collection
+   *     the collection of nonnegative integers to copy
+   * @return an immutable bit set containing exactly the elements of {@code collection}
+   * @throws NullPointerException
+   *     if {@code collection} or one of its elements is null
+   */
   public static ImmutableBitSet copyOf(Collection<Integer> collection) {
     if (collection instanceof ImmutableBitSet) {
       return (ImmutableBitSet) collection;
@@ -176,18 +234,20 @@ public sealed abstract class ImmutableBitSet
   /**
    * Returns the least element in this set strictly greater than the given element.
    *
-   * @param e the value to match
-   * @return the least element greater than {@code e}.
-   * @throws NoSuchElementException if there is no such element.
+   * @param e
+   *     the value to match
+   * @return an {@link java.util.OptionalInt} holding the least element greater than {@code e}, or
+   *     an empty one if there is no such element
    */
   public abstract OptionalInt higher(int e);
 
   /**
    * Returns the greatest element in this set strictly less than the given element.
    *
-   * @param e the value to match
-   * @return the greatest element less than {@code e}.
-   * @throws NoSuchElementException if there is no such element.
+   * @param e
+   *     the value to match
+   * @return an {@link java.util.OptionalInt} holding the greatest element less than {@code e}, or
+   *     an empty one if there is no such element
    */
   public abstract OptionalInt lower(int e);
 
@@ -284,16 +344,42 @@ public sealed abstract class ImmutableBitSet
    */
   public abstract BitSet copyInto(BitSet target);
 
+  /**
+   * Returns the union of this set with the given collection of elements, which is the same as
+   * {@link #union(ImmutableBitSet)} applied to a copy of {@code that}.
+   *
+   * @param that
+   *     the elements to add
+   * @return the union of both sets
+   */
   public final ImmutableBitSet union(Collection<Integer> that) {
     // TODO: optimise
     return union(ImmutableBitSet.copyOf(that));
   }
 
+  /**
+   * Returns the union of this set with the given bit set, which is the same as {@link
+   * #union(ImmutableBitSet)} applied to a copy of {@code that}.
+   *
+   * @param that
+   *     the elements to add
+   * @return the union of both sets
+   */
   public final ImmutableBitSet union(BitSet that) {
     // TODO: optimise
     return union(ImmutableBitSet.copyOf(that));
   }
 
+  /**
+   * Returns the union of this set with another one.
+   *
+   * <p>If one set contains the other, the larger one is returned, so the result may be identical to
+   * one of the operands.
+   *
+   * @param that
+   *     the set to take the union with
+   * @return the union of both sets
+   */
   public final ImmutableBitSet union(ImmutableBitSet that) {
     if (this.containsAll(that)) {
       return this;
@@ -314,16 +400,42 @@ public sealed abstract class ImmutableBitSet
     return copyOf(union);
   }
 
+  /**
+   * Returns the intersection of this set with the given collection of elements, which is the same
+   * as {@link #intersection(ImmutableBitSet)} applied to a copy of {@code that}.
+   *
+   * @param that
+   *     the elements to keep
+   * @return the intersection of both sets
+   */
   public final ImmutableBitSet intersection(Collection<Integer> that) {
     // TODO: optimise
     return intersection(ImmutableBitSet.copyOf(that));
   }
 
+  /**
+   * Returns the intersection of this set with the given bit set, which is the same as {@link
+   * #intersection(ImmutableBitSet)} applied to a copy of {@code that}.
+   *
+   * @param that
+   *     the elements to keep
+   * @return the intersection of both sets
+   */
   public final ImmutableBitSet intersection(BitSet that) {
     // TODO: optimise
     return intersection(ImmutableBitSet.copyOf(that));
   }
 
+  /**
+   * Returns the intersection of this set with another one.
+   *
+   * <p>If one set contains the other, the smaller one is returned, so the result may be identical
+   * to one of the operands.
+   *
+   * @param that
+   *     the set to intersect with
+   * @return the intersection of both sets
+   */
   public final ImmutableBitSet intersection(ImmutableBitSet that) {
     if (this.containsAll(that)) {
       return that;
@@ -344,6 +456,13 @@ public sealed abstract class ImmutableBitSet
     return copyOf(intersection);
   }
 
+  /**
+   * Tests whether this set and the given bit set have a common element.
+   *
+   * @param that
+   *     the bit set to test
+   * @return true if some element of this set is set in {@code that}
+   */
   public boolean intersects(BitSet that) {
     if (this.isEmpty()) {
       return false;
@@ -358,6 +477,14 @@ public sealed abstract class ImmutableBitSet
     }
   }
 
+  /**
+   * Tests whether this set and the given collection have a common element. A collection identical
+   * to this set always intersects with it.
+   *
+   * @param that
+   *     the collection to test
+   * @return true if some element of this set is contained in {@code that}
+   */
   public boolean intersects(Collection<Integer> that) {
     if (this.isEmpty()) {
       return false;

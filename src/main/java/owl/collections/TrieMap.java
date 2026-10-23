@@ -23,10 +23,16 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A trieMap maps sequences of keys to a value. Tries do no support 'null' keys and values.
+ * A trie map assigns a value to sequences of keys, which are organised element-wise in a trie so
+ * that prefix queries are cheap.
  *
- * @param <K> the key type.
- * @param <V> the value type.
+ * <p>Neither {@code null} keys nor {@code null} values are supported. {@link HashTrieMap} is the
+ * implementation provided by this package.
+ *
+ * @param <K>
+ *     the type of the elements of a key
+ * @param <V>
+ *     the type of the stored values
  */
 public interface TrieMap<K, V> extends Map<List<K>, V> {
 

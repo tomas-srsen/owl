@@ -49,18 +49,73 @@ public interface EquivalenceClassFactory {
    */
   EquivalenceClass of(Formula formula);
 
+  /**
+   * Returns the equivalence class containing the given Boolean constant.
+   *
+   * @param value
+   *     the truth value of the constant
+   * @return the equivalence class of {@code true} or of {@code false}
+   */
   default EquivalenceClass of(boolean value) {
     return of(BooleanConstant.of(value));
   }
 
+  /**
+   * Returns the equivalence class of the conjunction of the given classes; the conjunction of no
+   * classes is {@code true}.
+   *
+   * @param classes
+   *     the classes to conjoin
+   * @return the class of the conjunction over {@code classes}
+   * @throws IllegalArgumentException
+   *     if one of the classes was created by a different factory
+   */
   EquivalenceClass and(Collection<? extends EquivalenceClass> classes);
 
+  /**
+   * Returns the equivalence class of the disjunction of the given classes; the disjunction of no
+   * classes is {@code false}.
+   *
+   * @param classes
+   *     the classes to disjoin
+   * @return the class of the disjunction over {@code classes}
+   * @throws IllegalArgumentException
+   *     if one of the classes was created by a different factory
+   */
   EquivalenceClass or(Collection<? extends EquivalenceClass> classes);
 
+  /**
+   * Returns the encoding in which this factory represents the variables of the classes created by
+   * {@link #of(owl.ltl.Formula)}.
+   *
+   * @return the encoding used by default
+   */
   Encoding defaultEncoding();
 
+  /**
+   * Returns a factory whose classes use the given encoding by default.
+   *
+   * @param encoding
+   *     the encoding the returned factory should use by default
+   * @return a factory using {@code encoding} by default, which is this factory itself if it already
+   *     does
+   * @throws IllegalArgumentException
+   *     if the classes of this factory cannot be represented in {@code encoding}, which happens
+   *     when the requested encoding is coarser
+   */
   EquivalenceClassFactory withDefaultEncoding(Encoding encoding);
 
+  /**
+   * Specifies how the literals over the atomic propositions of an {@link EquivalenceClassFactory}
+   * are turned into propositional variables.
+   *
+   * <p>Only the polarity of an atomic proposition is treated differently: {@link #AP_COMBINED}
+   * represents an atomic proposition by a single variable and obtains the negated literal by
+   * complementing the diagram, whereas {@link #AP_SEPARATE} gives both polarities a variable of
+   * their own and can therefore no longer express that a literal and its negation exclude each
+   * other. A class using {@link #AP_SEPARATE} can be translated into {@link #AP_COMBINED} by {@link
+   * owl.ltl.EquivalenceClass#encode}, the converse is impossible.
+   */
   enum Encoding {
     /**
      * Encode only temporal operators separate from their negation.
@@ -73,5 +128,10 @@ public interface EquivalenceClassFactory {
     AP_SEPARATE
   }
 
+  /**
+   * Discards the caches of this factory that map formulas onto classes in order to release memory.
+   *
+   * <p>All classes handed out before remain valid, and so do the caches attached to them.
+   */
   void clearCaches();
 }

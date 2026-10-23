@@ -34,10 +34,16 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 
 /**
- * A TrieMap is a Map with sequences as keys that are organized in a Trie for value retrieval.
+ * A map whose keys are sequences, which are organised element-wise in a trie so that prefix queries
+ * are cheap.
  *
- * @param <K> List of K ist a key in this map.
- * @param <V> Values stored.
+ * <p>Neither {@code null} keys nor {@code null} values are supported. A value is stored at the node
+ * reached by its key, and removing a value never removes the nodes of its key.
+ *
+ * @param <K>
+ *     the type of the elements of a key
+ * @param <V>
+ *     the type of the stored values
  */
 public class HashTrieMap<K,V> extends AbstractMap<List<K>, V> implements TrieMap<K, V> {
 
@@ -50,6 +56,9 @@ public class HashTrieMap<K,V> extends AbstractMap<List<K>, V> implements TrieMap
   @Nullable
   private EntrySet cachedEntrySet;
 
+  /**
+   * Creates an empty trie map.
+   */
   public HashTrieMap() {
     cachedEntrySet = null;
     map = new HashMap<>();
@@ -83,6 +92,16 @@ public class HashTrieMap<K,V> extends AbstractMap<List<K>, V> implements TrieMap
     return Collections.unmodifiableMap(map);
   }
 
+  /**
+   * Returns the subtrie of the given prefix, creating all nodes that are still missing. The subtrie
+   * is a view, so changes to it affect this map and vice versa.
+   *
+   * @param prefix
+   *     the prefix of the keys collected by the returned subtrie
+   * @return the subtrie rooted at {@code prefix}
+   * @throws NullPointerException
+   *     if {@code prefix} or one of its elements is null
+   */
   @Override
   public HashTrieMap<K, V> subTrie(List<? extends K> prefix) {
     var subTrie = this;
@@ -118,6 +137,16 @@ public class HashTrieMap<K,V> extends AbstractMap<List<K>, V> implements TrieMap
 
   // Implement Map methods.
 
+  /**
+   * Tests whether a value is associated with the given key. Objects that are not a {@link List} are
+   * never contained in this map.
+   *
+   * @param key
+   *     the sequence to look up
+   * @return true if a value is associated with {@code key}
+   * @throws NullPointerException
+   *     if {@code key} is null
+   */
   @Override
   public boolean containsKey(Object key) {
     var subTrie = subTrieIfPresent(key);
@@ -139,6 +168,16 @@ public class HashTrieMap<K,V> extends AbstractMap<List<K>, V> implements TrieMap
     return false;
   }
 
+  /**
+   * Returns the value associated with the given key, or {@code null} if there is none. Objects that
+   * are not a {@link List} are treated as absent keys.
+   *
+   * @param key
+   *     the sequence to look up
+   * @return the value associated with {@code key}, or {@code null}
+   * @throws NullPointerException
+   *     if {@code key} is null
+   */
   @Override
   @Nullable
   public V get(Object key) {
@@ -146,6 +185,18 @@ public class HashTrieMap<K,V> extends AbstractMap<List<K>, V> implements TrieMap
     return subTrie == null ? null : subTrie.value;
   }
 
+  /**
+   * Associates the given value with the given key, creating all nodes of the key that are still
+   * missing.
+   *
+   * @param key
+   *     the sequence to store the value at
+   * @param value
+   *     the value to associate with {@code key}
+   * @return the value previously associated with {@code key}, or {@code null}
+   * @throws NullPointerException
+   *     if {@code key}, one of its elements, or {@code value} is null
+   */
   @Override
   public V put(List<K> key, V value) {
     var subTrie = subTrie(key);
@@ -154,6 +205,16 @@ public class HashTrieMap<K,V> extends AbstractMap<List<K>, V> implements TrieMap
     return oldValue;
   }
 
+  /**
+   * Dissociates the given key from its value. The nodes of the key remain in the trie, so only
+   * {@link #size()} and {@link #isEmpty()} change.
+   *
+   * @param key
+   *     the sequence to remove the value of
+   * @return the value previously associated with {@code key}, or {@code null}
+   * @throws NullPointerException
+   *     if {@code key} is null
+   */
   @Nullable
   @Override
   public V remove(Object key) {
@@ -168,17 +229,32 @@ public class HashTrieMap<K,V> extends AbstractMap<List<K>, V> implements TrieMap
     return oldValue;
   }
 
+  /**
+   * Removes the values stored in this trie and in all its subtries. The nodes of the trie remain,
+   * so only {@link #size()} and {@link #isEmpty()} change.
+   */
   @Override
   public void clear() {
     value = null;
     map.values().forEach(HashTrieMap::clear);
   }
 
+  /**
+   * Tests whether this trie and all its subtries store no value. The whole trie is traversed.
+   *
+   * @return true if no value is stored in this trie
+   */
   @Override
   public boolean isEmpty() {
     return value == null && map.values().stream().allMatch(TrieMap::isEmpty);
   }
 
+  /**
+   * Returns the number of values stored in this trie and in all its subtries, i.e., the number
+   * of keys of this map. The whole trie is traversed.
+   *
+   * @return the number of entries of this map
+   */
   @Override
   public int size() {
     int size = value == null ? 0 : 1;
@@ -190,6 +266,15 @@ public class HashTrieMap<K,V> extends AbstractMap<List<K>, V> implements TrieMap
     return size;
   }
 
+  /**
+   * Returns a view on the entries of this map and all its subtries, which is created once and then
+   * reused.
+   *
+   * <p>The key of an entry is a freshly constructed list, the empty list being the key of the value
+   * stored at this node itself.
+   *
+   * @return a view on the entries stored in this trie
+   */
   @Override
   public Set<Entry<List<K>, V>> entrySet() {
     if (cachedEntrySet == null) {

@@ -46,10 +46,21 @@ public class HashTrieSet<E> extends AbstractSet<List<E>> implements TrieSet<E> {
     this.map = internalMap;
   }
 
+  /**
+   * Creates an empty trie set.
+   */
   public HashTrieSet() {
     this.map = new HashTrieMap<>();
   }
 
+  /**
+   * Creates a trie set containing the given sequences.
+   *
+   * @param collection
+   *     the sequences to store
+   * @throws NullPointerException
+   *     if {@code collection} or one of its elements is null
+   */
   public HashTrieSet(Collection<? extends List<E>> collection) {
     this();
     collection.forEach(element -> map.put(element, PRESENT));
@@ -114,6 +125,16 @@ public class HashTrieSet<E> extends AbstractSet<List<E>> implements TrieSet<E> {
     return Maps.transformValues(map.subTries(), x -> new HashTrieSet<>((HashTrieMap<E, Object>) x));
   }
 
+  /**
+   * Returns the subtree of the given prefix, creating all nodes that are still missing. The subtree
+   * is a view, so changes to it affect this set and vice versa.
+   *
+   * @param prefix
+   *     the prefix of the sequences collected by the returned subtree
+   * @return the subtree rooted at {@code prefix}
+   * @throws NullPointerException
+   *     if {@code prefix} or one of its elements is null
+   */
   @Override
   public TrieSet<E> subTrie(List<? extends E> prefix) {
     return new HashTrieSet<>(map.subTrie(prefix));

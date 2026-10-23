@@ -52,29 +52,98 @@ public abstract sealed class MtBdd<E> {
   private MtBdd() {
   }
 
+  /**
+   * Returns the tree that stores no value at any valuation.
+   *
+   * <p>The returned instance is shared.
+   *
+   * @return the tree consisting of the empty leaf
+   */
   @SuppressWarnings("unchecked")
   public static <E> MtBdd<E> of() {
     return (MtBdd<E>) Leaf.EMPTY;
   }
 
+  /**
+   * Returns the tree that stores the given value at every valuation.
+   *
+   * @param value
+   *     the value to store
+   * @return a leaf storing exactly {@code value}
+   * @throws NullPointerException
+   *     if {@code value} is null
+   */
   public static <E> MtBdd<E> of(E value) {
     return new Leaf<>(Set.of(value));
   }
 
+  /**
+   * Returns the tree that stores both given values at every valuation.
+   *
+   * @param value1
+   *     the first value to store
+   * @param value2
+   *     the second value to store
+   * @return a leaf storing exactly {@code value1} and {@code value2}
+   * @throws IllegalArgumentException
+   *     if both values are equal
+   * @throws NullPointerException
+   *     if one of the values is null
+   */
   public static <E> MtBdd<E> of(E value1, E value2) {
     return new Leaf<>(Set.of(value1, value2));
   }
 
+  /**
+   * Returns the tree that stores all given values at every valuation.
+   *
+   * @param values
+   *     the values to store
+   * @return a leaf storing exactly the given values
+   * @throws IllegalArgumentException
+   *     if two of the given values are equal
+   * @throws NullPointerException
+   *     if one of the values is null
+   */
   @SafeVarargs
   @SuppressWarnings("varargs")
   public static <E> MtBdd<E> of(E... values) {
     return new Leaf<>(values);
   }
 
+  /**
+   * Returns the tree that stores the values of the given collection at every valuation, or the
+   * empty tree if the collection is empty.
+   *
+   * @param value
+   *     the values to store
+   * @return a leaf storing exactly the values of {@code value}
+   * @throws NullPointerException
+   *     if {@code value} or one of its elements is null
+   */
   public static <E> MtBdd<E> copyOf(Collection<? extends E> value) {
     return value.isEmpty() ? of() : new Leaf<>(Set.copyOf(value));
   }
 
+  /**
+   * Returns the tree that tests the given variable and continues in the child matching its value.
+   *
+   * <p>If both children are equal, the node is omitted and {@code trueChild} is returned. Since a
+   * tree tests its variables in increasing order, the variables of the children must be larger than
+   * {@code variable}.
+   *
+   * @param variable
+   *     the index of the tested variable
+   * @param trueChild
+   *     the subtree to continue in if {@code variable} holds
+   * @param falseChild
+   *     the subtree to continue in if {@code variable} does not hold
+   * @return a tree testing {@code variable} and branching into the two children
+   * @throws IndexOutOfBoundsException
+   *     if {@code variable} is negative or not smaller than the variable of one of the children
+   * @throws NullPointerException
+   *     if one of the children is null
+   */
   public static <E> MtBdd<E> of(int variable, MtBdd<E> trueChild, MtBdd<E> falseChild) {
     if (trueChild.equals(falseChild)) {
       return trueChild;
@@ -83,6 +152,18 @@ public abstract sealed class MtBdd<E> {
     return new Node<>(variable, trueChild, falseChild);
   }
 
+  /**
+   * Creates a tree that stores every key of the given map at the valuations satisfying its formula.
+   *
+   * <p>The returned tree contains a key {@code k} for a valuation if and only if {@code map.get(k)}
+   * is satisfied by that valuation.
+   *
+   * @param map
+   *     a map from values to propositional formulas over variable indices
+   * @return a tree mapping every valuation onto the values whose formula it satisfies
+   * @throws IllegalArgumentException
+   *     if the smallest variable occurring in the formulas is negative or {@code Integer.MAX_VALUE}
+   */
   public static <E> MtBdd<E> of(Map<E, PropositionalFormula<Integer>> map) {
     ArrayList<E> keys = new ArrayList<>(map.size());
     ArrayList<PropositionalFormula<Integer>> values = new ArrayList<>(map.size());
@@ -153,15 +234,37 @@ public abstract sealed class MtBdd<E> {
     return newTree;
   }
 
+  /**
+   * Returns the values stored at the given valuation.
+   *
+   * <p>Bits that are not set in {@code valuation} are read as false, and the returned set is
+   * unmodifiable.
+   *
+   * @param valuation
+   *     the valuation to evaluate this tree at
+   * @return the unmodifiable set of values stored at {@code valuation}, possibly empty
+   */
   public abstract Set<E> get(BitSet valuation);
 
+  /**
+   * Returns the values stored at the given valuation.
+   *
+   * <p>Elements that are missing from {@code valuation} are read as false, and the returned set is
+   * unmodifiable.
+   *
+   * @param valuation
+   *     the valuation to evaluate this tree at
+   * @return the unmodifiable set of values stored at {@code valuation}, possibly empty
+   */
   public abstract Set<E> get(ImmutableBitSet valuation);
 
   /**
-   * Collect all values in a single set. The return value of this method is not retained and
-   * ownership is transferred to the callee.
+   * Collects all values occurring in this tree in a single set.
    *
-   * @return the set of all values.
+   * <p>The returned set is not retained by this tree. It is freshly created and modifiable unless
+   * this tree is a leaf, in which case the unmodifiable value set of that leaf is returned.
+   *
+   * @return the set of all values stored in this tree
    */
   public Set<E> flatValues() {
     Set<E> values = new HashSet<>();
@@ -170,20 +273,66 @@ public abstract sealed class MtBdd<E> {
   }
 
   // TODO: add allLeavesMatch().
+  /**
+   * Returns the value sets stored at the leaves of this tree, reporting equal leaves only once.
+   *
+   * <p>The returned set is freshly created and not retained by this tree.
+   *
+   * @return a set containing the value set of every leaf of this tree
+   */
   public final Set<Set<E>> values() {
     Set<Set<E>> values = new HashSet<>();
     memoizedValues(values, Collections.newSetFromMap(new IdentityHashMap<>()));
     return values;
   }
 
+  /**
+   * Returns a map from every value stored in this tree to the set of valuations that reach a leaf
+   * containing it, using the variables of this tree unchanged.
+   *
+   * <p>This is the counterpart of {@link BddSetFactory#toMtBdd(java.util.Map)}, which builds a tree
+   * from such a map.
+   *
+   * @param factory
+   *     the factory to create the returned sets with
+   * @return a map from every stored value onto the valuations yielding it
+   */
   public final Map<E, BddSet> inverse(BddSetFactory factory) {
     return inverse(factory, IntUnaryOperator.identity());
   }
 
+  /**
+   * Returns a map from every value stored in this tree to the set of valuations that reach a leaf
+   * containing it, with the variables renamed by the given mapping.
+   *
+   * <p>If this tree is a leaf, the returned map is a view that maps every stored value onto the set
+   * of all valuations.
+   *
+   * @param factory
+   *     the factory to create the returned sets with
+   * @param mapping
+   *     a function mapping every variable of this tree onto a variable of {@code factory}
+   * @return a map from every stored value onto the valuations yielding it
+   * @throws IndexOutOfBoundsException
+   *     if {@code mapping} returns a negative variable for a variable of this tree
+   */
   public final Map<E, BddSet> inverse(BddSetFactory factory, IntUnaryOperator mapping) {
     return memoizedInverse(factory, new HashMap<>(), mapping);
   }
 
+  /**
+   * Returns a tree of the same shape whose leaves contain the values obtained by applying the given
+   * function to their value sets.
+   *
+   * <p>Subtrees that are equal are mapped only once, so the function may be called less often than
+   * this tree has leaves. Nodes whose two children become equal are omitted.
+   *
+   * @param mapper
+   *     the function applied to the value set of every leaf; it must not return {@code null}
+   * @param <T>
+   *     the type of the values of the returned tree
+   * @return a tree storing the mapped values
+   */
   public final <T> MtBdd<T> map(
       Function<? super Set<E>, ? extends Set<? extends T>> mapper) {
     return memoizedMap(mapper, new HashMap<>());
@@ -203,10 +352,17 @@ public abstract sealed class MtBdd<E> {
   protected abstract void memoizedValues(
       Set<Set<E>> values, Set<MtBdd<E>> seenNodes);
 
+  /**
+   * A leaf of an {@link MtBdd}, storing an unmodifiable set of values that is returned for every
+   * valuation.
+   */
   public static final class Leaf<E> extends MtBdd<E> {
 
     private static final MtBdd<?> EMPTY = new Leaf<>(Set.of());
 
+    /**
+     * The unmodifiable set of values that this leaf stores at every valuation.
+     */
     public final Set<E> value;
 
     private Leaf(E[] value) {
@@ -275,10 +431,26 @@ public abstract sealed class MtBdd<E> {
     }
   }
 
+  /**
+   * A node of an {@link MtBdd} testing a propositional variable and continuing in the child
+   * matching its value.
+   *
+   * <p>The variables of both children are strictly larger than {@link #variable}, and the two
+   * children are never equal.
+   */
   public static final class Node<E> extends MtBdd<E> {
 
+    /**
+     * The index of the propositional variable tested at this node.
+     */
     public final int variable;
+    /**
+     * The subtree to continue in if {@link #variable} holds.
+     */
     public final MtBdd<E> trueChild;
+    /**
+     * The subtree to continue in if {@link #variable} does not hold.
+     */
     public final MtBdd<E> falseChild;
     private final int hashCode;
 

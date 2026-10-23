@@ -30,8 +30,7 @@ import java.util.Map;
  *
  * <p>Numbering is the standard way of turning states, edges, or propositions into indices for
  * arrays and bit sets. {@link #lookup(Object)} assigns the next free index to a previously unseen
- *
- * <p>element, so indices reflect the order in which the elements were first seen.
+ * element, so indices reflect the order in which the elements were first seen.
  */
 public class Numbering<E> {
 
