@@ -268,6 +268,16 @@ public sealed abstract class ImmutableBitSet
    */
   public abstract boolean contains(int element);
 
+  /**
+   * Tests whether the given object is an integer contained in this set.
+   *
+   * <p>Only boxed integers are compared, so a bit set or a collection passed here is reported as
+   * absent even when it holds the element.
+   *
+   * @param o
+   *     the object to look for
+   * @return true if {@code o} is an integer contained in this set
+   */
   @Override
   public final boolean contains(Object o) {
     if (o instanceof Integer) {
@@ -287,6 +297,16 @@ public sealed abstract class ImmutableBitSet
    */
   public abstract boolean containsAll(BitSet set);
 
+  /**
+   * Tests whether this set contains every element of the given collection.
+   *
+   * <p>The test is delegated to {@link #containsAll(BitSet)} when the collection is another
+   * immutable bit set, and otherwise the elements are tested one by one.
+   *
+   * @param c
+   *     the collection to test
+   * @return true if every element of {@code c} is contained in this set
+   */
   @Override
   public final boolean containsAll(Collection<?> c) {
     if (c instanceof ImmutableBitSet.Small smallC) {

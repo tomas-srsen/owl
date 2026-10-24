@@ -50,20 +50,32 @@ import owl.automaton.acceptance.BuchiAcceptance;
 import owl.collections.ImmutableBitSet;
 
 /**
- * This class provides a decomposition into strongly connected components (SCCs) of a directed graph
- * given by either an {@link Automaton} or a {@link SuccessorFunction}.
+ * The decomposition into strongly connected components of a directed graph given by either an
+ * {@link Automaton} or a {@link SuccessorFunction}.
  *
- * <p>The SCC decomposition is computed using Tarjan's strongly connected component algorithm. It
- * runs in linear time, assuming the Map-operation get, put and containsKey (and the onStack
- * set-operations) take constant time.</p>
+ * <p>The components are computed by Tarjan's algorithm, in time linear in the number of the visited
+ * states and transitions. The methods inspecting the transitions and the acceptance condition, such
+ * as {@link #deterministicSccs()}, are only available for a decomposition that was created from an
+ * automaton.
  */
 @AutoValue
 public abstract class SccDecomposition<S> {
 
+  /**
+   * Returns the initial states the decomposition was computed from.
+   */
   protected abstract Set<S> initialStates();
 
+  /**
+   * Returns the function giving the successors of a state, which the decomposition was computed
+   * from.
+   */
   protected abstract SuccessorFunction<S> successorFunction();
 
+  /**
+   * Returns the automaton this decomposition was created from, or {@code null} if it was created
+   * from a successor function alone.
+   */
   @Nullable
   protected abstract Automaton<S, ?> automaton();
 
@@ -397,6 +409,13 @@ public abstract class SccDecomposition<S> {
       + (acceptingSccs().contains(i) ? "A" : "");
   }
 
+  /**
+   * Returns the components separated by commas and enclosed in brackets, each rendered as its
+   * states followed by a colon and by the letters of the properties it has.
+   *
+   * @return the components with their flags, where {@code T}, {@code B}, {@code D}, {@code R} and
+   *     {@code A} stand for a transient, bottom, deterministic, rejecting and accepting component
+   */
   @Override
   public String toString() {
     return IntStream.range(0, sccs().size())
@@ -404,10 +423,9 @@ public abstract class SccDecomposition<S> {
       .collect(Collectors.joining(", ","[","]"));
   }
 
-  /** deterministic SCCs. */
   /**
-   * Returns the indices of all strongly connected components whose induced sub-automaton is semi-
-   * deterministic.
+   * Returns the indices of all strongly connected components whose induced sub-automaton is
+   * semi-deterministic.
    *
    * @return the indices of the components in which every state has at most one successor per letter
    * @throws IllegalStateException

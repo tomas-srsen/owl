@@ -257,6 +257,14 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
     );
   }
 
+  /**
+   * Creates a symbolic automaton for the given explicit automaton, using the default factory and
+   * the atomic propositions of the automaton.
+   *
+   * @param automaton
+   *     the automaton to encode
+   * @return a symbolic automaton equivalent to the given one
+   */
   public static <S, A extends EmersonLeiAcceptance> SymbolicAutomaton<A> of(
     Automaton<S, ? extends A> automaton
   ) {
@@ -267,6 +275,24 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
     );
   }
 
+  /**
+   * Creates a symbolic automaton for the given explicit automaton, encoding its edges over the
+   * given atomic propositions.
+   *
+   * <p>The states are numbered by their position in the iteration order of the state set of the
+   * automaton, and the variables are allocated in contiguous blocks in the order of the atomic
+   * propositions, the state, the colour and the successor state variables.
+   *
+   * @param automaton
+   *     the automaton to encode
+   * @param factory
+   *     the factory the binary decision diagrams of the result are built by
+   * @param atomicPropositions
+   *     the atomic propositions to encode, starting with the ones of the given automaton
+   * @return a symbolic automaton equivalent to the given one
+   * @throws IllegalArgumentException
+   *     if the given list does not start with the atomic propositions of the automaton
+   */
   public static <S, A extends EmersonLeiAcceptance> SymbolicAutomaton<A> of(
     Automaton<S, ? extends A> automaton, BddSetFactory factory, List<String> atomicPropositions) {
 
@@ -616,12 +642,45 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
     }
   }
 
+  /**
+   * The numbering obtained by placing several allocations next to each other.
+   *
+   * <p>Variables of the combined numbering are addressed either globally or by their position
+   * within one of the summed allocations, which the two translations convert between.
+   */
   interface AllocationCombiner extends VariableAllocation {
 
+    /**
+     * Translates the position of a variable within the given allocation into a global index.
+     *
+     * @param variable
+     *     the index of the variable relative to the given allocation
+     * @param allocation
+     *     the allocation the variable is indexed by
+     * @return the global index of the variable
+     */
     int localToGlobal(int variable, VariableAllocation allocation);
 
+    /**
+     * Translates the global index of a variable into its position within the given allocation.
+     *
+     * @param variable
+     *     the global index of the variable
+     * @param allocation
+     *     the allocation the variable is translated into
+     * @return the index of the variable relative to the given allocation
+     */
     int globalToLocal(int variable, VariableAllocation allocation);
 
+    /**
+     * Translates a set of variables given relative to the given allocation into global indices.
+     *
+     * @param bitSet
+     *     the variables relative to the given allocation
+     * @param allocation
+     *     the allocation the variables are indexed by
+     * @return the set of global indices
+     */
     default BitSet localToGlobal(BitSet bitSet, VariableAllocation allocation) {
       BitSet result = new BitSet();
       for (int i = bitSet.nextSetBit(0); i >= 0; i = bitSet.nextSetBit(i + 1)) {
@@ -630,6 +689,15 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
       return result;
     }
 
+    /**
+     * Translates a set of global variables into indices relative to the given allocation.
+     *
+     * @param bitSet
+     *     the variables given by their global indices
+     * @param allocation
+     *     the allocation the variables are translated into
+     * @return the set of indices relative to the given allocation
+     */
     default BitSet globalToLocal(BitSet bitSet, VariableAllocation allocation) {
       BitSet result = new BitSet();
       for (int i = bitSet.nextSetBit(0); i >= 0; i = bitSet.nextSetBit(i + 1)) {

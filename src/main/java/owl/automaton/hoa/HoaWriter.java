@@ -75,6 +75,19 @@ public final class HoaWriter {
     return buffer.toString();
   }
 
+  /**
+   * Writes the HOA representation of the given automaton to the given consumer, naming the library
+   * alone in the header.
+   *
+   * @param automaton
+   *     the automaton to serialize
+   * @param consumer
+   *     the consumer the automaton is reported to
+   * @param stateLabels
+   *     true to write a label for every state rather than for every edge
+   * @throws HOAConsumerException
+   *     if the consumer rejects the automaton
+   */
   public static <S> void write(
     Automaton<S, ?> automaton, HOAConsumer consumer, boolean stateLabels)
     throws HOAConsumerException {
@@ -82,6 +95,28 @@ public final class HoaWriter {
     write(automaton, consumer, stateLabels, null, null, null);
   }
 
+  /**
+   * Writes the HOA representation of the given automaton to the given consumer, naming the
+   * subcommand that produced it and the automaton itself in the header.
+   *
+   * @param automaton
+   *     the automaton to serialize
+   * @param consumer
+   *     the consumer the automaton is reported to
+   * @param stateLabels
+   *     true to write a label for every state rather than for every edge
+   * @param subcommand
+   *     the name of the subcommand that produced the automaton, or {@code null} to name the library
+   *     alone
+   * @param subcommandArgs
+   *     the arguments of that subcommand, recorded in the header under {@code owlArgs}, or {@code
+   *     null} to record nothing
+   * @param automatonName
+   *     the name of the automaton, with every double quote replaced by an apostrophe, or {@code
+   *     null} to leave the name out
+   * @throws HOAConsumerException
+   *     if the consumer rejects the automaton
+   */
   public static <S> void write(
     Automaton<S, ?> automaton,
     HOAConsumer consumer,
@@ -186,6 +221,12 @@ public final class HoaWriter {
    * Unchecked wrapper around a {@link HOAConsumerException} raised while serializing to a string.
    */
   public static class UncheckedHoaConsumerException extends RuntimeException {
+    /**
+     * Wraps the given exception raised by a consumer during serialization.
+     *
+     * @param cause
+     *     the exception raised by the consumer
+     */
     public UncheckedHoaConsumerException(HOAConsumerException cause) {
       super(cause);
     }

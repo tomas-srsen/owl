@@ -144,6 +144,25 @@ public final class HoaReader {
     return read(string, FactorySupplier.defaultSupplier()::getBddSetFactory, null);
   }
 
+  /**
+   * Reads the single automaton contained in the given string, reporting an error if it holds
+   * another one.
+   *
+   * @param string
+   *     the HOA text
+   * @param factorySupplier
+   *     the supplier of the factory the automaton is built on
+   * @param predefinedAtomicPropositions
+   *     the list of atomic propositions to remap the propositions of the file onto, or {@code null}
+   *     to keep the order of the file
+   * @return the parsed automaton
+   * @throws ParseException
+   *     if the input is not a valid HOA automaton
+   * @throws java.util.NoSuchElementException
+   *     if the string contains no automaton
+   * @throws IllegalArgumentException
+   *     if the string contains more than one automaton
+   */
   public static Automaton<Integer, ?> read(
     String string,
     Supplier<BddSetFactory> factorySupplier,
@@ -152,6 +171,25 @@ public final class HoaReader {
     return read(new StringReader(string), factorySupplier, predefinedAtomicPropositions);
   }
 
+  /**
+   * Reads the single automaton offered by the given reader, reporting an error if the stream holds
+   * another one.
+   *
+   * @param reader
+   *     the reader of the HOA text
+   * @param factorySupplier
+   *     the supplier of the factory the automaton is built on
+   * @param predefinedAtomicPropositions
+   *     the list of atomic propositions to remap the propositions of the file onto, or {@code null}
+   *     to keep the order of the file
+   * @return the parsed automaton
+   * @throws ParseException
+   *     if the input is not a valid HOA automaton
+   * @throws java.util.NoSuchElementException
+   *     if the stream contains no automaton
+   * @throws IllegalArgumentException
+   *     if the stream contains more than one automaton
+   */
   public static Automaton<Integer, ?> read(
     Reader reader,
     Supplier<BddSetFactory> factorySupplier,

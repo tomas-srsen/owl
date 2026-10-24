@@ -348,13 +348,28 @@ public final class RabinDegeneralization {
       return awaitedSets().get(generalizedPairIndex);
     }
 
+    /**
+     * Tests whether the given object is a state with the same components as this one.
+     *
+     * <p>AutoValue generates the implementation from the accessors of the state.
+     */
     @Override
     public abstract boolean equals(Object object);
 
+    /**
+     * Returns the hash code AutoValue derives from the components compared by {@link
+     * #equals(Object)}, computed on the first call and stored afterwards.
+     */
     @Memoized
     @Override
     public abstract int hashCode();
 
+    /**
+     * Returns the state enclosed in braces, with the awaited sets appended after a vertical bar
+     * whenever the construction awaits one.
+     *
+     * @return the state and the awaited sets of this state
+     */
     @Override
     public String toString() {
       return awaitedSets().isEmpty()

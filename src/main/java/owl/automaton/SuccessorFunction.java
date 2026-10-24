@@ -39,6 +39,14 @@ import owl.automaton.edge.Edge;
 @FunctionalInterface
 public interface SuccessorFunction<S> extends Function<S, Collection<S>> {
 
+  /**
+   * Returns the successors of the given state, so that a successor function can be used wherever a
+   * function is expected.
+   *
+   * @param s
+   *     the state whose successors are sought
+   * @return the successors of the given state
+   */
   @Override
   default Collection<S> apply(S s) {
     return successors(s);

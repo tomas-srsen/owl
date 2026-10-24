@@ -38,9 +38,12 @@ import owl.collections.BitSet2;
 import owl.collections.ImmutableBitSet;
 
 /**
- * Combines variable allocations in sequence and moves atomic propositions
- * to the front or the back. E.g. APs, allocation 0, allocation 1, ...
- * or allocation 0, allocation 1, ..., APs
+ * Combines a sequence of variable allocations into one, placing the shared atomic propositions
+ * either in front of all of them or behind all of them.
+ *
+ * <p>The allocations are laid out one after another, and each of them contributes its variables
+ * other than the atomic propositions, which are allocated once by the first of them and must be the
+ * same in all.
  */
 public class SequentialVariableAllocationCombiner implements AllocationCombiner {
 
@@ -166,6 +169,20 @@ public class SequentialVariableAllocationCombiner implements AllocationCombiner 
       - (startWithAtomicPropositions ? nrOfAps : 0);
   }
 
+  /**
+   * Translates the position of a variable within the given allocation into a global index of this
+   * combined one.
+   *
+   * <p>An atomic proposition is translated into the shared block of them, and every other variable
+   * into the block of the allocation it belongs to, which therefore has to be one of the
+   * allocations combined here.
+   *
+   * @param variable
+   *     the index of the variable relative to the given allocation
+   * @param allocation
+   *     the allocation the variable is indexed by
+   * @return the global index of the variable in this combined numbering
+   */
   @Override
   public int localToGlobal(int variable, VariableAllocation allocation) {
     if (allocation.typeOf(variable) == ATOMIC_PROPOSITION) {
@@ -177,6 +194,18 @@ public class SequentialVariableAllocationCombiner implements AllocationCombiner 
     }
   }
 
+  /**
+   * Translates a global index into a position within the given allocation, which this combiner does
+   * not implement.
+   *
+   * @param variable
+   *     the global index of the variable
+   * @param allocation
+   *     the allocation the variable is translated into
+   * @return nothing
+   * @throws UnsupportedOperationException
+   *     always
+   */
   @Override
   public int globalToLocal(int variable, VariableAllocation allocation) {
     throw new UnsupportedOperationException("Not implemented");

@@ -36,6 +36,11 @@ import owl.util.OwlVersion;
 )
 abstract class AbstractOwlCommand implements Callable<Integer> {
 
+  /**
+   * Returns the command-line arguments the executable was started with.
+   *
+   * @return the arguments of this command
+   */
   protected abstract List<String> rawArgs();
 
 }

@@ -409,7 +409,11 @@ public final class GameViews {
   }
 
   /**
-   * A state of the split game.
+   * A state of one of the games built by {@link #split(Automaton, Collection)}, where the two
+   * players move in turn.
+   *
+   * <p>The node carries the underlying state of the automaton together with the valuation player 1
+   * has chosen for it, which is absent while player 1 is still to move.
    */
   @AutoValue
   public abstract static class Node<S> implements AnnotatedState<S> {
@@ -431,13 +435,28 @@ public final class GameViews {
       return new AutoValue_GameViews_Node<>(state, BitSet2.copyOf(choice));
     }
 
+    /**
+     * Tests whether the given object is a node with the same components as this one.
+     *
+     * <p>AutoValue generates the implementation from the accessors of the node.
+     */
     @Override
     public abstract boolean equals(Object object);
 
+    /**
+     * Returns the hash code AutoValue derives from the components compared by {@link
+     * #equals(Object)}, computed on the first call and stored afterwards.
+     */
     @Memoized
     @Override
     public abstract int hashCode();
 
+    /**
+     * Returns the underlying state prefixed by {@code 1:} while player 1 is to move, and by {@code
+     * 2} followed by the valuation player 1 has chosen otherwise.
+     *
+     * @return the state of this node prefixed by the player to move
+     */
     @Override
     public String toString() {
       return isFirstPlayersTurn()

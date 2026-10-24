@@ -123,6 +123,17 @@ public final class ZielonkaGameSolver implements ParityGameSolver {
     return newSubWinning;
   }
 
+  /**
+   * Tests whether player 2 wins the given game from its initial state.
+   *
+   * <p>The recursion is started on a view in which every state is initial, so that it also covers
+   * the states unreachable from the initial one, and the answer is then read off the winning region
+   * of the initial state.
+   *
+   * @param game
+   *     the game to solve
+   * @return true if the initial state belongs to the winning region of player 2
+   */
   public static <S> boolean zielonkaRealizability(Game<S, ? extends ParityAcceptance> game) {
     return recursiveZielonka(GameViews.replaceInitialStates(game, game.states()))
       .player2.contains(game.initialState());

@@ -58,6 +58,15 @@ abstract class AbstractOwlSubcommand extends AbstractOwlCommand {
   @SuppressWarnings("PMD.ImmutableField")
   private boolean nonNativeMode = false;
 
+  /**
+   * Runs the subcommand, refusing to start outside of a native image.
+   *
+   * <p>The flag {@code --run-in-non-native-mode} lifts the refusal.
+   *
+   * @return the exit code of the subcommand, or {@code -1} if the run was refused
+   * @throws Exception
+   *     if the subcommand failed
+   */
   @Override
   @SuppressWarnings("PMD.SystemPrintln")
   public final Integer call() throws Exception {
@@ -97,6 +106,11 @@ abstract class AbstractOwlSubcommand extends AbstractOwlCommand {
   }
 
 
+  /**
+   * Returns the command-line arguments of the root command this subcommand was parsed under.
+   *
+   * @return the arguments of the root command
+   */
   @Override
   protected List<String> rawArgs() {
     return parentCommand.rawArgs();

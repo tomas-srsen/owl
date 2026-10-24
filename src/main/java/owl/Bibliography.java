@@ -548,6 +548,12 @@ public class Bibliography {
         Optional.ofNullable(dblpKey));
     }
 
+    /**
+     * Returns the authors, the title, the venue and the year of this publication, followed by the
+     * link to its DOI and to its BibTeX entry on DBLP when they are known.
+     *
+     * @return a textual description of this publication spanning up to four lines
+     */
     @Override
     @SuppressWarnings("PMD.UseStringBufferForStringAppends")
     public final String toString() {

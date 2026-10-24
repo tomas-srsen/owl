@@ -246,6 +246,14 @@ public abstract class Edge<S> {
     return of(mapper.apply(successor()), colours());
   }
 
+  /**
+   * Returns the successor and the colours of this edge, prefixed by an arrow.
+   *
+   * <p>An edge does not know the state it leaves, so the string starts with the arrow rather than
+   * with a source state.
+   *
+   * @return the successor and the colours of this edge
+   */
   @Override
   public String toString() {
     return "-> " + successor() + ' ' + colours();
