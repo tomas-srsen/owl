@@ -25,9 +25,9 @@
  * <p>The library is described in {@value owl.Bibliography#ATVA_18_CITEKEY} ({@link
  * owl.Bibliography#ATVA_18}). The two entry points are {@link owl.ltl.LabelledFormula} on the input
  * side and {@link owl.automaton.Automaton} on the output side; {@link
- * owl.translations.LtlTranslationRepository} collects the translations between them. The command-
- * line interface in {@link owl.command} is built directly on top of this API, as is the foreign
- * function interface in {@link owl.cinterface}.
+ * owl.translations.LtlTranslationRepository} collects the translations between them. The
+ * command-line interface in {@link owl.command} is built directly on top of this API, as is the
+ * foreign function interface in {@link owl.cinterface}.
  */
 @EverythingIsNonnullByDefault
 package owl;

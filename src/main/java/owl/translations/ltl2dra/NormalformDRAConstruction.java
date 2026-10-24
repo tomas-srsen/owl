@@ -49,8 +49,8 @@ import owl.translations.canonical.DeterministicConstructionsPortfolio;
  * owl.Bibliography#LICS_20_CITEKEY}.
  *
  * <p>The formula is split by {@link AbstractNormalformDRAConstruction} into pairs of a {@code
- * Sigma_2} and a {@code Pi_2} formula; each pair is translated by a portfolio of deterministic co-
- * Büchi and Büchi constructions and the results are combined by a deterministic union.
+ * Sigma_2} and a {@code Pi_2} formula; each pair is translated by a portfolio of deterministic
+ * co-Büchi and Büchi constructions and the results are combined by a deterministic union.
  */
 public final class NormalformDRAConstruction<R extends GeneralizedRabinAcceptance>
   extends AbstractNormalformDRAConstruction

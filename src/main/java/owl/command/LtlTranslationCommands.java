@@ -60,8 +60,8 @@ import owl.translations.LtlTranslationRepository.LtlToNbaTranslation;
  * line or from files, selects the construction given by {@code -t}, and writes the resulting
  * automaton in the HOA format. By default the formula simplifier, the acceptance simplifier, and
  * the portfolio of constructions for syntactic LTL fragments are enabled and can be bypassed by
- * {@code --skip-formula-simplifier}, {@code --skip-acceptance-simplifier}, and {@code --skip-
- * translation-portfolio}.
+ * {@code --skip-formula-simplifier}, {@code --skip-acceptance-simplifier}, and {@code
+ * --skip-translation-portfolio}.
  */
 @SuppressWarnings("PMD.ImmutableField")
 final class LtlTranslationCommands {

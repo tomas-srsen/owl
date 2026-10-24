@@ -37,8 +37,8 @@ public interface SymbolicDPASolver {
    *     the deterministic parity automaton representing the game
    * @param controlledAps
    *     the indices of the atomic propositions controlled by the controller
-   * @return the winner of the game, its winning region, and the corresponding strategy or counter-
-   *     strategy
+   * @return the winner of the game, its winning region, and the corresponding strategy or
+   *     counter-strategy
    */
   Solution solve(SymbolicAutomaton<? extends ParityAcceptance> dpa, ImmutableBitSet controlledAps);
 

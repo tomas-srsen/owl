@@ -30,8 +30,8 @@ import owl.ltl.LabelledFormula;
 import owl.translations.ltl2dra.SymbolicNormalformDRAConstruction;
 
 /**
- * Symbolic translation from LTL to deterministic parity automata that builds the binary-decision-
- * diagram encoded Rabin automaton of {@link
+ * Symbolic translation from LTL to deterministic parity automata that builds the
+ * binary-decision-diagram encoded Rabin automaton of {@link
  * owl.translations.ltl2dra.SymbolicNormalformDRAConstruction} and converts it into a parity
  * automaton.
  *

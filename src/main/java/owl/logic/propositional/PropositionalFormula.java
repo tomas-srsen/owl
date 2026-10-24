@@ -1026,8 +1026,8 @@ public sealed interface PropositionalFormula<T> {
    *
    * <p>Use {@link #of} for construction: it returns the opposite constant for a constant operand
    * and the operand itself for a negated negation. The canonical constructor rejects both cases
-   * with an {@link IllegalArgumentException}, which keeps negations applied to non-constant, non-
-   * negated formulas only.
+   * with an {@link IllegalArgumentException}, which keeps negations applied to non-constant,
+   * non-negated formulas only.
    */
   record Negation<T>(PropositionalFormula<T> operand) implements PropositionalFormula<T> {
 

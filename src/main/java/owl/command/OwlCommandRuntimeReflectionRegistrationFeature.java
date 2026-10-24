@@ -40,8 +40,8 @@ public class OwlCommandRuntimeReflectionRegistrationFeature implements Feature {
    * Registers the root command, its subcommands and its mixins for reflection.
    *
    * @throws IllegalStateException
-   *     if a class the interface is built from is missing, or if the field hiding {@code --run-in-
-   *     non-native-mode} was renamed
+   *     if a class the interface is built from is missing, or if the field hiding {@code
+   *     --run-in-non-native-mode} was renamed
    */
   @Override
   public void beforeAnalysis(BeforeAnalysisAccess access) {

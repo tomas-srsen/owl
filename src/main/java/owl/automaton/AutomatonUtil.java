@@ -55,8 +55,8 @@ public final class AutomatonUtil {
   private AutomatonUtil() {}
 
   /**
-   * Applies the given action to every edge whose source and destination lie in the same non-
-   * transient strongly connected component.
+   * Applies the given action to every edge whose source and destination lie in the same
+   * non-transient strongly connected component.
    *
    * @param automaton
    *     the automaton to traverse
@@ -204,8 +204,8 @@ public final class AutomatonUtil {
    *
    * <p>The initial component consists of the states that cannot reach an accepting cycle, and every
    * accepting run visits it only finitely often. Instances are created by {@link
-   * AutomatonUtil#ldbaSplit(Automaton)}, which only returns one if the accepting component is semi-
-   * deterministic, and are compared by value.
+   * AutomatonUtil#ldbaSplit(Automaton)}, which only returns one if the accepting component is
+   * semi-deterministic, and are compared by value.
    */
   @AutoValue
   public abstract static class

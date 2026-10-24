@@ -1739,8 +1739,8 @@ public final class DeterministicConstructions {
      *     the unfolded obligations that are still active
      * @return a state carrying {@code all} and nothing else
      * @throws IllegalArgumentException
-     *     if {@code all} is not unfolded, or if it is encoded jointly and is a safety or a co-
-     *     safety formula
+     *     if {@code all} is not unfolded, or if it is encoded jointly and is a safety or a
+     *     co-safety formula
      */
     public static BreakpointStateAcceptingRoundRobin of(
         EquivalenceClass all) {
@@ -2270,8 +2270,8 @@ public final class DeterministicConstructions {
      *     the unfolded obligations that are still active
      * @return a state carrying {@code all} and nothing else
      * @throws IllegalArgumentException
-     *     if {@code all} is not unfolded, or if it is encoded jointly and is a safety or a co-
-     *     safety formula
+     *     if {@code all} is not unfolded, or if it is encoded jointly and is a safety or a
+     *     co-safety formula
      */
     public static BreakpointStateRejectingRoundRobin of(
         EquivalenceClass all) {

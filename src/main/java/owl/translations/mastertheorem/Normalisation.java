@@ -60,13 +60,13 @@ public final class Normalisation implements UnaryOperator<LabelledFormula> {
    */
   public enum NormalisationMethod {
     /**
-     * Rewrites into a disjunction of conjunctions of Σ₂-formulas and of GF-formulas over Σ₁-
-     * formulas, as described in {@link owl.Bibliography#LICS_20}.
+     * Rewrites into a disjunction of conjunctions of Σ₂-formulas and of GF-formulas over
+     * Σ₁-formulas, as described in {@link owl.Bibliography#LICS_20}.
      */
     SE20_SIGMA_2_AND_GF_SIGMA_1,
     /**
-     * Rewrites into a conjunction of disjunctions of Π₂-formulas and of FG-formulas over Π₁-
-     * formulas, the dual of {@link #SE20_SIGMA_2_AND_GF_SIGMA_1}.
+     * Rewrites into a conjunction of disjunctions of Π₂-formulas and of FG-formulas over
+     * Π₁-formulas, the dual of {@link #SE20_SIGMA_2_AND_GF_SIGMA_1}.
      */
     SE20_PI_2_AND_FG_PI_1
   }

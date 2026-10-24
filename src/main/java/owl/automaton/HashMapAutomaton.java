@@ -612,8 +612,8 @@ public final class HashMapAutomaton<S, A extends EmersonLeiAcceptance>
   }
 
   /**
-   * Copies the given automaton into a fresh {@link HashMapAutomaton}, traversing it with a work-
-   * list so that on-the-fly generated automata are explored only once, and trims the result.
+   * Copies the given automaton into a fresh {@link HashMapAutomaton}, traversing it with a
+   * work-list so that on-the-fly generated automata are explored only once, and trims the result.
    *
    * @param source
    *     the automaton to copy

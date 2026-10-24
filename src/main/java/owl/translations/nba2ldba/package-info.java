@@ -24,8 +24,8 @@
  * <p>{@link owl.translations.nba2ldba.NBA2LDBA} first tries to split the automaton into a
  * deterministic and a universal part, which yields a limit-deterministic automaton without
  * enlarging the state space whenever possible. Otherwise the automaton is determinized by the
- * breakpoint construction of {@link owl.automaton.determinization.Determinization}, yielding a co-
- * Büchi automaton that is turned into a limit-deterministic one.
+ * breakpoint construction of {@link owl.automaton.determinization.Determinization}, yielding a
+ * co-Büchi automaton that is turned into a limit-deterministic one.
  */
 @EverythingIsNonnullByDefault
 package owl.translations.nba2ldba;

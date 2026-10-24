@@ -155,8 +155,8 @@ public final class CInterface {
   }
 
   /**
-   * Resolves the include directory from the {@code owlInclude} system property so that the native-
-   * image tool finds {@code owl_types.h} at build time.
+   * Resolves the include directory from the {@code owlInclude} system property so that the
+   * native-image tool finds {@code owl_types.h} at build time.
    */
   public static class CDirectives implements CContext.Directives {
 

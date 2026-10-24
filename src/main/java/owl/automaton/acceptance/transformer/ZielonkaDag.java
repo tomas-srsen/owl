@@ -32,9 +32,9 @@ import owl.logic.propositional.sat.Solver;
  * Builds the Zielonka tree of an acceptance condition as a lazily expanded, shared directed acyclic
  * graph.
  *
- * <p>A node is a set of colors. The children of a node are the maximal models of the condition -
- * or, if the node already satisfies it, of its negation - restricted to the colors of the node,
- * which yields the alternation between accepting and rejecting levels of the tree.
+ * <p>A node is a set of colors. The children of a node are the maximal models of the condition, or
+ * of its negation once the node satisfies it, restricted to the colors of the node, which yields
+ * the alternation between accepting and rejecting levels of the tree.
  *
  * <p>Nodes are sorted lexicographically so that the same condition always produces the same graph,
  * and every computed node is cached.

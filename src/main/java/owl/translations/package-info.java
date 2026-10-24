@@ -18,8 +18,8 @@
  */
 
 /**
- * Contains the entry point that connects the translations from linear temporal logic to omega-
- * automata implemented in the subpackages.
+ * Contains the entry point that connects the translations from linear temporal logic to
+ * omega-automata implemented in the subpackages.
  *
  * <p>{@link owl.translations.LtlTranslationRepository} lists every available translation together
  * with a description of the construction and of the paper it follows, and resolves a command-line

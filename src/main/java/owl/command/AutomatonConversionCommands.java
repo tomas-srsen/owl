@@ -91,8 +91,9 @@ public class AutomatonConversionCommands {
     /**
      * Reads every input automaton, converts it, and writes the result.
      *
-     * <p>The acceptance simplifier is applied to the input unless {@code --skip-acceptance-
-     * simplifier} is given, and to the output unless {@link #allowSimplifierOnOutput()} forbids it.
+     * <p>The acceptance simplifier is applied to the input unless {@code
+     * --skip-acceptance-simplifier} is given, and to the output unless {@link
+     * #allowSimplifierOnOutput()} forbids it.
      */
     @Override
     protected int run() throws IOException, HOAConsumerException {
@@ -225,9 +226,9 @@ public class AutomatonConversionCommands {
    * The {@code aut-utilities} subcommand, which applies one of three simple transformations
    * selected as a mutually exclusive group: {@code --degeneralize} removes the generalization of a
    * generalized Büchi or Rabin condition, {@code --deterministic-complement} complements a
-   * deterministic automaton by negating its acceptance condition, and {@code --convert-parity-
-   * condition} rewrites a parity condition into another parity type. Without any of them the
-   * automaton is written unchanged.
+   * deterministic automaton by negating its acceptance condition, and {@code
+   * --convert-parity-condition} rewrites a parity condition into another parity type. Without any
+   * of them the automaton is written unchanged.
    */
   @Command(
     name = "aut-utilities",

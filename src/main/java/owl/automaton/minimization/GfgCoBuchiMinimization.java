@@ -43,8 +43,8 @@ import owl.bdd.MtBdd;
 import owl.collections.Collections3;
 
 /**
- * Computes the minimal good-for-games co-Büchi automaton for the language of a deterministic co-
- * Büchi automaton, following {@value owl.Bibliography#ICALP_19_2_CITEKEY} ({@link
+ * Computes the minimal good-for-games co-Büchi automaton for the language of a deterministic
+ * co-Büchi automaton, following {@value owl.Bibliography#ICALP_19_2_CITEKEY} ({@link
  * owl.Bibliography#ICALP_19_2}).
  *
  * <p>The automaton is first normalized so that only the edges leaving a safe component carry the

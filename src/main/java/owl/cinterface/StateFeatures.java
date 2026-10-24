@@ -61,8 +61,8 @@ import owl.translations.ltl2dpa.AsymmetricRankingState;
 import owl.translations.ltl2ldba.AsymmetricProductState;
 
 /**
- * Collects the features of an LTL formula that distinguish its states — subformulas and temporal-
- * operator profiles — and encodes them as integers for consumers of the C interface.
+ * Collects the features of an LTL formula that distinguish its states — subformulas and
+ * temporal-operator profiles — and encodes them as integers for consumers of the C interface.
  */
 public final class StateFeatures {
 
@@ -493,8 +493,8 @@ public final class StateFeatures {
        */
       PERMUTATION,
       /**
-       * The index of a round-robin state, i.e., the position the state has reached in the round-
-       * robin order. Created by {@link Feature#roundRobinCounter(int)}.
+       * The index of a round-robin state, i.e., the position the state has reached in the
+       * round-robin order. Created by {@link Feature#roundRobinCounter(int)}.
        */
       ROUND_ROBIN_COUNTER,
       /**
