@@ -28,10 +28,15 @@ import owl.ltl.UOperator;
 import owl.ltl.visitors.Converter;
 
 /**
- * Rewrites a conjunction of formulas of the form {@code (left U right)} into a single formula
- * {@code (and left U or right)} whenever all right operands coincide.
+ * Rewrites a conjunction of until formulas, combining the ones that share a right operand.
+ *
+ * <p>The conjuncts {@code (a U c)} and {@code (b U c)} are replaced by {@code ((a && b) U c)},
+ * which is equivalent to them, and every other conjunct is rewritten operand by operand.
  */
 public class CombineUntilVisitor extends Converter {
+  /**
+   * Creates the rewriter, which accepts a formula of any syntactic fragment.
+   */
   protected CombineUntilVisitor() {
     super(SyntacticFragment.ALL);
   }

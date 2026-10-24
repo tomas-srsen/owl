@@ -58,6 +58,9 @@ public class PropositionalSimplifier extends Converter {
   private static final boolean DISABLE_EXPENSIVE_ASSERT = true;
 
   // TODO: Construct BDD and check support. If elements are not present, replace them by false.
+  /**
+   * Creates the rewriter, which accepts a formula of any syntactic fragment.
+   */
   protected PropositionalSimplifier() {
     super(SyntacticFragment.ALL);
   }

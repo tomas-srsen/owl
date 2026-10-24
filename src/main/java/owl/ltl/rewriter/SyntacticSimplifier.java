@@ -50,10 +50,9 @@ import owl.ltl.visitors.Visitor;
  * Simplifies a formula by syntactic rewrite rules that exploit the semantics of the temporal
  * operators.
  *
- * <p>The rules are applied bottom-up and subsume the propositional laws of {@link
- * PropositionalSimplifier}; they recognize, for instance, absorption and the idempotence of
- *
- * <p>{@code F} and {@code G}.
+ * <p>The rules are applied bottom-up. They resolve a pair of opposite literals to the constant
+ * false, let {@code Ga} absorb {@code a}, and simplify the {@code FG} and {@code GF} prefixes, for
+ * instance. The rules subsume the propositional laws that {@link PropositionalSimplifier} applies.
  */
 public final class SyntacticSimplifier implements Visitor<Formula>, UnaryOperator<Formula> {
 
@@ -475,6 +474,19 @@ public final class SyntacticSimplifier implements Visitor<Formula>, UnaryOperato
     return XOperator.of(operand);
   }
 
+  /**
+   * Simplifies a conjunction by the rules that hold between its conjuncts.
+   *
+   * <p>A literal together with its negation yields the constant false, {@code Ga} absorbs {@code
+   * a}, {@code X...Xa} and {@code aWb}, {@code Fa} absorbs {@code a}, and {@code Fa} together with
+   * {@code bRa} becomes {@code bMa}.
+   *
+   * @param oldConjunction
+   *     the conjuncts to simplify
+   * @param allowNewFormulas
+   *     whether to apply the two rules that introduce an operator the conjunction did not contain
+   * @return a conjunction equivalent to that of the given conjuncts
+   */
   public static Formula visitConjunction(Collection<Formula> oldConjunction,
     boolean allowNewFormulas) {
     var conjunction = new TreeSet<>(oldConjunction);

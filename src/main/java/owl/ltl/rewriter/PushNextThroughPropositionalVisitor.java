@@ -40,6 +40,9 @@ import owl.ltl.visitors.BinaryVisitor;
  * they end up directly in front of a literal or a temporal operator.
  */
 public final class PushNextThroughPropositionalVisitor implements BinaryVisitor<Integer, Formula> {
+  /**
+   * The singleton instance; the visitor is stateless and can be shared.
+   */
   public static final PushNextThroughPropositionalVisitor INSTANCE
     = new PushNextThroughPropositionalVisitor();
 
@@ -54,6 +57,14 @@ public final class PushNextThroughPropositionalVisitor implements BinaryVisitor<
     return formula.accept(INSTANCE, 0);
   }
 
+  /**
+   * Pushes every {@code X} of the given labelled formula through the Boolean operators below it.
+   *
+   * @param formula
+   *     the labelled formula to rewrite
+   * @return a labelled formula equivalent to {@code formula} in which the {@code X} operators occur
+   *     as deep as possible
+   */
   public static LabelledFormula apply(LabelledFormula formula) {
     return formula.wrap(apply(formula.formula()));
   }

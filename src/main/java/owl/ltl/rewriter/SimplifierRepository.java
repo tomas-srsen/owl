@@ -32,13 +32,47 @@ import owl.ltl.LabelledFormula;
  */
 public enum SimplifierRepository {
 
+  /**
+   * The pipeline that puts the formula into negation normal form and then applies the propositional
+   * and the syntactic simplification.
+   */
   SYNTACTIC,
+
+  /**
+   * The pipeline that puts the formula into negation normal form, normalizes its next operators and
+   * then applies the fairness-aware syntactic simplification.
+   */
   SYNTACTIC_FAIRNESS,
+
+  /**
+   * The pipeline that repeats the propositional simplification, the syntactic simplification and
+   * the pull-up of the next operators until the formula stops changing, for at most 100 iterations.
+   */
   SYNTACTIC_FIXPOINT,
+
+  /**
+   * The rewriting that pulls the next operators of the operands out in front of the operator
+   * sharing them.
+   */
   PULL_UP_X,
+
+  /**
+   * The rewriting that moves every next operator down to the literals it applies to.
+   */
   PUSH_DOWN_X,
+
+  /**
+   * The transformation into negation normal form.
+   */
   NNF;
 
+  /**
+   * Simplifies the given formula with the pipeline this constant names.
+   *
+   * @param formula
+   *     the formula to simplify
+   * @return a formula equivalent to {@code formula}
+   */
   public Formula apply(Formula formula) {
     switch (this) {
       case SYNTACTIC:
@@ -79,6 +113,13 @@ public enum SimplifierRepository {
     }
   }
 
+  /**
+   * Simplifies the formula of the given labelled formula, keeping its atomic propositions.
+   *
+   * @param formula
+   *     the labelled formula to simplify
+   * @return the simplified formula wrapped under the atomic propositions of {@code formula}
+   */
   public LabelledFormula apply(LabelledFormula formula) {
     return formula.wrap(apply(formula.formula()));
   }

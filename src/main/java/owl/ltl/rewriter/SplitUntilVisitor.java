@@ -33,6 +33,9 @@ import owl.ltl.visitors.Converter;
  */
 public class SplitUntilVisitor extends Converter {
 
+  /**
+   * Creates the rewriter, which accepts a formula of any syntactic fragment.
+   */
   protected SplitUntilVisitor() {
     super(SyntacticFragment.ALL);
   }

@@ -50,16 +50,28 @@ import owl.ltl.visitors.PropositionalVisitor;
  * which is how the encodings of the master theorem keep the result small.
  */
 public final class NormalForms {
+  /**
+   * The function selecting the co-safety operands of a conjunction or a disjunction, which the
+   * visitors of this class turn into a single synthetic literal.
+   */
   public static final Function<Formula.NaryPropositionalOperator, Set<Formula>>
     SYNTHETIC_CO_SAFETY_LITERAL = x -> x.operands.stream()
       .filter(SyntacticFragments::isCoSafety)
       .collect(Collectors.toUnmodifiableSet());
 
+  /**
+   * The function selecting the safety operands of a conjunction or a disjunction, which the
+   * visitors of this class turn into a single synthetic literal.
+   */
   public static final Function<Formula.NaryPropositionalOperator, Set<Formula>>
     SYNTHETIC_SAFETY_LITERAL = x -> x.operands.stream()
       .filter(SyntacticFragments::isSafety)
       .collect(Collectors.toUnmodifiableSet());
 
+  /**
+   * The function selecting the delta-2 operands of a conjunction or a disjunction, which the
+   * visitors of this class turn into a single synthetic literal.
+   */
   public static final Function<Formula.NaryPropositionalOperator, Set<Formula>>
     SYNTHETIC_DELTA2_LITERAL = x -> x.operands.stream()
       .filter(SyntacticFragments.DELTA_2::contains)
@@ -85,12 +97,26 @@ public final class NormalForms {
    *
    * @param formula
    *     the formula to transform
-   * @return a set of clauses, each a set of literals whose disjunction is equivalent to the input
+   * @return a set of clauses whose conjunction is equivalent to the given formula
    */
   public static Set<Set<Formula>> toCnf(Formula formula) {
     return toCnf(formula, x -> Set.of());
   }
 
+  /**
+   * Computes the clauses of a conjunctive normal form of the given formula, over the literals the
+   * given function extends them with.
+   *
+   * <p>The operands the function selects from an operator are replaced by their conjunction or
+   * disjunction and taken as a single atom, so they are not expanded any further.
+   *
+   * @param formula
+   *     the formula to transform
+   * @param syntheticLiteralFactory
+   *     the function selecting the operands of an operator that form a synthetic literal
+   * @return a set of clauses over the literals of the formula and the synthetic ones, whose
+   *     conjunction is equivalent to the input
+   */
   public static Set<Set<Formula>> toCnf(Formula formula,
     Function<? super Formula.NaryPropositionalOperator,
       ? extends Set<Formula>> syntheticLiteralFactory) {
@@ -117,12 +143,26 @@ public final class NormalForms {
    *
    * @param formula
    *     the formula to transform
-   * @return a set of terms, each a set of literals whose conjunction is equivalent to the input
+   * @return a set of terms whose disjunction is equivalent to the given formula
    */
   public static Set<Set<Formula>> toDnf(Formula formula) {
     return toDnf(formula, x -> Set.of());
   }
 
+  /**
+   * Computes the terms of a disjunctive normal form of the given formula, over the literals the
+   * given function extends them with.
+   *
+   * <p>The operands the function selects from an operator are replaced by their conjunction or
+   * disjunction and taken as a single atom, so they are not expanded any further.
+   *
+   * @param formula
+   *     the formula to transform
+   * @param syntheticLiteralFactory
+   *     the function selecting the operands of an operator that form a synthetic literal
+   * @return a set of terms over the literals of the formula and the synthetic ones, whose
+   *     disjunction is equivalent to the input
+   */
   public static Set<Set<Formula>> toDnf(Formula formula,
     Function<? super Formula.NaryPropositionalOperator,
       ? extends Set<Formula>> syntheticLiteralFactory) {
