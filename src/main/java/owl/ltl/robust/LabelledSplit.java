@@ -89,7 +89,9 @@ public abstract class LabelledSplit {
    * Combines a split with the names of the atomic propositions of its components.
    *
    * @param split
+   *     the split the labelled split is built over
    * @param variables
+   *     the names of the atomic propositions of the components, ordered by index
    * @return an immutable labelled split over a copy of the given names
    */
   public static LabelledSplit of(Split split, List<String> variables) {
@@ -101,6 +103,7 @@ public abstract class LabelledSplit {
    * attains at least one of the given robustness levels.
    *
    * @param robustness
+   *     the levels the underlying split should attain at least one of
    * @return the disjunction of the requirements of the given levels, as built by {@link
    *     Robustness#buildFormula}
    */
@@ -113,12 +116,19 @@ public abstract class LabelledSplit {
    * atomic propositions.
    *
    * @param map
+   *     the function applied to every component of the underlying split
    * @return a labelled split over the mapped components
    */
   public LabelledSplit map(UnaryOperator<Formula> map) {
     return of(split().map(map), variables());
   }
 
+  /**
+   * Prints the four components prefixed by {@code G}, {@code FG}, {@code GF} and {@code F},
+   * separated by a vertical bar.
+   *
+   * @return this split as a string
+   */
   @Override
   public String toString() {
     return "G: " + always() + " | "

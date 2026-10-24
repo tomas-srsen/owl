@@ -31,6 +31,24 @@ import org.antlr.v4.runtime.Recognizer;
  * of the parser.
  */
 public final class TokenErrorListener extends BaseErrorListener {
+  /**
+   * Rethrows the exception the given error came with, and ignores an error reported without one.
+   *
+   * @param recognizer
+   *     the lexer or parser that reported the error
+   * @param offendingSymbol
+   *     the symbol the error concerns
+   * @param line
+   *     the line the offending symbol occurs on
+   * @param charPositionInLine
+   *     the position of the offending symbol within that line
+   * @param msg
+   *     the message the recognizer produced for the error
+   * @param e
+   *     the exception accompanying the error, or {@code null} if there is none
+   * @throws RecognitionException
+   *     if the error came with an exception, which is rethrown unchanged
+   */
   @Override
   public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol, int line,
     int charPositionInLine, String msg, RecognitionException e) {

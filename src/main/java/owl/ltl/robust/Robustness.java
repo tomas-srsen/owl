@@ -123,7 +123,9 @@ public enum Robustness {
    * intervals.
    *
    * @param split
+   *     the split whose components witness the required levels
    * @param robustness
+   *     the levels the split should attain at least one of
    * @return the constant {@code false} if no level is required, the constant {@code true} if all
    *     levels are required, and the disjunction over the intervals of required levels otherwise
    */

@@ -279,11 +279,24 @@ public final class SyntacticFragments {
 
   /**
    * The kind of a class in the Chrobak hierarchy. The sigma classes are closed under the least
-   * fixpoint operators, the pi classes under the greatest fixpoint operators, and a delta class is
-   * the intersection of the sigma and the pi class of the same level.
+   * fixpoint operators, the pi classes under the greatest fixpoint operators, and the delta class
+   * of a level is the least class containing the sigma and the pi class of that level.
    */
   public enum Type {
-    SIGMA, DELTA, PI
+    /**
+     * The kind of the classes closed under the least fixpoint operators.
+     */
+    SIGMA,
+
+    /**
+     * The kind of the classes combining the sigma and the pi class of one level.
+     */
+    DELTA,
+
+    /**
+     * The kind of the classes closed under the greatest fixpoint operators.
+     */
+    PI
   }
 
   /**

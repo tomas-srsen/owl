@@ -64,9 +64,10 @@ public final class LtlfToLtlTranslator {
    * proposition with the given index plays the role of the marker of the finite run.
    *
    * @param in
+   *     the formula over finite words to translate
    * @param tailAtomicProposition
+   *     the index of the proposition marking the last position of the run
    * @return the conjunction of the axiom on the tail proposition and the translated formula
-   * @throws UnsupportedOperationException
    */
   public static Formula translate(Formula in, int tailAtomicProposition) {
     Literal tail = Literal.of(tailAtomicProposition);
@@ -103,6 +104,7 @@ public final class LtlfToLtlTranslator {
      * Creates the visitor that uses the given literal as the marker of the finite run.
      *
      * @param tail
+     *     the literal marking the last position of the run
      */
     public LtlfToLtlVisitor(Literal tail) {
       this.tail = tail;

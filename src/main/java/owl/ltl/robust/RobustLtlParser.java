@@ -53,10 +53,13 @@ public final class RobustLtlParser {
    * Parses the given string as an rLTL formula and translates it into a split of four LTL formulas.
    *
    * @param input
+   *     the string to parse
    * @return the split together with the names of the propositions occurring in the formula, ordered
    *     by their first appearance from left to right
    * @throws org.antlr.v4.runtime.RecognitionException
+   *     if the input cannot be tokenized
    * @throws org.antlr.v4.runtime.misc.ParseCancellationException
+   *     if the input is not a formula, since the parser gives up on the first syntax error
    */
   public static LabelledSplit parse(String input) {
     return parse(CharStreams.fromString(input));

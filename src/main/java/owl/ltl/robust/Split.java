@@ -97,6 +97,7 @@ public abstract class Split {
    * the robust {@code G} operator.
    *
    * @param formulaCombiner
+   *     the operator combining the two formulas that occupy one position
    * @return the pointwise combination of two splits
    */
   public static BinaryOperator<Split> combiner(BinaryOperator<Formula> formulaCombiner) {
@@ -112,6 +113,7 @@ public abstract class Split {
    * Applies the given function to every one of the four components.
    *
    * @param map
+   *     the function applied to every component
    * @return the split over the mapped components, carrying the flag of this split
    */
   public Split map(UnaryOperator<Formula> map) {
@@ -123,7 +125,10 @@ public abstract class Split {
    * result.
    *
    * @param map
+   *     the function applied to every component
    * @param grFree
+   *     the flag recording whether the split was obtained without an occurrence of the robust
+   *     {@code G} operator
    * @return the split over the mapped components, carrying the given flag
    */
   public Split map(UnaryOperator<Formula> map, boolean grFree) {
@@ -150,6 +155,7 @@ public abstract class Split {
    * Robustness#NEVER} by the negation of the component of the least truth value.
    *
    * @param level
+   *     the robustness level to read off this split
    * @return the requirement of the given level
    */
   public Formula get(Robustness level) {
@@ -169,6 +175,11 @@ public abstract class Split {
     }
   }
 
+  /**
+   * Prints the four components prefixed by {@code G}, {@code FG}, {@code GF} and {@code F}.
+   *
+   * @return this split as a string
+   */
   @Override
   public String toString() {
     return "G: " + always() + " FG: " + eventuallyAlways() + " GF: " + infinitelyOften()
