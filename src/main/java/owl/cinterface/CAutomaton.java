@@ -947,12 +947,39 @@ public final class CAutomaton {
   @CEnum("owl_acceptance_condition")
   public enum Acceptance {
 
+    /**
+     * The Büchi condition.
+     */
     OWL_BUCHI,
+
+    /**
+     * The co-Büchi condition, which also names a condition accepting every run.
+     */
     OWL_CO_BUCHI,
+
+    /**
+     * The parity condition whose highest priority seen infinitely often must be even.
+     */
     OWL_PARITY_MAX_EVEN,
+
+    /**
+     * The parity condition whose highest priority seen infinitely often must be odd.
+     */
     OWL_PARITY_MAX_ODD,
+
+    /**
+     * The parity condition whose lowest priority seen infinitely often must be even.
+     */
     OWL_PARITY_MIN_EVEN,
+
+    /**
+     * The parity condition whose lowest priority seen infinitely often must be odd.
+     */
     OWL_PARITY_MIN_ODD,
+
+    /**
+     * The Rabin condition.
+     */
     OWL_RABIN;
 
     /**

@@ -234,7 +234,25 @@ public final class ParityAcceptance extends EmersonLeiAcceptance {
    */
   @SuppressWarnings("MethodReturnAlwaysConstant")
   public enum Parity {
-    MIN_EVEN, MIN_ODD, MAX_EVEN, MAX_ODD;
+    /**
+     * The variant accepting when the lowest priority seen infinitely often is even.
+     */
+    MIN_EVEN,
+
+    /**
+     * The variant accepting when the lowest priority seen infinitely often is odd.
+     */
+    MIN_ODD,
+
+    /**
+     * The variant accepting when the highest priority seen infinitely often is even.
+     */
+    MAX_EVEN,
+
+    /**
+     * The variant accepting when the highest priority seen infinitely often is odd.
+     */
+    MAX_ODD;
 
     /**
      * Returns the parity variant described by the two flags.

@@ -119,19 +119,24 @@ public class LTL2DPAFunction implements Function<LabelledFormula, Automaton<?, P
   }
 
   /**
-   * Options controlling which constructions {@link LTL2DPAFunction} uses.
-   *
-   * <p>{@code SYMMETRIC} selects the symmetric instead of the asymmetric underlying limit-
-   * deterministic construction, {@code COMPLEMENT_CONSTRUCTION_EXACT} additionally translates the
-   * negated formula and complements the result, and {@code POST_PROCESS} optimizes the initial
-   * state and compresses the priorities.
+   * Options controlling which constructions {@link LTL2DPAFunction} uses, passed to the
+   * constructor as a set.
    */
   public enum Configuration {
-    // Underlying LDBA construction
+    /**
+     * The symmetric variant of the underlying limit-deterministic construction.
+     */
     SYMMETRIC,
-    // Parallel translation
+
+    /**
+     * The translation of the negated formula, whose result is complemented and combined with the
+     * other one.
+     */
     COMPLEMENT_CONSTRUCTION_EXACT,
-    // Postprocessing (optimise initial state and compress colours)
+
+    /**
+     * The postprocessing that optimizes the initial state and compresses the priorities.
+     */
     POST_PROCESS
   }
 }

@@ -40,7 +40,15 @@ public abstract class Either<A, B> {
    * Indicates which side of the {@link Either} carries the value.
    */
   public enum Type {
-    LEFT, RIGHT
+    /**
+     * The left side carries the value.
+     */
+    LEFT,
+
+    /**
+     * The right side carries the value.
+     */
+    RIGHT
   }
 
   /**

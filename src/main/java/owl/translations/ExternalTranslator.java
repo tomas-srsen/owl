@@ -154,6 +154,14 @@ public class ExternalTranslator implements Function<LabelledFormula, Automaton<I
    * How the formula to be translated is passed to the external process.
    */
   public enum InputMode {
-    STDIN, REPLACE
+    /**
+     * The formula reaches the process through its standard input.
+     */
+    STDIN,
+
+    /**
+     * The formula replaces every {@code %f} argument of the command line.
+     */
+    REPLACE
   }
 }

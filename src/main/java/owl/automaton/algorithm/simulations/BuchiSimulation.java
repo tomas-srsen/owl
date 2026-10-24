@@ -279,11 +279,39 @@ public final class BuchiSimulation {
    * The simulation relations {@link #compute} can reduce an automaton by.
    */
   public enum SimulationType {
+    /**
+     * The direct simulation obtained by refining a coloring of the states until no color splits any
+     * further.
+     */
     DIRECT_SIMULATION_COLOUR_REFINEMENT,
+
+    /**
+     * The forward direct simulation, played with a number of pebbles.
+     */
     DIRECT_SIMULATION,
+
+    /**
+     * The forward delayed simulation, in which Duplicator only answers the moves of Spoiler that
+     * cross an accepting edge of the left automaton.
+     */
     DELAYED_SIMULATION,
+
+    /**
+     * The forward fair simulation, which cannot reduce an automaton because no quotient of one can
+     * be built from it.
+     */
     FAIR_SIMULATION,
+
+    /**
+     * The backward direct simulation, in which both players move their pebbles backwards along the
+     * transition relation.
+     */
     BACKWARD_SIMULATION,
+
+    /**
+     * The forward direct simulation with lookahead, in which Spoiler commits to a bounded sequence
+     * of transitions and Duplicator has to match the whole sequence.
+     */
     LOOKAHEAD_DIRECT_SIMULATION
   }
 

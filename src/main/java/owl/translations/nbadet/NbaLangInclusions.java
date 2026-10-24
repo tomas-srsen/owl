@@ -44,11 +44,37 @@ public final class NbaLangInclusions {
 
   /** Register new simulation algorithms here. */
   public enum SimType {
+    /**
+     * No pairs at all, which leaves the automaton untouched.
+     */
     NULL_SIM,
+
+    /**
+     * The forward direct simulation, played with a number of pebbles.
+     */
     DIRECT_SIM,
+
+    /**
+     * The forward delayed simulation, in which Duplicator only answers the moves of Spoiler that
+     * cross an accepting edge of the left automaton.
+     */
     DELAYED_SIM,
+
+    /**
+     * The forward fair simulation, in which Spoiler is penalized for crossing accepting edges.
+     */
     FAIR_SIM,
+
+    /**
+     * The forward direct simulation with lookahead, in which Spoiler commits to a bounded sequence
+     * of transitions and Duplicator has to match the whole sequence.
+     */
     LOOKAHEAD_DIRECT_SIM,
+
+    /**
+     * The direct simulation obtained by refining a coloring of the states until no color splits any
+     * further.
+     */
     DIRECT_REFINEMENT_SIM
   }
 

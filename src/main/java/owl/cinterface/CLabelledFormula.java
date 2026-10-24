@@ -173,12 +173,27 @@ public final class CLabelledFormula {
   @CEnum("owl_atomic_proposition_status")
   public enum AtomicPropositionStatus {
 
+    /**
+     * The proposition was decided to the constant true.
+     */
     @CEnumConstant("OWL_AP_CONSTANT_TRUE")
     CONSTANT_TRUE,
+
+    /**
+     * The proposition was decided to the constant false.
+     */
     @CEnumConstant("OWL_AP_CONSTANT_FALSE")
     CONSTANT_FALSE,
+
+    /**
+     * The proposition still occurs in the formula.
+     */
     @CEnumConstant("OWL_AP_USED")
     USED,
+
+    /**
+     * The formula does not mention the proposition.
+     */
     @CEnumConstant("OWL_AP_UNUSED")
     UNUSED;
 

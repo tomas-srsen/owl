@@ -29,6 +29,9 @@ import owl.bdd.FactorySupplier;
  * owl.bdd.BddSetFactory} and of the {@link owl.bdd.EquivalenceClassFactory}.
  */
 public enum JBddSupplier implements FactorySupplier {
+  /**
+   * The singleton instance; the supplier is stateless and can be shared.
+   */
   INSTANCE;
 
   /**
