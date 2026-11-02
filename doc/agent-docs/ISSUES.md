@@ -141,3 +141,44 @@ compiled-in string
   try/finally around the shutdown.
 - **Suggested fix (for the owner, not for agents):** wrap the evaluation and retrieval
   in a try/finally with `shutdownNow()` in the `finally` block.
+
+## I-9: `Automaton.initialState` throws on automata without initial states instead of returning
+null
+
+- **Found:** 2026-11-02, by Claude (glm-5.3), while documenting `owl.automaton.Automaton`
+- **Status:** confirmed (throwaway probe, 2026-11-02)
+- **File:** `src/main/java/owl/automaton/Automaton.java`
+- **What:** the javadoc of the method promises "Returns null if there is no [initial state]", but
+  the default implementation calls `Iterator.next()` on the iterator of `initialStates()`
+  without guarding the empty case, which throws a `NoSuchElementException`. All automata share
+  this default — `AbstractMemoizingAutomaton.initialState` delegates to it — so no automaton
+  ever returns `null` here.
+- **Evidence:** probe `EmptyAutomaton.of(List.of("p"), AllAcceptance.INSTANCE).initialState()`
+  threw `java.util.NoSuchElementException`; `AbstractMemoizingAutomaton.java:327` delegates to
+  `Automaton.super.initialState()`.
+- **Suggested fix (for the owner, not for agents):** return `null` when the iterator is exhausted,
+  e.g. by using `Iterables.getFirst(initialStates(), null)` as `edge` and `successor` do. The
+  javadoc now describes the throwing behaviour as it is.
+
+## I-10: `BooleanOperations.deterministicUnion` does not check its operands for determinism
+
+- **Found:** 2026-11-02, by Claude (glm-5.3), while documenting
+  `owl.automaton.BooleanOperations`
+- **Status:** confirmed (throwaway probe, 2026-11-02)
+- **File:** `src/main/java/owl/automaton/BooleanOperations.java`
+- **What:** the union automata call `edge(state, valuation)` on their operands, which silently
+  picks an arbitrary edge when the operand is non-deterministic, so the returned automaton can
+  accept a wrong language. (The javadoc previously claimed the operands are "checked lazily
+  during the exploration".) The determinism check only exists for operands that were normalized
+  because their acceptance condition has no rejecting set — those are wrapped in
+  `OverrideAcceptanceCondition`, whose `edgeTreeImpl` throws an `IllegalArgumentException` for
+  more than one edge — and, for the list overload, for the initial states. An ordinary operand
+  with a rejecting acceptance set is never checked.
+- **Evidence:** probe with a non-deterministic 3-state Büchi operand (two successors under the
+  same valuation, `is(DETERMINISTIC)` false): `deterministicUnion(a, b).states()` returned
+  quietly with 2 states — one branch silently dropped. The same operand built over
+  `AllAcceptance` (no rejecting set) threw `IllegalArgumentException: Automaton is not
+  deterministic.`
+- **Suggested fix (for the owner, not for agents):** wrap every operand in a checking view (or
+  add an assertion to the edge lookups), so that non-determinism is rejected uniformly. The
+  javadoc now states exactly which operands are verified.
