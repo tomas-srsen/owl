@@ -62,7 +62,7 @@ one unit at a time.
 
 | # | Unit (packages) | Phases | Status |
 |---|------------------|--------|--------|
-| 1 | `owl` root, `owl.util`, `owl.util.annotation` (7) | 1–3 `*` | todo |
+| 1 | `owl` root, `owl.util`, `owl.util.annotation` (7) | 1–3 `*` | done d51f15a3, 30c9ca80 |
 | 2 | `owl.automaton` core — `Automaton`, `MutableAutomaton`, views, utilities (15) | 1–3 `*` | todo |
 | 3 | `owl.automaton.acceptance` + `optimization` + `transformer` + `degeneralization` (21) | 1–3 `*` | todo |
 | 4 | `owl.automaton.edge`, `owl.automaton.hoa`, `owl.automaton.symbolic` (17) | 1–3 `*` | todo |

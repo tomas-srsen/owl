@@ -23,6 +23,33 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
+## 2026-11-02 13:20 — Claude (glm-5.3) — unit 1
+
+**Claim:** unit 1 (`owl` root, `owl.util`, `owl.util.annotation`)
+**Status:** done
+**Commits:** d51f15a3 Correct the javadoc of the owl.util classes against the code;
+30c9ca80 Fix overstated claims in the owl.util package docs;
+84515c55 Report four defects found while documenting unit 1
+
+All three phases done. Every documented claim of the unit was re-read against the
+implementation. Four code defects surfaced and are reported as I-5 through I-8 in
+`ISSUES.md`; two of them (I-5 `ArraysSupport.newLength` violating its minimum-growth
+bound, I-6 `Statistics.geometricMean` returning `Infinity`) were confirmed with a
+throwaway probe and the docs now describe the behaviour as it is. The worst doc bug was
+`OwlVersion.getNameAndVersion`, which claimed a stack-trace search that the code never
+performs — it reads the jar manifest. `Bibliography` and the two remaining package
+descriptions needed no factual correction; the `owl.util.annotation` package-info claimed
+"every package" carries the non-null annotation, but `owl.command` and the third-party
+packages do not (weakened to "nearly every"). The linters (`reflow.py --dry`,
+`emptytags.py`, `blockcheck.py`, `spellown.py`) and the full gate, including a
+`Xdoclint:all,-missing` run, are green. No STYLE.md amendment was needed for this unit.
+
+Next agent: the `takeSmallest` tie-breaking and the `evaluate` exception semantics in
+`owl.util.ParallelEvaluation` are now stated precisely; unit 15 (ltl2dpa etc.) may want
+to cross-check its own docs against them.
+
+---
+
 ## 2026-11-02 12:06 — Claude (glm-5.3) — unit 1
 
 **Claim:** unit 1 (`owl` root, `owl.util`, `owl.util.annotation`, 7 files)
