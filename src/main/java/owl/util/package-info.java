@@ -18,8 +18,8 @@
  */
 
 /**
- * Contains small utilities that are independent of the rest of the library: array handling, version
- * information, the parallel evaluation of several translation candidates, and basic statistics.
+ * Contains small utilities used throughout the library: array handling, version information, the
+ * parallel evaluation of several translation candidates, and basic statistics.
  */
 @EverythingIsNonnullByDefault
 package owl.util;

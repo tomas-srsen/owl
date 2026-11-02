@@ -18,9 +18,9 @@
  */
 
 /**
- * Contains the annotations used throughout the library. Every package carries {@link
- * owl.util.annotation.EverythingIsNonnullByDefault}, so all fields, methods, and parameters are
- * assumed to be non-null unless they are annotated with {@code @Nullable}.
+ * Contains the annotations used throughout the library. Nearly every package is marked with {@link
+ * owl.util.annotation.EverythingIsNonnullByDefault}, so that all fields, method return values, and
+ * parameters are assumed to be non-null unless they are annotated with {@code @Nullable}.
  */
 @EverythingIsNonnullByDefault
 package owl.util.annotation;
