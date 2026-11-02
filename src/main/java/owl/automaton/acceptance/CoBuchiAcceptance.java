@@ -30,13 +30,8 @@ import owl.logic.propositional.PropositionalFormula;
  * The co-Büchi condition over a single acceptance set, i.e., a run is accepting if it uses the
  * color {@code 0} only finitely often.
  *
- * <p>An automaton parametrized by a condition type is guaranteed that condition, and a subclass
- * guarantees a weaker one, so an automaton can be handed to code requiring any of the conditions
- * that its own one implies, and a construction declares its guarantee through the bound of its type
- * parameter. The normal forms do not line up by inheritance alone: a generalized Rabin condition
- * and a parity condition are siblings in the hierarchy and no subclass relation between them
- * exists, so {@link owl.automaton.acceptance.OmegaAcceptanceCast} rewrites both the condition and
- * the colors of an automaton when another view is requested.
+ * <p>See {@link owl.automaton.acceptance.EmersonLeiAcceptance} for the hierarchy of the normal
+ * forms and {@link owl.automaton.acceptance.OmegaAcceptanceCast} for the casts between them.
  */
 public final class CoBuchiAcceptance extends GeneralizedCoBuchiAcceptance {
   /**
@@ -66,7 +61,8 @@ public final class CoBuchiAcceptance extends GeneralizedCoBuchiAcceptance {
   }
 
   /**
-   * Returns the empty set, the only set of indices that satisfies the condition.
+   * Returns the empty set, which satisfies the condition; every set of indices that does not
+   * contain the index {@code 0} does.
    *
    * @return the empty set
    */

@@ -27,18 +27,13 @@ import owl.logic.propositional.PropositionalFormula;
  * The acceptance condition that accepts every run, the generalized Büchi condition over zero
  * acceptance sets.
  *
- * <p>An automaton parametrized by a condition type is guaranteed that condition, and a subclass
- * guarantees a weaker one, so an automaton can be handed to code requiring any of the conditions
- * that its own one implies, and a construction declares its guarantee through the bound of its type
- * parameter. The normal forms do not line up by inheritance alone: a generalized Rabin condition
- * and a parity condition are siblings in the hierarchy and no subclass relation between them
- * exists, so {@link owl.automaton.acceptance.OmegaAcceptanceCast} rewrites both the condition and
- * the colors of an automaton when another view is requested.
+ * <p>See {@link owl.automaton.acceptance.EmersonLeiAcceptance} for the hierarchy of the normal
+ * forms and {@link owl.automaton.acceptance.OmegaAcceptanceCast} for the casts between them.
  *
- * <p>Since no run is rejecting, {@link
- * owl.automaton.acceptance.EmersonLeiAcceptance#rejectingSet()} is empty; code that requires a
- * rejecting set of indices has to cast the condition first, see {@link
- * owl.automaton.acceptance.OmegaAcceptanceCast#cast(owl.automaton.Automaton, java.lang.Class)}.
+ * <p>Since the condition accepts every set of indices, {@link
+ * owl.automaton.acceptance.EmersonLeiAcceptance#rejectingSet()} returns {@link
+ * java.util.Optional#empty()}; code that requires a rejecting set of indices has to cast the
+ * automaton to another condition first.
  */
 public final class AllAcceptance extends GeneralizedBuchiAcceptance {
   /**

@@ -33,13 +33,8 @@ import owl.logic.propositional.PropositionalFormula.Negation;
  * Represents a generalized co-Büchi condition, a disjunction of negated {@code Inf} constraints
  * over consecutive indices starting at zero, i.e., a conjunction of {@code Fin} constraints.
  *
- * <p>An automaton parametrized by a condition type is guaranteed that condition, and a subclass
- * guarantees a weaker one, so an automaton can be handed to code requiring any of the conditions
- * that its own one implies, and a construction declares its guarantee through the bound of its type
- * parameter. The normal forms do not line up by inheritance alone: a generalized Rabin condition
- * and a parity condition are siblings in the hierarchy and no subclass relation between them
- * exists, so {@link owl.automaton.acceptance.OmegaAcceptanceCast} rewrites both the condition and
- * the colors of an automaton when another view is requested.
+ * <p>See {@link owl.automaton.acceptance.EmersonLeiAcceptance} for the hierarchy of the normal
+ * forms and {@link owl.automaton.acceptance.OmegaAcceptanceCast} for the casts between them.
  *
  * <p>The class is sealed and permits only {@link owl.automaton.acceptance.CoBuchiAcceptance}, so an
  * instance over several acceptance sets is the most specific representation available for such a
@@ -57,8 +52,9 @@ public sealed class GeneralizedCoBuchiAcceptance extends EmersonLeiAcceptance
    *
    * @param size
    *     the number of acceptance sets
-   * @return {@link owl.automaton.acceptance.CoBuchiAcceptance#INSTANCE} for {@code size} one, and a
-   *     condition over {@code size} acceptance sets otherwise
+   * @return {@link owl.automaton.acceptance.CoBuchiAcceptance#INSTANCE} for {@code size} one, the
+   *     condition over zero sets that accepts no run for {@code size} zero, and a condition over
+   *     {@code size} acceptance sets otherwise
    * @throws IllegalArgumentException
    *     if {@code size} is negative
    */
@@ -69,8 +65,8 @@ public sealed class GeneralizedCoBuchiAcceptance extends EmersonLeiAcceptance
   /**
    * Recognizes a generalized co-Büchi condition in the given formula.
    *
-   * <p>The formula has to be a disjunction of distinct, negated variables covering the indices from
-   * zero upwards without a gap; any other operand is rejected.
+   * <p>The formula has to be a disjunction of negated variables covering the indices from zero
+   * upwards without a gap; any other operand is rejected.
    *
    * @param formula
    *     a Boolean expression over the acceptance set indices

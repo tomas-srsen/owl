@@ -28,12 +28,12 @@ import java.util.Optional;
 import owl.logic.propositional.PropositionalFormula;
 
 /**
- * This class represents a Rabin acceptance. It consists of multiple {@link
- * RabinAcceptance.RabinPair}s, which in turn basically comprise a
- * <b>Fin</b> and <b>Inf</b> set. A Rabin pair is accepting, if its <b>Inf</b> set is seen
- * infinitely often <b>and</b> it's <b>Fin</b> set is seen finitely often. The corresponding Rabin
- * acceptance is accepting if <b>any</b> Rabin pair is accepting. Note that therefore a Rabin
- * acceptance without any pairs rejects every word.
+ * Represents a Rabin condition, a disjunction of pairs, each requiring its {@code Fin} set to be
+ * seen only finitely often and its single {@code Inf} set to be seen infinitely often; the
+ * special case of a generalized Rabin condition in which every pair has one {@code Inf} set.
+ *
+ * <p>A condition without any pairs rejects every run. See {@link EmersonLeiAcceptance} for the
+ * hierarchy of the normal forms and {@link OmegaAcceptanceCast} for the casts between them.
  */
 public final class RabinAcceptance extends GeneralizedRabinAcceptance {
   private RabinAcceptance(List<RabinPair> pairs) {
@@ -91,10 +91,9 @@ public final class RabinAcceptance extends GeneralizedRabinAcceptance {
   /**
    * Recognizes a Rabin condition in the given formula.
    *
-   * <p>The formula has to be a disjunction of conjunctions of one negated and exactly one positive
+   * <p>The formula has to be a disjunction of conjunctions of exactly one negated and one positive
    * variable over consecutive indices, so that the {@code Fin} index is even and directly followed
-   * by its {@code Inf} index. A disjunct without a {@code Fin} literal is rejected, even though the
-   * parent class accepts such a pair.
+   * by its {@code Inf} index.
    *
    * @param formula
    *     a Boolean expression over the acceptance set indices

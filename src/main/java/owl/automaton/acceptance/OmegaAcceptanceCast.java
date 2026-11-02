@@ -39,22 +39,31 @@ import owl.collections.Collections3;
  *
  * <p>The cast exists because the normal forms of the hierarchy are not interchangeable by
  * inheritance: a generalized Rabin condition and a parity condition are siblings, and a Büchi
- * condition is not a parity condition at all, although both describe the same language. Code
- * requiring one of the views therefore asks for a cast, which rewrites the acceptance expression
- * together with the colors of every edge.
+ * condition and a parity condition, though they can describe the same language, share no
+ * superclass below {@link EmersonLeiAcceptance}. Code requiring one of the views therefore asks
+ * for a cast, which rewrites the acceptance expression and, where the target condition needs
+ * different colors, the edges.
  *
  * <p>The cast is only defined when the change concerns the acceptance condition and the colors of
  * the edges alone, so that the state space, the transition relation and the language stay
  * untouched; a Büchi condition can be turned into a Rabin or parity condition, while a Rabin
  * condition cannot be cast into a parity condition. Only {@link AllAcceptance}, {@link
  * BuchiAcceptance}, {@link CoBuchiAcceptance}, {@link GeneralizedBuchiAcceptance} and {@link
- * GeneralizedCoBuchiAcceptance} provide a rewriting; a condition that already is a Rabin or a
- * parity condition has none, so {@code cast} throws a {@link ClassCastException} on them and {@link
- * #isInstanceOf} reports false.
+ * GeneralizedCoBuchiAcceptance} provide a rewriting; a condition that already is a Rabin, a
+ * generalized Rabin or a parity condition has none, so {@code cast} throws a {@link
+ * ClassCastException} unless the requested class is a supertype, and {@link #isInstanceOf}
+ * reports false.
  *
  * <p>The result is an on-the-fly view that delegates to the backing automaton and rewrites its
- * edges only when the target condition needs different colors; the backing automaton is assumed not
- * to be modified afterwards.
+ * edges only when the target condition needs different colors; the backing automaton is assumed
+ * not to be modified afterwards.
+ *
+ * <p>View a Büchi automaton as a Rabin automaton:
+ * <pre>{@code
+ * Automaton<String, BuchiAcceptance> automaton = ...;
+ * Automaton<String, ? extends RabinAcceptance> asRabin
+ *   = OmegaAcceptanceCast.cast(automaton, RabinAcceptance.class);
+ * }</pre>
  */
 public final class OmegaAcceptanceCast {
 
@@ -161,19 +170,27 @@ public final class OmegaAcceptanceCast {
   private OmegaAcceptanceCast() {}
 
   /**
-   * Cast the given automaton to the given acceptance condition if possible. A conversion is
-   * considered possible if (trivial) rewriting of the acceptance condition is done and no
-   * changes to state space are necessary, e.g. a Büchi condition can be translated to a Rabin
-   * condition, but a Rabin condition (even only with a single pair) cannot be cast to parity
-   * acceptance condition.
+   * Casts the given automaton to the given acceptance condition if possible. A conversion is
+   * considered possible if a rewriting of the acceptance condition suffices and no changes to the
+   * state space are necessary, e.g. a Büchi condition can be translated to a Rabin condition, but
+   * a Rabin condition (even one with a single pair) cannot be cast to a parity condition.
    *
-   * @param automaton The automaton. It is assumed that after calling this method the automaton is
-   *     not modified anymore.
-   * @param acceptanceClass The desired acceptance condition.
-   * @param <S> The state type.
-   * @param <A> The current acceptance type.
-   * @param <B> The desired acceptance type.
-   * @return A view on the given automaton with the necessary changes.
+   * <p>If the requested class is a supertype of the acceptance of the given automaton, the
+   * automaton itself is returned.
+   *
+   * @param automaton
+   *     the automaton, which must not be modified after this call
+   * @param acceptanceClass
+   *     the desired acceptance condition
+   * @param <S>
+   *     the state type
+   * @param <A>
+   *     the current acceptance type
+   * @param <B>
+   *     the desired acceptance type
+   * @return a view on the given automaton with the necessary changes
+   * @throws ClassCastException
+   *     if the acceptance of the given automaton cannot be rewritten to the requested class
    */
   public static <S, A extends EmersonLeiAcceptance, B extends EmersonLeiAcceptance>
     Automaton<S, ? extends B>

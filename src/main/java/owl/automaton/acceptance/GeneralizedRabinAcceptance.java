@@ -45,13 +45,14 @@ import owl.collections.ImmutableBitSet;
 import owl.logic.propositional.PropositionalFormula;
 
 /**
- * Generalized Rabin Acceptance - OR (Fin(i) and AND Inf(j)).
+ * Represents a generalized Rabin condition, a disjunction of pairs, each requiring one {@code Fin}
+ * set to be seen only finitely often and all of its {@code Inf} sets to be seen infinitely often.
  *
- * <p>A generalized Rabin acceptance is formed by a disjunction of a conjunction between one Fin and
- * multiple Inf conditions.</p>
- *
- * <p>According to the HOA specifications, the indices are monotonically increasing and used for
- * exactly one Fin/Inf atom.</p>
+ * <p>As in the HOA format, the indices are monotonically increasing, each used for exactly one
+ * {@code Fin} or {@code Inf} atom of one pair. The class is sealed and permits only {@link
+ * RabinAcceptance}, the special case in which every pair has a single {@code Inf} set. See {@link
+ * EmersonLeiAcceptance} for the hierarchy of the normal forms and {@link OmegaAcceptanceCast} for
+ * the casts between them.
  */
 public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
   permits RabinAcceptance {
@@ -110,8 +111,8 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
    *     the pairs, ordering their indices as in the HOA format
    * @return a condition with the given pairs
    * @throws IllegalArgumentException
-   *     if a pair does not directly follow its predecessor or its {@code Fin} index exceeds its
-   *     {@code Inf} index
+   *     if the first pair does not start at index zero, a pair does not directly follow its
+   *     predecessor, or its {@code Fin} index exceeds its {@code Inf} index
    */
   public static GeneralizedRabinAcceptance of(RabinPair... pairs) {
     return of(List.of(pairs));
@@ -124,8 +125,8 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
    *     the pairs, ordering their indices as in the HOA format
    * @return a condition with the given pairs
    * @throws IllegalArgumentException
-   *     if a pair does not directly follow its predecessor or its {@code Fin} index exceeds its
-   *     {@code Inf} index
+   *     if the first pair does not start at index zero, a pair does not directly follow its
+   *     predecessor, or its {@code Fin} index exceeds its {@code Inf} index
    */
   public static GeneralizedRabinAcceptance of(List<RabinPair> pairs) {
     return new GeneralizedRabinAcceptance(List.copyOf(pairs));
@@ -134,11 +135,12 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
   /**
    * Recognizes a generalized Rabin condition in the given expression.
    *
-   * <p>The expression has to be a disjunction of conjunctions of distinct positive variables and at
-   * most one negated variable, the {@code Fin} index, over consecutive indices starting at zero.
-   * Nested operands, a missing or repeated {@code Fin} index, a gap between the {@code Fin} index
-   * and the first {@code Inf} index, and a disjunct whose {@code Inf} indices are not consecutive
-   * are rejected.
+   * <p>The expression has to be a disjunction of conjunctions of positive variables and exactly one
+   * negated variable, the {@code Fin} index, over consecutive indices starting at zero. A disjunct
+   * without or with several {@code Fin} literals, a repeated {@code Fin} index, a gap between the
+   * {@code Fin} index and the first {@code Inf} index, and {@code Inf} indices that are not
+   * consecutive are rejected; a disjunct without {@code Inf} literals yields a pair consisting of
+   * a {@code Fin} set only.
    *
    * @param expression
    *     a Boolean expression over the acceptance set indices
@@ -236,7 +238,7 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
   /**
    * Returns an unmodifiable view of the pair collection.
    *
-   * @return The rabin pairs of this acceptance condition
+   * @return the Rabin pairs of this condition
    */
   public List<RabinPair> pairs() {
     return pairs;
@@ -365,14 +367,11 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
     }
 
     /**
-     * Checks whether the given edge is contained in any <b>Inf</b> set of this pair.
+     * Tests whether the given edge carries an {@code Inf} index of this pair.
      *
      * @param edge
-     *     The edge to be tested.
-     *
-     * @return If {@code edge} is contained in any <b>Inf</b> set.
-     *
-     * @see Edge#colours()
+     *     the edge to test
+     * @return true if the colors of the edge contain an {@code Inf} index of this pair
      */
     public boolean containsInfinite(Edge<?> edge) {
       for (int i = finIndex + 1; i <= infIndex; i++) {
@@ -528,8 +527,8 @@ public sealed class GeneralizedRabinAcceptance extends EmersonLeiAcceptance
   }
 
   /**
-   * Builds a generalized Rabin condition pair by pair, allocating the indices in the order required
-   * by the parent condition.
+   * Builds a generalized Rabin condition pair by pair, allocating consecutive acceptance set
+   * indices starting at zero.
    *
    * <p>The builder is mutable and not intended for reuse after {@link #build()}.
    */

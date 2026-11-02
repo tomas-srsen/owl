@@ -35,18 +35,11 @@ import owl.logic.propositional.PropositionalFormula;
  * Represents a parity condition, an acceptance condition that inspects the priorities of the colors
  * seen infinitely often and accepts according to the {@link Parity} it was created for.
  *
- * <p>An automaton parametrized by a condition type is guaranteed that condition, and a subclass
- * guarantees a weaker one, so an automaton can be handed to code requiring any of the conditions
- * that its own one implies, and a construction declares its guarantee through the bound of its type
- * parameter. The normal forms do not line up by inheritance alone: a generalized Rabin condition
- * and a parity condition are siblings in the hierarchy and no subclass relation between them
- * exists, so {@link owl.automaton.acceptance.OmegaAcceptanceCast} rewrites both the condition and
- * the colors of an automaton when another view is requested.
- *
- * <p>The class is final and the number of acceptance sets is the number of priorities, ranging from
- * zero to just below {@link #acceptanceSets()}. Since {@link AllAcceptance} and {@link
- * BuchiAcceptance} belong to another branch of the hierarchy, {@link OmegaAcceptanceCast} is needed
- * to view an automaton with one of them as a parity automaton.
+ * <p>The class is final and the number of acceptance sets is the number of priorities, ranging
+ * from zero to just below {@link #acceptanceSets()}. Since {@link AllAcceptance} and {@link
+ * BuchiAcceptance} belong to another branch of the hierarchy, {@link OmegaAcceptanceCast} is
+ * needed to view an automaton with one of them as a parity automaton; see {@link
+ * EmersonLeiAcceptance} for the hierarchy of the normal forms.
  */
 public final class ParityAcceptance extends EmersonLeiAcceptance {
   private final Parity parity;
@@ -76,6 +69,12 @@ public final class ParityAcceptance extends EmersonLeiAcceptance {
     return List.of(parity.maxString(), parity.evenString(), acceptanceSets());
   }
 
+  /**
+   * Returns the singleton of the smallest accepting priority, or {@link Optional#empty()} if the
+   * priorities of this condition include none of accepting parity.
+   *
+   * @return the set containing the smallest accepting priority
+   */
   @Override
   public Optional<ImmutableBitSet> acceptingSet() {
     if (parity.even()) {
@@ -89,6 +88,12 @@ public final class ParityAcceptance extends EmersonLeiAcceptance {
     }
   }
 
+  /**
+   * Returns the singleton of the smallest rejecting priority, or {@link Optional#empty()} if the
+   * priorities of this condition include none of rejecting parity.
+   *
+   * @return the set containing the smallest rejecting priority
+   */
   @Override
   public Optional<ImmutableBitSet> rejectingSet() {
     if (parity.even()) {

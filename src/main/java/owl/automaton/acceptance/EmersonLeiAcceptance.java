@@ -44,16 +44,19 @@ import owl.logic.propositional.sat.Solver;
  * where a positive occurrence of a variable stands for {@code Inf} and a negated occurrence for
  * {@code Fin}. Conditions are immutable and may be shared between automata.
  *
- * <p>An automaton parametrized by a condition type is guaranteed that condition, and a subclass
- * guarantees a weaker one, so an automaton can be handed to code requiring any of the conditions
- * that its own one implies, and a construction declares its guarantee through the bound of its type
- * parameter. The normal forms do not line up by inheritance alone: a generalized Rabin condition
- * and a parity condition are siblings in the hierarchy and no subclass relation between them
- * exists, so {@link owl.automaton.acceptance.OmegaAcceptanceCast} rewrites both the condition and
- * the colors of an automaton when another view is requested.
+ * <p>The subclasses are the normal forms of the hierarchy, and the subclass relation mirrors
+ * implication: every condition of a subclass is also a condition of each of its superclasses, as
+ * a Büchi condition is a generalized Büchi condition over a single set. An automaton can
+ * therefore be handed to code requiring any supertype of its own condition, and a construction
+ * declares its guarantee through the bound of its type parameter. The normal forms do not line
+ * up by inheritance alone, though: a generalized Rabin condition and a parity condition are
+ * siblings in the hierarchy and no subclass relation between them exists, so {@link
+ * owl.automaton.acceptance.OmegaAcceptanceCast} rewrites the condition and, where the target
+ * needs it, the colors of an automaton when another view is requested.
  *
- * <p>The class is sealed and cannot be implemented outside this package; the constructor of a
- * subclass declares how many acceptance sets it uses.
+ * <p>The class is sealed and the whole hierarchy lives in this package, so no condition can be
+ * implemented outside it; the constructor of a subclass receives the number of acceptance sets it
+ * uses.
  */
 public sealed class EmersonLeiAcceptance permits
   GeneralizedBuchiAcceptance,
@@ -79,13 +82,12 @@ public sealed class EmersonLeiAcceptance permits
   }
 
   /**
-   * Creates an acceptance condition for the given Boolean expression, looking for the syntactically
-   * simple conditions first.
+   * Creates the simplest acceptance condition equivalent to the given Boolean expression.
    *
-   * <p>The expression is tested against the known conditions in turn and the first match is
-   * returned. Since only simple syntactic checks are performed, an expression that is equivalent to
-   * a weak condition but not written as one yields a plain Emerson-Lei condition; use the typeness
-   * implementations for a complete analysis.
+   * <p>The expression is first checked for unsatisfiability and for being a tautology, each by a
+   * satisfiability query, and then tested against the known normal forms in turn, where only
+   * syntactic checks are performed. An expression that is equivalent to one of the normal forms
+   * but not written as one therefore yields a plain Emerson-Lei condition.
    *
    * @param expression
    *     the Boolean expression over acceptance set indices the condition accepts
@@ -161,7 +163,10 @@ public sealed class EmersonLeiAcceptance permits
   }
 
   /**
-   * Get the canonical representation as {@link PropositionalFormula}.
+   * Returns the canonical Boolean expression of this condition, computing it on the first call
+   * whenever the condition did not supply one at construction.
+   *
+   * @return the Boolean expression over the acceptance set indices
    */
   public final PropositionalFormula<Integer> booleanExpression() {
     if (expression == null) {
@@ -177,11 +182,12 @@ public sealed class EmersonLeiAcceptance permits
    * #booleanExpression()} when the constructor did not supply an expression.
    *
    * <p>The base implementation returns {@code null} and is meant to be overridden by the conditions
-   * that derive their expression from a normal form.
+   * that derive their expression from a normal form. A condition that does not override it must
+   * supply its expression at construction, since {@link #booleanExpression()} rejects {@code null}.
    *
    * <p>An implementation must not use an index at or above {@link #acceptanceSets()}.
    *
-   * @return the Boolean expression of this condition, or {@code null} if it is already known
+   * @return the Boolean expression of this condition, or {@code null} if it has none to derive
    */
   @Nullable
   protected PropositionalFormula<Integer> lazyBooleanExpression() {
@@ -212,8 +218,11 @@ public sealed class EmersonLeiAcceptance permits
   }
 
   /**
-   * Returns a set of indices which repeated infinitely often are accepting or
-   * {@link Optional#empty()} if no such set exists.
+   * Returns a set of indices that, repeated infinitely often, is accepting, or {@link
+   * Optional#empty()} if the condition is unsatisfiable.
+   *
+   * <p>The set is a satisfying assignment of {@link #booleanExpression()} computed by a SAT
+   * solver; any set of indices satisfying the expression may be returned.
    *
    * @see #isAccepting(BitSet)
    */
@@ -222,8 +231,11 @@ public sealed class EmersonLeiAcceptance permits
   }
 
   /**
-   * Returns a set of indices which repeated infinitely often are rejecting or
-   * {@link Optional#empty()} if no such set exists.
+   * Returns a set of indices that, repeated infinitely often, is rejecting, or {@link
+   * Optional#empty()} if the condition accepts every set of indices.
+   *
+   * <p>The set is a satisfying assignment of the negation of {@link #booleanExpression()}
+   * computed by a SAT solver; any set of indices rejecting the condition may be returned.
    *
    * @see #isAccepting(BitSet)
    */

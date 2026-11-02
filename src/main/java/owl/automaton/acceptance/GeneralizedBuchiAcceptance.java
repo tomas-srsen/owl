@@ -33,13 +33,8 @@ import owl.logic.propositional.PropositionalFormula;
  * Represents a generalized Büchi condition, a conjunction of {@code Inf} constraints over
  * consecutive indices starting at zero.
  *
- * <p>An automaton parametrized by a condition type is guaranteed that condition, and a subclass
- * guarantees a weaker one, so an automaton can be handed to code requiring any of the conditions
- * that its own one implies, and a construction declares its guarantee through the bound of its type
- * parameter. The normal forms do not line up by inheritance alone: a generalized Rabin condition
- * and a parity condition are siblings in the hierarchy and no subclass relation between them
- * exists, so {@link owl.automaton.acceptance.OmegaAcceptanceCast} rewrites both the condition and
- * the colors of an automaton when another view is requested.
+ * <p>See {@link owl.automaton.acceptance.EmersonLeiAcceptance} for the hierarchy of the normal
+ * forms and {@link owl.automaton.acceptance.OmegaAcceptanceCast} for the casts between them.
  *
  * <p>The class is sealed and permits only {@link owl.automaton.acceptance.AllAcceptance} and {@link
  * owl.automaton.acceptance.BuchiAcceptance}, so an instance over several acceptance sets is the
@@ -74,8 +69,8 @@ public sealed class GeneralizedBuchiAcceptance extends EmersonLeiAcceptance
   /**
    * Recognizes a generalized Büchi condition in the given formula.
    *
-   * <p>The formula has to be a conjunction of distinct, positive variables covering the indices
-   * from zero upwards without a gap; nested and negated operands are rejected.
+   * <p>The formula has to be a conjunction of positive variables covering the indices from zero
+   * upwards without a gap; any other operand is rejected.
    *
    * @param formula
    *     a Boolean expression over the acceptance set indices
