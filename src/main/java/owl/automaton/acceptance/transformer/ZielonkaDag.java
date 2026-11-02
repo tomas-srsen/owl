@@ -48,7 +48,7 @@ public final class ZielonkaDag {
    * Creates the DAG for the given acceptance expression.
    *
    * @param alpha
-   *     the positive Boolean expression over the acceptance set indices, typically {@link
+   *     the Boolean expression over the acceptance set indices, typically {@link
    *     owl.automaton.acceptance.EmersonLeiAcceptance#booleanExpression()}
    */
   public ZielonkaDag(PropositionalFormula<Integer> alpha) {
@@ -75,7 +75,8 @@ public final class ZielonkaDag {
    *
    * @param node
    *     a set of acceptance set indices
-   * @return the children of the node, which alternate in their acceptance
+   * @return the children of the node, each of which evaluates the condition opposite to the node;
+   *     the empty set of colors has no children
    */
   public List<ImmutableBitSet> children(ImmutableBitSet node) {
     var children = dag.get(node);

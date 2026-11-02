@@ -122,8 +122,9 @@ public final class ZielonkaTreeTransformations {
    * @param automaton
    *     the automaton to transform
    * @param lookahead
-   *     the number of states the exploration of one component may visit, or {@link
-   *     java.util.OptionalInt#empty()} to explore without a bound
+   *     the budget of states shared by the component searches triggered while computing the
+   *     successors of one state, or {@link java.util.OptionalInt#empty()} to explore without a
+   *     bound
    * @param sccChange
    *     predicate that has to hold for two states of different components, since the exploration
    *     stops at an edge it accepts
@@ -613,7 +614,7 @@ public final class ZielonkaTreeTransformations {
   /**
    * A node of the alternating cycle decomposition of an automaton with respect to an acceptance
    * condition, i.e., a node of the Zielonka tree of the condition together with the states and
-   * edges of the analyzed component that reach it.
+   * edges of the analyzed component that it collects.
    *
    * <p>A node collects the edges whose colors are contained in its color set, and its children
    * refine that set to the non-transient strongly connected components of the collected edges.
@@ -687,8 +688,7 @@ public final class ZielonkaTreeTransformations {
      * @param restrictedStates
      *     the states to analyze; edges leaving them are ignored
      * @param cache
-     *     the cache sharing the nodes of one decomposition, created for the acceptance condition of
-     *     the automaton
+     *     the cache sharing nodes between the decompositions of one acceptance condition
      * @return the roots of the decomposition, one per non-transient strongly connected component of
      *     the restricted automaton
      */
@@ -732,7 +732,7 @@ public final class ZielonkaTreeTransformations {
      * @param edges
      *     the edges of the analyzed component belonging to this node, by source state
      * @param cache
-     *     the cache sharing the nodes of one decomposition
+     *     the cache sharing nodes between the decompositions of one acceptance condition
      * @return the node for the given colors and edges
      */
     public static <S> AlternatingCycleDecomposition<S> of(
@@ -998,9 +998,8 @@ public final class ZielonkaTreeTransformations {
     private static final Interner<ConditionalZielonkaTree> INTERNER = Interners.newWeakInterner();
 
     /**
-     * Returns the colors assigned true at this node.
-     *
-     * <p>At the root of a tree these are all colors of the acceptance condition.
+     * Returns the set of colors this node stands for; at the root of a tree this is every color
+     * occurring in the acceptance condition.
      *
      * @return the colors of this node
      */

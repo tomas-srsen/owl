@@ -19,13 +19,15 @@
 
 /**
  * Contains the degeneralization of an automaton with a generalized acceptance condition into one
- * with a weaker condition.
+ * whose acceptance condition is not generalized, at the price of tracking additional information
+ * in the states.
  *
  * <p>{@link owl.automaton.acceptance.degeneralization.BuchiDegeneralization} turns a generalized
  * Büchi condition into a Büchi condition and {@link
  * owl.automaton.acceptance.degeneralization.RabinDegeneralization} turns a generalized Rabin
- * condition into a Rabin condition. Both work by guessing the order in which the constraints of the
- * condition are satisfied and tracking that order in the state.
+ * condition into a Rabin condition. Both track in the state which {@code Inf} set of the
+ * generalized condition is awaited next, and mark an edge accepting when the awaited sets wrap
+ * around.
  */
 @EverythingIsNonnullByDefault
 package owl.automaton.acceptance.degeneralization;

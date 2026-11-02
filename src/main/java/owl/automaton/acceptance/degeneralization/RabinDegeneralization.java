@@ -54,12 +54,13 @@ import owl.collections.ImmutableBitSet;
  * Transforms an automaton with a generalized Rabin acceptance condition into an automaton with a
  * Rabin acceptance condition.
  *
- * <p>For every strongly connected component, the construction guesses for each generalized pair
- * whose {@code Inf} sets all occur in the component the order in which they are visited, and
- * records in the state which {@code Inf} set it awaits next; the corresponding Rabin pair is marked
- * only once the awaited order wrapped around, and entering the {@code Fin} set of a pair restarts
- * the wait. A pair without an {@code Inf} set becomes a Rabin pair whose {@code Inf} set collects
- * the transitions avoiding its {@code Fin} set.
+ * <p>For every strongly connected component, the construction tracks for each generalized pair
+ * whose {@code Inf} sets all occur in the component which of them is awaited next, in the cyclic
+ * order of their indices; the {@code Inf} set of the corresponding Rabin pair is marked exactly
+ * on the edges that complete a cycle through all {@code Inf} sets of the pair, its {@code Fin}
+ * set on the edges carrying the {@code Fin} set of the generalized pair, and entering that
+ * {@code Fin} set restarts the wait. A pair without an {@code Inf} set becomes a Rabin pair
+ * whose {@code Inf} set collects the transitions avoiding its {@code Fin} set.
  *
  * <p>The components are explored one by one, and only the bottom strongly connected component of an
  * exploration represents its component while the states outside it are removed again. Transient
@@ -72,9 +73,9 @@ public final class RabinDegeneralization {
   /**
    * Degeneralizes the given automaton into one with a Rabin acceptance condition.
    *
-   * <p>An automaton whose condition already is a Rabin condition is returned as a view through
-   * {@link owl.automaton.acceptance.OmegaAcceptanceCast#cast(owl.automaton.Automaton,
-   * java.lang.Class)}. Otherwise the result is a fully explored automaton whose states are {@link
+   * <p>An automaton whose condition already is a Rabin condition is returned unchanged by {@link
+   * owl.automaton.acceptance.OmegaAcceptanceCast#cast(owl.automaton.Automaton, java.lang.Class)}.
+   * Otherwise the result is a fully explored automaton whose states are {@link
    * DegeneralizedRabinState}s.
    *
    * @param automaton

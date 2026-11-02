@@ -18,14 +18,14 @@
  */
 
 /**
- * Contains the transformation of Emerson-Lei acceptance conditions into weaker conditions such as
- * parity conditions.
+ * Contains the transformation of automata with an Emerson-Lei acceptance condition into automata
+ * with a parity condition.
  *
  * <p>The transformation is based on the Zielonka tree of the condition. {@link
- * owl.automaton.acceptance.transformer.ZielonkaTreeTransformations} computes the transformation and
- * the alternating cycle decomposition of the condition, while {@link
- * owl.automaton.acceptance.transformer.ZielonkaDag} builds the tree as a directed acyclic graph so
- * that identical subtrees are shared.
+ * owl.automaton.acceptance.transformer.ZielonkaTreeTransformations} computes the transformation
+ * from the alternating cycle decomposition of the automaton with respect to its condition, while
+ * {@link owl.automaton.acceptance.transformer.ZielonkaDag} builds the tree as a directed acyclic
+ * graph so that identical subtrees are shared.
  */
 @EverythingIsNonnullByDefault
 package owl.automaton.acceptance.transformer;

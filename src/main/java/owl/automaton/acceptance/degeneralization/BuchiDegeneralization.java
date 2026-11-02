@@ -31,19 +31,25 @@ import owl.bdd.MtBdd;
 import owl.collections.Collections3;
 
 /**
- * This class provides a conversion from generalised Büchi automata into Büchi automata. The
- * conversion preserves determinism.
+ * Provides a conversion from generalized Büchi automata into Büchi automata. The conversion
+ * preserves determinism.
  */
 public final class BuchiDegeneralization {
 
   private BuchiDegeneralization() {}
 
   /**
-   * Degeneralization procedure. This function returns an on-the-fly generated automaton and assumes
-   * the the argument automaton is not changed after calling this method.
+   * Degeneralizes the given generalized Büchi automaton.
    *
-   * @param automaton the automaton
-   * @param <S> the state type
+   * <p>The returned automaton is generated on the fly and assumes that the given automaton is not
+   * modified after this call. A state of the result annotates a state of the given automaton with
+   * the index of the acceptance set the conversion currently awaits, and an edge is accepting
+   * exactly when it completes a round through all acceptance sets.
+   *
+   * @param automaton
+   *     the automaton to degeneralize
+   * @param <S>
+   *     the state type
    * @return an on-the-fly generated Büchi automaton
    */
   public static <S> Automaton<IndexedState<S>, BuchiAcceptance> degeneralize(
@@ -106,8 +112,8 @@ public final class BuchiDegeneralization {
     public abstract S state();
 
     /**
-     * Returns the index of the acceptance set that has to be seen next before the automaton may
-     * enter its accepting set again.
+     * Returns the index of the acceptance set whose visit the degeneralization awaits next in the
+     * round-robin order.
      *
      * @return the awaited acceptance set index
      */
