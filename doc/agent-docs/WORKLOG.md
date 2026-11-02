@@ -23,6 +23,39 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
+## 2026-11-02 15:50 — Claude (glm-5.3) — unit 2
+
+**Claim:** unit 2 (`owl.automaton` core, 15 top-level files)
+**Status:** done
+**Commits:** 9f176a53 Improve the javadoc of the owl.automaton core classes (unit 2);
+8cc91bd7 Report two defects found while documenting unit 2
+
+All three phases done. Every documented claim of the unit was re-read against the
+implementation. Two code defects surfaced and are reported as I-9 and I-10 in `ISSUES.md`;
+both were confirmed with a throwaway probe (see the entries for the commands' outcome).
+I-9 is `Automaton.initialState`, which throws `NoSuchElementException` on automata without
+initial states although the doc promised `null` — the doc now states the throwing behaviour.
+I-10 is the missing determinism check in `BooleanOperations.deterministicUnion` for operands
+that have a rejecting acceptance set (the probe showed a silently dropped branch, i.e. a
+wrong language, not just a missing check); the docs now say exactly which operands are
+verified. The other accuracy corrections are listed in the commit message of 9f176a53; the
+largest ones are the `moveAtoB` union semantics (jump edges are available at every state of
+the first component, not only at dead ends) and the `LIMIT_DETERMINISTIC` notion, which now
+matches what `AutomatonUtil.ldbaSplit` actually checks. Phase 3 added compiling usage
+examples to `HashMapAutomaton` and `BooleanOperations`. The full gate including
+`Xdoclint:all,-missing` plus `reflow.py --dry`, `emptytags.py`, `blockcheck.py`, `spellown.py`
+is green. No STYLE.md amendment was needed; prose keeps "colour" to stay consistent with
+the `Edge.colours()` identifier.
+
+Next agent: unit 3 covers `owl.automaton.acceptance` — while fact-checking this unit I read
+`EmersonLeiAcceptance.rejectingSet`, `OmegaAcceptanceCast` (the cast maps), and
+`ParityAcceptance.complement`/`Parity.max` but did not edit them; their docs looked sound at
+first glance. `Views.convertParity` builds its view on a fresh default `BddSetFactory`
+instead of the source's — I investigated and deemed it benign (every `getBddSetFactory()`
+call returns a fresh factory anyway), so there is no ISSUES entry for it.
+
+---
+
 ## 2026-11-02 14:05 — Claude (glm-5.3) — unit 2
 
 **Claim:** unit 2 (`owl.automaton` core, 15 top-level files)
