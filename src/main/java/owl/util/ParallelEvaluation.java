@@ -33,27 +33,33 @@ import owl.automaton.Automaton;
 import owl.automaton.acceptance.EmersonLeiAcceptance;
 
 /**
- * This class provides static methods that evaluate the list of suppliers in parallel.
+ * Evaluates a list of suppliers in parallel and selects the smallest of a list of {@link Automaton}
+ * instances.
+ *
+ * <p>The two concerns belong together in the translation pipelines, which evaluate several
+ * candidate constructions in parallel and then keep the smallest resulting automaton.
  */
 public final class ParallelEvaluation {
 
   private ParallelEvaluation() {}
 
   /**
-   * Runs all given suppliers in parallel on a cached thread pool, evaluating the first one on the
-   * calling thread, and collects the values of those that produced a result.
+   * Evaluates all given suppliers, the first one on the calling thread and the others on a cached
+   * thread pool, and collects the values of those that produced a result.
    *
-   * <p>The results are returned in the order of the given suppliers, and a supplier failing with an
-   * exception makes this method fail.
+   * <p>The results are returned in the order of the given suppliers. An exception thrown by the
+   * first supplier propagates unchanged, while an exception thrown by any other supplier makes
+   * this method fail.
    *
    * @param suppliers
-   *     the computations to run in parallel, of which the first one is evaluated on the calling
-   *     thread
+   *     the computations to evaluate, of which the first one runs on the calling thread
    * @param <T>
    *     the type of the computed values
    * @return the present results of all suppliers
    * @throws RuntimeException
-   *     if one of the computations failed
+   *     if one of the suppliers evaluated on the thread pool failed
+   * @throws IndexOutOfBoundsException
+   *     if the given list of suppliers is empty
    */
   public static <T> List<T> evaluate(List<? extends Supplier<Optional<T>>> suppliers) {
     ExecutorService executorService = Executors.newCachedThreadPool();
@@ -85,7 +91,7 @@ public final class ParallelEvaluation {
    * acceptance sets and, if still tied, in favour of the earlier one in the list.
    *
    * @param automata
-   *     the automata to choose from, all with the same acceptance condition
+   *     the automata to choose from, all with the same type of acceptance condition
    * @param <A>
    *     the type of the acceptance condition
    * @return the smallest of the given automata
@@ -126,10 +132,10 @@ public final class ParallelEvaluation {
 
   /**
    * Returns the automaton with the fewest states from a list whose elements may have different
-   * state types.
+   * state types, breaking ties as described in {@link #takeSmallest}.
    *
    * @param automata
-   *     the automata to choose from
+   *     the automata to choose from, all with the same type of acceptance condition
    * @param <A>
    *     the type of the acceptance condition
    * @return the smallest of the given automata

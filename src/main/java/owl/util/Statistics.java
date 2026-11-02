@@ -39,8 +39,11 @@ public final class Statistics {
   }
 
   /**
-   * Returns the geometric mean of the given values, or {@code NaN} if there are none. The product
-   * is computed exactly, so large values do not overflow.
+   * Returns the geometric mean of the given values, or {@code NaN} if there are none.
+   *
+   * <p>The product of the values is computed exactly before the root is taken in floating point.
+   * The result is {@code Infinity} if the product does not fit into a {@code double}, even though
+   * the mean itself may be representable.
    */
   public static double geometricMean(int... values) {
     if (values.length == 0) {
@@ -58,7 +61,7 @@ public final class Statistics {
 
   /**
    * Returns the median of the given values, or {@code NaN} if there are none. For an even number of
-   * values the mean of the two middle ones is returned.
+   * values the mean of the two middle ones is returned. The given array is not modified.
    */
   public static double median(int... values) {
     if (values.length == 0) {

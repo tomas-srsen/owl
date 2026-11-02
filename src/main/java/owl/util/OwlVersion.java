@@ -42,9 +42,13 @@ public final class OwlVersion implements CommandLine.IVersionProvider {
   }
 
   /**
-   * Obtains the name and version of the currently running Owl component. This is done by searching
-   * the current stack trace for the initial entry point. It is assumed that this is called from the
-   * main thread.
+   * Returns the name and the version of the currently running owl component, taken from the
+   * {@code Implementation-Title} and {@code Implementation-Version} attributes of the jar manifest.
+   * Falls back to the compile-time constants if the manifest is not accessible, for example when
+   * running from unpacked class files.
+   *
+   * @throws IllegalStateException
+   *     if the manifest records a name or version that differs from the compile-time constants
    */
   public static NameAndVersion getNameAndVersion() {
     Package owlPackage = OwlVersion.class.getPackage();

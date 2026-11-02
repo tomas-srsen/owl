@@ -20,15 +20,15 @@
 package owl.util;
 
 /**
- * Support code for manually grown arrays.
+ * Provides the {@link #MAX_ARRAY_LENGTH} bound and a matching growth computation for arrays that
+ * have to grow on demand.
  */
 public final class ArraysSupport {
 
   /**
-   * The maximum length of array to allocate (unless necessary).
-   * Some VMs reserve some header words in an array.
-   * Attempts to allocate larger arrays may result in
-   * {@code OutOfMemoryError: Requested array size exceeds VM limit}
+   * The maximum length of an array to allocate. Some VMs reserve header words in an array, so
+   * attempts to allocate a longer one may fail with {@code OutOfMemoryError: Requested array size
+   * exceeds VM limit}.
    */
   public static final int MAX_ARRAY_LENGTH = Integer.MAX_VALUE - 8;
 
@@ -37,8 +37,9 @@ public final class ArraysSupport {
   /**
    * Returns the new length of an array that has to grow by at least {@code minGrowth}.
    *
-   * <p>Preferred growth is used whenever the result stays within {@link #MAX_ARRAY_LENGTH}, and the
-   * maximum length itself is returned otherwise.
+   * <p>The preferred growth is used whenever the result stays within {@link #MAX_ARRAY_LENGTH};
+   * the maximum length itself is returned otherwise, even where this falls short of {@code
+   * oldLength + minGrowth}.
    *
    * @param oldLength
    *     the current length of the array
@@ -47,8 +48,9 @@ public final class ArraysSupport {
    * @param prefGrowth
    *     the number of free slots that would be convenient
    * @throws OutOfMemoryError
-   *     if even the minimum growth cannot be satisfied
-   * @return the new length, never below {@code oldLength + minGrowth}
+   *     if {@code oldLength + minGrowth} overflows the range of {@code int}
+   * @return the new length, at least {@code oldLength + minGrowth} unless even the minimum growth
+   *     exceeds {@link #MAX_ARRAY_LENGTH}
    */
   public static int newLength(int oldLength, int minGrowth, int prefGrowth) {
     assert oldLength >= 0;
