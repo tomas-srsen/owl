@@ -182,3 +182,73 @@ null
 - **Suggested fix (for the owner, not for agents):** wrap every operand in a checking view (or
   add an assertion to the edge lookups), so that non-determinism is rejected uniformly. The
   javadoc now states exactly which operands are verified.
+
+## I-11: `ParityAcceptance.acceptingSet`/`rejectingSet` return `Optional.empty()` although a
+witness exists
+
+- **Found:** 2026-11-02, by Claude (glm-5.3), while documenting
+  `owl.automaton.acceptance.ParityAcceptance`
+- **Status:** confirmed (throwaway probe, 2026-11-02)
+- **File:** `src/main/java/owl/automaton/acceptance/ParityAcceptance.java`
+- **What:** the overrides return `Optional.empty()` whenever the priorities do not include one
+  of accepting (resp. rejecting) parity, but the inherited contract of
+  `EmersonLeiAcceptance.acceptingSet`/`rejectingSet` only allows `empty` when *no* satisfying set
+  exists. For at most one priority the empty set of indices is such a witness (e.g. the expression
+  `¬0` of a one-priority odd condition is satisfied by `∅`), so the methods report "no such set"
+  while one exists. Concretely: `acceptingSet` deviates for `MIN_EVEN` with 0 priorities,
+  `MIN_ODD`/`MAX_ODD` with 0 or 1; `rejectingSet` deviates for `MIN_ODD`/`MAX_EVEN` with 0
+  priorities, `MIN_EVEN`/`MAX_EVEN` with 1. `Solver.DPLL.model` on the same expressions finds the
+  witnesses.
+- **Evidence:** probe over every parity variant with 0–2 priorities printing
+  `booleanExpression()`, the DPLL model of the expression and of its negation, and the two
+  methods: e.g. `MIN_ODD sets=1 expr=¬0 model=Optional[[]] acceptingSet=Optional.empty` and
+  `MAX_EVEN sets=0 expr=⊥ negModel=Optional[[]] rejectingSet=Optional.empty`.
+- **Suggested fix (for the owner, not for agents):** return `ImmutableBitSet.of()` as the witness
+  in the corner cases instead of `Optional.empty()`. The javadoc of the overrides now describes
+  the returned singletons and when the methods report no witness.
+
+## I-12: `GeneralizedRabinAcceptanceOptimizations.minimizeMergePairs` never removes the merged
+pairs from the acceptance condition
+
+- **Found:** 2026-11-02, by Claude (glm-5.3), while documenting
+  `owl.automaton.acceptance.optimization.GeneralizedRabinAcceptanceOptimizations`
+- **Status:** confirmed (throwaway probe, 2026-11-02)
+- **File:** `src/main/java/owl/automaton/acceptance/optimization/GeneralizedRabinAcceptanceOptimizations.java`
+- **What:** the set of indices to remove is computed as `new BitSet()` followed by
+  `remapping.values().forEach(indicesToRemove::andNot)` — andNot *clears* bits, so starting from
+  the empty set it stays empty forever. Consequently `removeAndRemapIndices` and the subsequent
+  `filter` are no-ops: the edge colors are remapped onto the representative pair, but the merged
+  pairs stay in the condition as unsatisfiable dead weight (their indices no longer occur on any
+  edge). The language is preserved, but the optimization does not reduce the condition at all;
+  within `AcceptanceOptimizations.transform` the dead pairs are only cleaned up later by
+  `minimizeSccIrrelevant`. The intended set was surely the keys of the remapping that map away
+  from themselves.
+- **Evidence:** probe with a two-pair generalized Rabin automaton (pairs active in disjoint
+  SCCs): before `generalized-Rabin [2, 1, 1]: 4 ((¬0 ∧ 1) ∨ (¬2 ∧ 3))`, after
+  `minimizeMergePairs` the acceptance is unchanged (`Rabin [2]: 4 ((¬0 ∧ 1) ∨ (¬2 ∧ 3))`) while
+  every edge carries only color 1 — the second pair is unreachable from the colors.
+- **Suggested fix (for the owner, not for agents):** build `indicesToRemove` as the set of keys
+  that their remapping does not contain (or equivalent). The javadoc now states that the merged
+  pairs remain in the condition.
+
+## I-13: `ParityAcceptanceOptimizations.minimizePriorities` reads the first color of an edge
+although max parity collects the last
+
+- **Found:** 2026-11-02, by Claude (glm-5.3), while documenting
+  `owl.automaton.acceptance.optimization.ParityAcceptanceOptimizations`
+- **Status:** confirmed (throwaway probe, 2026-11-02)
+- **File:** `src/main/java/owl/automaton/acceptance/optimization/ParityAcceptanceOptimizations.java`
+- **What:** for a max-parity condition the used priorities are collected per edge as
+  `colours().last()` (the deciding priority), but the edge rewrite looks up
+  `colours().first()`. For an edge carrying a single color the two coincide, but an edge with
+  several colors is remapped by the wrong priority — or by none at all, in which case
+  `getOrDefault(..., -1)` passes `-1` to `Edge.withAcceptance(int)`, which throws
+  `IllegalArgumentException` from `ImmutableBitSet.of`. The method therefore crashes (or silently
+  miscompacts) on any max-parity automaton with a multi-colored edge. Min-parity automata are
+  unaffected.
+- **Evidence:** probe with a one-state `MAX_EVEN` automaton over 3 priorities whose self-loops
+  carry colors {0, 2}: `minimizePriorities` threw
+  `IllegalArgumentException at owl.collections.ImmutableBitSet.of ... Edge.withAcceptance ...
+  ParityAcceptanceOptimizations.lambda$minimizePriorities$1`.
+- **Suggested fix (for the owner, not for agents):** look up the same extreme color that was
+  collected (`last()` for max parity, `first()` for min parity).
