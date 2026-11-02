@@ -30,14 +30,17 @@ import owl.automaton.edge.Edge;
 import owl.bdd.BddSet;
 
 /**
- * A mutation interface extending {@link Automaton}. As the super interface requires that only from
- * the initial states reachable states are present, after any operation that might introduce
- * unreachable states (a list is given below) it is required to call {@link MutableAutomaton#trim()}
- * before calling any method of the {@link Automaton} interface. For methods that do not change
- * the reachability (a list is given below) calling {@link MutableAutomaton#trim()} has no effect
- * and is not required.
+ * A mutable automaton, extending the read-only {@link Automaton} interface with operations that
+ * change the initial states, the state set, and the transition relation.
  *
- * <p>Methods that <em>do</em> require calling {@link MutableAutomaton#trim()} afterwards:</p>
+ * <p>The {@link Automaton} interface guarantees that its methods only see the states reachable
+ * from the initial states. Some operations of this interface can invalidate that guarantee by
+ * making states unreachable; after any operation from the first list below, {@link #trim()} has
+ * to be called before the automaton is used as an {@link Automaton} again. The operations of the
+ * second list cannot shrink the reachable part, so calling {@link #trim()} afterwards has no
+ * effect and is not required.
+ *
+ * <p>Methods that <em>do</em> require calling {@link #trim()} afterwards:
  *
  * <ul>
  * <li>{@link MutableAutomaton#initialStates(Collection)}
@@ -51,7 +54,7 @@ import owl.bdd.BddSet;
  * <li>{@link MutableAutomaton#updateEdges(Set, BiFunction)}
  * </ul>
  *
- * <p>Methods that <em>do not</em> require calling {@link MutableAutomaton#trim()} afterwards:</p>
+ * <p>Methods that <em>do not</em> require calling {@link #trim()} afterwards:
  *
  * <ul>
  * <li>{@link MutableAutomaton#acceptance(EmersonLeiAcceptance)}
@@ -104,7 +107,7 @@ public interface MutableAutomaton<S, A extends EmersonLeiAcceptance> extends Aut
   void initialStates(Collection<? extends S> initialStates);
 
   /**
-   * Add an initial state to the automaton.
+   * Adds an initial state to the automaton.
    *
    * @param initialState
    *     The added initial state.
@@ -145,9 +148,10 @@ public interface MutableAutomaton<S, A extends EmersonLeiAcceptance> extends Aut
   }
 
   /**
-   * Removes the specified {@code states} and all transitions involving them from the automaton.
+   * Removes every state satisfying the given predicate, together with all transitions involving
+   * a removed state.
    *
-   * @param states The states to be removed.
+   * @param states The predicate selecting the states to be removed.
    *
    */
   void removeStateIf(Predicate<? super S> states);
@@ -159,14 +163,12 @@ public interface MutableAutomaton<S, A extends EmersonLeiAcceptance> extends Aut
    * Adds a transition from the {@code source} state under {@code valuation}.
    *
    * @param source
-   *     The source state.
+   *     The source state. If it is not present yet, it gets added to the automaton.
    * @param valuation
    *     The valuation under which this transition is possible.
    * @param edge
    *     The respective edge, containing destination and acceptance information. If the successor
    *     is not already present, it gets added to the transition table.
-   * @throws IllegalArgumentException
-   *     If {@code source} is not contained in the automaton.
    */
   default void addEdge(S source, BitSet valuation, Edge<? extends S> edge) {
     addEdge(source, factory().of(valuation, atomicPropositions().size()), edge);
@@ -176,29 +178,26 @@ public interface MutableAutomaton<S, A extends EmersonLeiAcceptance> extends Aut
    * Adds transitions from the {@code source} state under {@code valuations}.
    *
    * @param source
-   *     The source state.
+   *     The source state. If it is not present yet, it gets added to the automaton.
    * @param valuations
    *     The valuations under which this transition is possible.
    * @param edge
    *     The respective edge, containing destination and acceptance information.
-   * @throws IllegalArgumentException
-   *     If {@code source} is not contained in the automaton
    */
   void addEdge(S source, BddSet valuations, Edge<? extends S> edge);
 
   /**
-   * Removes all transition from {@code source} under {@code valuation} to {@code destination}.
-   * Requires both states to be present in the automaton.
+   * Removes all transitions from {@code source} under {@code valuation} to {@code destination}.
    *
    * @param source
    *     The source state.
    * @param valuation
    *     The valuation.
    * @param destination
-   *     The destination state.
+   *     The destination state, which does not have to be present in the automaton.
    *
    * @throws IllegalArgumentException
-   *     If either {@code source} or {@code destination} are not present in the automaton.
+   *     If {@code source} is not present in the automaton.
    *
    * @see #removeEdge(Object, BddSet, Object)
    */
@@ -207,18 +206,17 @@ public interface MutableAutomaton<S, A extends EmersonLeiAcceptance> extends Aut
   }
 
   /**
-   * Removes all transition from {@code source} under {@code valuations} to {@code destination}.
-   * Requires both states to be present in the automaton.
+   * Removes all transitions from {@code source} under {@code valuations} to {@code destination}.
    *
    * @param source
    *     The source state.
    * @param valuations
    *     The valuations.
    * @param destination
-   *     The destination state.
+   *     The destination state, which does not have to be present in the automaton.
    *
    * @throws IllegalArgumentException
-   *     If either {@code source} or {@code destination} are not present in the automaton.
+   *     If {@code source} is not present in the automaton.
    */
   void removeEdge(S source, BddSet valuations, S destination);
 

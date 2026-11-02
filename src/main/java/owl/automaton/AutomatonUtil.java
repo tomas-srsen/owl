@@ -44,7 +44,7 @@ import owl.collections.ImmutableBitSet;
 
 /**
  * Static utilities that inspect the structure of an automaton: the states which are incomplete or
- * nondeterministic, the acceptance sets occurring on transitions, the split into the initial and
+ * non-deterministic, the acceptance sets occurring on transitions, the split into the initial and
  * the accepting component of a limit-deterministic automaton, and a budgeted test of the state-set
  * size.
  *
@@ -85,7 +85,8 @@ public final class AutomatonUtil {
    * @param automaton
    *     The automaton.
    *
-   * @return The set of incomplete states and the missing valuations.
+   * @return The set of incomplete states, each mapped to the valuations for which it has no
+   *     successor.
    */
   public static <S> Map<S, BddSet> getIncompleteStates(Automaton<S, ?> automaton) {
     Map<S, BddSet> incompleteStates = new HashMap<>();
@@ -106,14 +107,14 @@ public final class AutomatonUtil {
   }
 
   /**
-   * Computes the states that have two distinct successors under some valuation, exploring the whole
-   * automaton.
+   * Computes the states that have more than one outgoing edge under some valuation, exploring the
+   * whole automaton.
    *
    * @param automaton
    *     the automaton to inspect
    * @param <S>
    *     the type of the states
-   * @return the set of states whose transition relation is nondeterministic
+   * @return the set of states whose transition relation is non-deterministic
    */
   public static <S> Set<S> getNondeterministicStates(Automaton<S, ?> automaton) {
     Set<S> nondeterministicStates = new HashSet<>();
@@ -128,7 +129,8 @@ public final class AutomatonUtil {
   }
 
   /**
-   * Collect all acceptance sets occurring on transitions within the given state set.
+   * Collects the acceptance sets occurring on the outgoing transitions of the given states,
+   * regardless of the destination of the transition.
    *
    * @param automaton the automaton
    * @param states the state set
@@ -148,7 +150,7 @@ public final class AutomatonUtil {
   }
 
   /**
-   * Collect all acceptance sets occurring on transitions.
+   * Collects the acceptance sets occurring on the transitions of the automaton.
    *
    * @param automaton the automaton
    * @return a set containing all acceptance indices
@@ -172,7 +174,7 @@ public final class AutomatonUtil {
    * @param <B>
    *     the type of the acceptance condition
    * @return a witness of the split, or an empty {@link Optional} for an automaton whose accepting
-   *     component is not deterministic enough
+   *     component is not semi-deterministic
    */
   public static <S, B extends GeneralizedBuchiAcceptance>
     Optional<LimitDeterministicGeneralizedBuchiAutomaton<S, ? extends B>>

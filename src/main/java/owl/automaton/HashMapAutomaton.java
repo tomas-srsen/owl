@@ -60,9 +60,26 @@ import owl.collections.Collections3;
  *
  * <p>The transitions of every state are stored as a map from edges to symbolic sets of valuations,
  * and states are identified by object identity: equivalent copies of a state are replaced by the
- * first occurrence registered in the automaton. All read operations are only permitted in the read
- * mode, i.e., after {@link #trim()} was called following the last mutation, and throw an {@link
+ * first occurrence registered in the automaton.
+ *
+ * <p>All read operations are only permitted in the read mode, i.e., after {@link #trim()} was
+ * called following the last operation that changes the reachable part of the automaton (the
+ * operations listed in {@link MutableAutomaton} as requiring a trim), and throw an {@link
  * IllegalStateException} otherwise.
+ *
+ * <p>Build a Büchi automaton over the atomic proposition {@code p} that accepts the words with
+ * infinitely many positions where {@code p} holds:
+ * <pre>{@code
+ * HashMapAutomaton<Integer, BuchiAcceptance> automaton
+ *   = HashMapAutomaton.create(List.of("p"), BuchiAcceptance.INSTANCE);
+ * automaton.addInitialState(0);
+ * BitSet p = new BitSet();
+ * p.set(0); // p holds
+ * automaton.addEdge(0, new BitSet(), Edge.of(0)); // !p
+ * automaton.addEdge(0, p, Edge.of(1, 0)); // p, marked
+ * automaton.addEdge(1, new BitSet(), Edge.of(0)); // !p
+ * automaton.addEdge(1, p, Edge.of(1, 0)); // p, marked
+ * }</pre>
  */
 @SuppressWarnings("ObjectEquality") // We use identity hash maps
 public final class HashMapAutomaton<S, A extends EmersonLeiAcceptance>
@@ -575,12 +592,17 @@ public final class HashMapAutomaton<S, A extends EmersonLeiAcceptance>
   }
 
   /**
-   * Creates an empty automaton with given acceptance condition.
+   * Creates an empty automaton over the given atomic propositions with the given acceptance
+   * condition, on top of the default {@link BddSetFactory}.
    *
+   * @param atomicPropositions
+   *     the atomic propositions the valuations of the transitions are over
+   * @param acceptance
+   *     the acceptance condition of the automaton
    * @param <S> The states of the automaton.
    * @param <A> The acceptance condition of the automaton.
    *
-   * @return Empty automaton with the specified parameters.
+   * @return an empty automaton with the specified parameters
    */
   public static <S, A extends EmersonLeiAcceptance> HashMapAutomaton<S, A> create(
     List<String> atomicPropositions,
@@ -593,15 +615,19 @@ public final class HashMapAutomaton<S, A extends EmersonLeiAcceptance>
   }
 
   /**
-   * Creates an empty automaton with given acceptance condition. The {@code valuationSetFactory} is
-   * used as transition backend.
+   * Creates an empty automaton over the given atomic propositions with the given acceptance
+   * condition, on top of the given {@link BddSetFactory}.
    *
-   * @param acceptance The acceptance of the new automaton.
-   * @param vsFactory The alphabet.
+   * @param atomicPropositions
+   *     the atomic propositions the valuations of the transitions are over
+   * @param vsFactory
+   *     the factory the sets of valuations of the automaton belong to
+   * @param acceptance
+   *     the acceptance condition of the automaton
    * @param <S> The states of the automaton.
    * @param <A> The acceptance condition of the automaton.
    *
-   * @return Empty automaton with the specified parameters.
+   * @return an empty automaton with the specified parameters
    */
   public static <S, A extends EmersonLeiAcceptance> HashMapAutomaton<S, A> create(
     List<String> atomicPropositions,

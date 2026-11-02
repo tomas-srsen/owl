@@ -33,8 +33,9 @@ import owl.bdd.MtBdd;
  *
  * <p>Two factories {@code of} create the automaton, either on top of a default {@link
  * BddSetFactory} or of a given one, each of them taking the atomic propositions and the acceptance
- * condition. Since negating the acceptance condition of an empty automaton yields an automaton
- * accepting every word, the acceptance condition is retained even though the language is empty.
+ * condition. The acceptance condition is retained even though the language is empty, since
+ * complementing such an automaton yields one that accepts every word and whose acceptance
+ * condition is the dual of the retained one.
  */
 public final class EmptyAutomaton<S, A extends EmersonLeiAcceptance>
   extends AbstractMemoizingAutomaton.EdgeTreeImplementation<S, A> {

@@ -56,9 +56,16 @@ import owl.logic.propositional.PropositionalFormula;
 import owl.logic.propositional.PropositionalFormula.Disjunction;
 
 /**
- * This class provides standard boolean operations (union, intersection, complementation) on
- * automata. The returned automata are constructed on-the-fly and it assumed that the
- * underlying automata are not changed during the lifetime of the returned objects.
+ * Provides the standard boolean operations (union, intersection, complementation) on automata.
+ *
+ * <p>The returned automata are constructed on-the-fly, and it is assumed that the underlying
+ * automata are not changed during the lifetime of the returned objects.
+ *
+ * <p>Intersect two automata and complement the result:
+ * <pre>{@code
+ * var intersection = BooleanOperations.intersection(automaton1, automaton2);
+ * var complement = BooleanOperations.deterministicComplement(intersection);
+ * }</pre>
  */
 public final class BooleanOperations {
 
@@ -69,7 +76,9 @@ public final class BooleanOperations {
    * automaton, by replacing its acceptance condition with its dual.
    *
    * <p>The given automaton is neither completed nor determinized, hence the result is only the
-   * complement if it is deterministic and complete.
+   * complement if it is deterministic and complete. Violations of these requirements are detected
+   * lazily during the exploration of the result and reported with an {@link
+   * IllegalArgumentException}.
    *
    * @param completeAutomaton
    *     the automaton to complement
@@ -90,9 +99,12 @@ public final class BooleanOperations {
    * Returns a view on the given complete automaton whose acceptance condition is the dual of the
    * given one, cast to the requested acceptance class.
    *
-   * <p>Büchi is dualized to co-Büchi, generalized Büchi to generalized co-Büchi and parity
-   * conditions are complemented by flipping the priorities; any other condition is negated as a
-   * Boolean expression. The automaton must have exactly one initial state.
+   * <p>Büchi is dualized to co-Büchi and vice versa, generalized Büchi to generalized co-Büchi and
+   * vice versa, and parity conditions are complemented by flipping even and odd; any other
+   * condition is negated as a Boolean expression, which requires {@code expectedAcceptance} to be
+   * the general {@link EmersonLeiAcceptance} class. The automaton must have exactly one initial
+   * state. Completeness and determinism of the given automaton are only checked lazily during the
+   * exploration of the result and reported with an {@link IllegalArgumentException}.
    *
    * @param completeAutomaton
    *     the automaton to complement
@@ -104,10 +116,12 @@ public final class BooleanOperations {
    *     the acceptance condition of the resulting automaton
    * @return a view on the automaton with a dualized acceptance condition
    * @throws IllegalArgumentException
-   *     if the automaton has no or several initial states, or if the given acceptance class cannot
-   *     hold the dual of the given condition
+   *     if the automaton has no or several initial states, if the given acceptance class cannot
+   *     hold the dual of the given condition, or — during the exploration — if the automaton is
+   *     incomplete or non-deterministic
    * @throws UnsupportedOperationException
-   *     if the dual of the acceptance condition cannot be cast to {@code expectedAcceptance}
+   *     if the dual of the given condition is none of the special cases above and {@code
+   *     expectedAcceptance} is not the general {@link EmersonLeiAcceptance} class
    */
   public static <S, A extends EmersonLeiAcceptance> Automaton<S, ? extends A>
     deterministicComplementOfCompleteAutomaton(
@@ -175,7 +189,8 @@ public final class BooleanOperations {
    * result, cast to the requested acceptance class.
    *
    * <p>The underlying automaton is not determinized, hence the result is only the complement if it
-   * is deterministic.
+   * is deterministic. Non-determinism is detected lazily during the exploration of the result and
+   * reported with an {@link IllegalArgumentException}.
    *
    * @param automaton
    *     the automaton to complement
@@ -187,8 +202,9 @@ public final class BooleanOperations {
    *     the acceptance condition of the resulting automaton
    * @return a complete automaton over states of type {@link java.util.Optional}
    * @throws IllegalArgumentException
-   *     if the given automaton has several initial states, or if the dual of its acceptance
-   *     condition cannot be represented by {@code expectedAcceptance}
+   *     if the given automaton has several initial states, if the dual of its acceptance
+   *     condition cannot be represented by {@code expectedAcceptance}, or — during the
+   *     exploration — if the automaton is non-deterministic
    * @throws UnsupportedOperationException
    *     if the dual of the acceptance condition cannot be constructed for {@code
    *     expectedAcceptance}
@@ -201,7 +217,7 @@ public final class BooleanOperations {
   }
 
   /**
-   * Returns the product of two automaton over a shared set of atomic propositions, accepting an
+   * Returns the product of two automata over a shared set of atomic propositions, accepting an
    * infinite word if both automata accept it.
    *
    * <p>The acceptance conditions are combined into a conjunction of the two conditions over
@@ -253,9 +269,12 @@ public final class BooleanOperations {
    * propositions, accepting an infinite word if one of the operands accepts it.
    *
    * <p>A component whose transition is undefined stays out of the product and forces the rejecting
-   * set of the corresponding operand; an operand whose acceptance condition has no rejecting set is
-   * therefore first given an empty Büchi condition. The returned automaton is only correct for
-   * deterministic operands, which is checked lazily during the exploration.
+   * set of the corresponding operand. An operand whose acceptance condition has no rejecting set
+   * has all of its runs accepting, and is therefore first rewritten to a Büchi condition, whose
+   * rejecting set — the empty one — is then forced. The returned automaton is only correct for
+   * deterministic operands: an operand with several initial states is rejected right away, and an
+   * operand that was rewritten to a Büchi condition is checked for determinism lazily during the
+   * exploration, while the transition relation of any other operand is not verified.
    *
    * @param automaton1
    *     the first operand
@@ -267,7 +286,8 @@ public final class BooleanOperations {
    *     the type of the states of the second automaton
    * @return an automaton over nullable pairs of states accepting the union of both languages
    * @throws IllegalArgumentException
-   *     if the automata use incompatible sets of atomic propositions or are not deterministic
+   *     if the automata use incompatible sets of atomic propositions or if an operand has several
+   *     initial states
    */
   public static <S1, S2> Automaton<NullablePair<S1, S2>, ?>
     deterministicUnion(Automaton<S1, ?> automaton1, Automaton<S2, ?> automaton2) {
@@ -309,6 +329,10 @@ public final class BooleanOperations {
    *
    * <p>The live components are collected in a map from the index of the operand to its current
    * state, so that components with an undefined transition simply disappear from the product.
+   * Determinism of the operands is only verified through their initial states: an operand with
+   * several initial states is rejected right away, and an operand that was rewritten to a Büchi
+   * condition (because its own condition has no rejecting set) is checked lazily during the
+   * exploration, while the transition relation of any other operand is not verified.
    *
    * @param automata
    *     the operands, which must be deterministic and use compatible sets of atomic propositions
@@ -316,8 +340,8 @@ public final class BooleanOperations {
    *     the type of the states of the operands
    * @return an automaton over maps from operand index to state accepting the union of all languages
    * @throws IllegalArgumentException
-   *     if the list is empty, if no shared set of atomic propositions exists, or if an operand is
-   *     not deterministic
+   *     if the list is empty, if no shared set of atomic propositions exists, or if an operand
+   *     has several initial states
    */
   public static <S> Automaton<Map<Integer, S>, ?>
     deterministicUnion(List<? extends Automaton<S, ?>> automata) {

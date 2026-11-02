@@ -24,8 +24,9 @@ import owl.automaton.acceptance.EmersonLeiAcceptance;
 import owl.automaton.algorithm.SccDecomposition;
 
 /**
- * Optimizes an automaton whose states implement {@link AnnotatedState} by choosing an initial state
- * that annotates the same state of a smaller automaton.
+ * Optimizes an automaton whose states implement {@link AnnotatedState} by replacing the initial
+ * state with one that annotates the same underlying state and from which fewer states are
+ * reachable.
  *
  * <p>The class is not instantiable.
  */
@@ -34,15 +35,19 @@ public final class AnnotatedStateOptimisation {
   private AnnotatedStateOptimisation() {}
 
   /**
-   * Selects a state within the automaton as a new initial state such that the resulting automaton
-   * is smaller in size and the new initial state share the same value for
-   * {@link AnnotatedState#state()}.
+   * Selects, among the states that annotate the same underlying state as the current initial one,
+   * a new initial state from which the reachable part of the automaton is smallest.
+   *
+   * <p>Only states in non-transient strongly connected components are considered as candidates.
+   * If no candidate shrinks the automaton, the initial state is left unchanged.
    *
    * @param automaton the automaton
    * @param <S> the type of the states
    * @param <A> the type of the acceptance
-   * @return A copy of the automaton with the new initial state set. For performance reasons are
+   * @return a copy of the automaton with the new initial state set. For performance reasons a
    *     copy is made, but this might change.
+   * @throws IllegalStateException
+   *     if the automaton has several initial states
    */
   public static <S extends AnnotatedState<?>, A extends EmersonLeiAcceptance>
     MutableAutomaton<S, A> optimizeInitialState(Automaton<S, A> automaton) {

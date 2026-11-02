@@ -39,21 +39,20 @@ import owl.bdd.MtBdd;
 /**
  * An automaton over infinite words.
  *
- * <p>This interface provides an explicit representation of an automaton with a optional symbolic
- * encoding of transitions.
- *
- * <p>The base interface providing read access to an automaton. If mutation is required either the
+ * <p>This is the base interface for reading an automaton: it represents the transition relation
+ * with an optional symbolic encoding of the valuations (see {@link #edgeTree(Object)}), and
+ * implementations may compute the transitions on demand. If mutation is required, either the
  * {@link MutableAutomaton} interface or an on-the-fly view from {@link Views} can be used.
  *
- * <p>The methods of the interface are always referring to the set of states reachable from
- * the initial states, i.e., {@link Automaton#states()} and {@link Automaton#predecessors(Object)}
- * only refer to the from the initial states reachable set.</p>
+ * <p>The methods of this interface always refer to the set of states reachable from the initial
+ * states, i.e., {@link #states()} and {@link #predecessors(Object)} only see the states reachable
+ * from the initial ones.
  *
  * <p>All methods throw an {@link IllegalArgumentException} on a best-effort basis if they detect
  * that a state given as an argument is not reachable from the initial states. Note that this
- * behavior cannot be guaranteed, as it is, generally speaking, expensive to check this
- * for on-the-fly constructed automata. Therefore, it would be wrong to write a program that
- * depends on this exception for its correctness: this should be only used to detect bugs.</p>
+ * behavior cannot be guaranteed, as it is, generally speaking, expensive to check this for
+ * on-the-fly constructed automata. Therefore, it would be wrong to write a program that depends on
+ * this exception for its correctness: it should only be used to detect bugs.
  *
  * @param <S> the type of the states of the automaton
  * @param <A> the type of the omega-acceptance condition of the automaton
@@ -65,7 +64,7 @@ public interface Automaton<S, A extends EmersonLeiAcceptance> {
   /**
    * Returns the acceptance condition of this automaton.
    *
-   * @return The acceptance.
+   * @return the acceptance condition of this automaton
    */
   A acceptance();
 
@@ -82,20 +81,26 @@ public interface Automaton<S, A extends EmersonLeiAcceptance> {
   List<String> atomicPropositions();
 
   /**
-   * Returns the backing engine for the symbolic representation of edges. Only this engine might be
-   * used for the access to edges.
+   * Returns the factory of the symbolic representation of the edge valuations. Only valuation
+   * sets created by this factory may be used to query the transitions of this automaton.
    *
-   * @return The symbolic engine used to generate BddSets.
+   * @return the factory the valuation sets of this automaton belong to
    */
   BddSetFactory factory();
 
   // States
 
   /**
-   * Returns the initial state. Returns null if there is no and
-   * {@link IllegalStateException} if there are multiple initial states.
+   * Returns the unique initial state of this automaton.
    *
-   * @return The unique initial state or null.
+   * <p>The default implementation pulls the first element of {@link #initialStates()} and
+   * therefore throws a {@link java.util.NoSuchElementException} if there is no initial state at
+   * all.
+   *
+   * @return the unique initial state
+   *
+   * @throws java.util.NoSuchElementException
+   *     If there is no initial state.
    *
    * @throws IllegalStateException
    *     If there are multiple initial states.
@@ -116,14 +121,14 @@ public interface Automaton<S, A extends EmersonLeiAcceptance> {
   /**
    * Returns the set of initial states, which can potentially be empty.
    *
-   * @return The set of initial states.
+   * @return the set of initial states
    */
   Set<S> initialStates();
 
   /**
-   * The set of all from the initial states reachable states in this automaton.
+   * Returns the set of all states reachable from the initial states.
    *
-   * @return All reachable states
+   * @return the set of all reachable states
    */
   Set<S> states();
 
@@ -142,12 +147,10 @@ public interface Automaton<S, A extends EmersonLeiAcceptance> {
   Set<Edge<S>> edges(S state, BitSet valuation);
 
   /**
-   * Returns the successor edge of the specified {@code state} under the given {@code valuation}.
-   * Returns some edge if there is a non-deterministic choice in this state for the specified
-   * valuation.
+   * Returns a successor edge of the specified {@code state} under the given {@code valuation}.
    *
-   * <p>If you want to check if this is the unique edge use the {@link #edges(Object, BitSet)}
-   * method.</p>
+   * <p>If the state has several successor edges under the valuation, an arbitrary one of them is
+   * returned; use {@link #edges(Object, BitSet)} to obtain all of them.
    *
    * @param state
    *     The starting state of the transition.
@@ -178,7 +181,8 @@ public interface Automaton<S, A extends EmersonLeiAcceptance> {
   // Transition function - Symbolic versions
 
   /**
-   * Returns a mapping from all outgoing edges to their valuations of the specified {@code state}.
+   * Returns a map from every outgoing edge of the specified {@code state} to the set of valuations
+   * labelling it.
    *
    * @param state
    *     The state.
@@ -188,7 +192,8 @@ public interface Automaton<S, A extends EmersonLeiAcceptance> {
   Map<Edge<S>, BddSet> edgeMap(S state);
 
   /**
-   * Returns a decision-tree with nodes labelled by literals and sets of edges as leaves.
+   * Returns the transition relation of the specified {@code state} as a decision tree that
+   * branches on the atomic propositions, with sets of edges as leaves.
    *
    * @param state
    *    The state.
@@ -213,11 +218,10 @@ public interface Automaton<S, A extends EmersonLeiAcceptance> {
   }
 
   /**
-   * Returns the successor of the specified {@code state} under the given {@code valuation}.
-   * Returns some state if there is a non-deterministic choice in this state for the specified
-   * valuation.
+   * Returns a successor of the specified {@code state} under the given {@code valuation}.
    *
-   * <p>If you want to check if this is the unique edge use the successors() method.</p>
+   * <p>If the state has several successors under the valuation, an arbitrary one of them is
+   * returned; use {@link #successors(Object, BitSet)} to obtain all of them.
    *
    * @param state
    *     The starting state of the transition.
@@ -271,8 +275,10 @@ public interface Automaton<S, A extends EmersonLeiAcceptance> {
    *
    * <p>The default implementation explores the whole automaton: completeness and determinism are
    * derived from the state sets computed by {@link AutomatonUtil}, and {@code LIMIT_DETERMINISTIC}
-   * is answered by attempting a split of the automaton with {@link AutomatonUtil}. Implementations
-   * that cache their transition relation override this method and memoize the computed answers.
+   * is answered by attempting a split of the automaton with {@link AutomatonUtil#ldbaSplit} —
+   * which is only possible for a generalized Büchi acceptance condition, so every other condition
+   * is answered with {@code false}. Implementations that cache their transition relation, such as
+   * {@link AbstractMemoizingAutomaton}, override this method and memoize the computed answers.
    *
    * @param property
    *     the property to check
@@ -319,21 +325,25 @@ public interface Automaton<S, A extends EmersonLeiAcceptance> {
 
     /**
      * An automaton is deterministic if there is at most one initial state and every state has at
-     * most one successor for each letter of the alphabet.
+     * most one outgoing edge for each letter of the alphabet.
      */
     DETERMINISTIC,
 
     /**
-     * An automaton is semi-deterministic if every state has at most one successor for each
+     * An automaton is semi-deterministic if every state has at most one outgoing edge for each
      * letter of the alphabet.
      */
     SEMI_DETERMINISTIC,
 
     /**
-     * An automaton is limit-deterministic if it has a (generalised) Büchi acceptance condition
-     * and every state reachable from an edge with an acceptance marking is deterministic. Thus
-     * all accepting runs are eventually trapped within a subset of the states that have
-     * deterministic transition relation.
+     * An automaton is limit-deterministic if it has a generalized Büchi acceptance condition and
+     * the part reachable from its accepting components — the strongly connected components with
+     * an accepting cycle — is deterministic. Thus all accepting runs are eventually trapped
+     * within a subset of the states that have a deterministic transition relation.
+     *
+     * <p>The property is checked by {@link AutomatonUtil#ldbaSplit}, which is only attempted for
+     * generalized Büchi conditions; for every other acceptance condition the answer is {@code
+     * false}.
      */
     LIMIT_DETERMINISTIC
   }

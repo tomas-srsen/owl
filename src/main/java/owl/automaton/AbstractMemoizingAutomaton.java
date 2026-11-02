@@ -59,9 +59,11 @@ import owl.collections.Pair;
  * <p>Depending on the computation of the transition relation different sub-classes are
  * available: {@link owl.automaton.AbstractMemoizingAutomaton.EdgeImplementation},
  * {@link owl.automaton.AbstractMemoizingAutomaton.EdgesImplementation},
- * {@link owl.automaton.AbstractMemoizingAutomaton.EdgeTreeImplementation}, and
- * {@link owl.automaton.AbstractMemoizingAutomaton.EdgeMapImplementation}. It is recommended to
- * extend {@link owl.automaton.AbstractMemoizingAutomaton.EdgeTreeImplementation}.
+ * {@link owl.automaton.AbstractMemoizingAutomaton.EdgeTreeImplementation},
+ * {@link owl.automaton.AbstractMemoizingAutomaton.EdgeMapImplementation}, and
+ * {@link owl.automaton.AbstractMemoizingAutomaton.PartitionedEdgeTreeImplementation} for automata
+ * split into two components. It is recommended to extend
+ * {@link owl.automaton.AbstractMemoizingAutomaton.EdgeTreeImplementation}.
  *
  * @param <S> the state type
  * @param <A> the acceptance condition type
@@ -461,14 +463,12 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
   }
 
   /**
-   * This class provides a skeletal implementation of the {@code Automaton} interface to minimize
-   * the effort required to implement this interface.
+   * The recommended skeletal implementation of the {@code Automaton} interface: subclasses
+   * directly compute the transition tree of every state, and the trees are memoized as {@link
+   * MtBdd}s.
    *
-   * <p>It assumes that the automaton is immutable, i.e., the set of initial states, the
-   * transition relation, and the acceptance condition is fixed. It makes use of this assumption by
-   * caching the set of states and by memoizing the transition relation as {@link MtBdd}.
-   *
-   * <p>This is the recommended implementation class.
+   * <p>As the outer class, it assumes that the automaton is immutable and caches the set of
+   * states.
    *
    * @param <S> the state type
    * @param <A> the acceptance condition type
@@ -519,12 +519,12 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
   }
 
   /**
-   * This class provides a skeletal implementation of the {@code Automaton} interface to minimize
-   * the effort required to implement this interface.
+   * A skeletal implementation of the {@code Automaton} interface for subclasses that compute the
+   * transition relation of every state as a map from edges to valuation sets, which is turned
+   * into a memoized transition tree by {@link BddSetFactory#toMtBdd}.
    *
-   * <p>It assumes that the automaton is immutable, i.e., the set of initial states, the
-   * transition relation, and the acceptance condition is fixed. It makes use of this assumption by
-   * caching the set of states and by memoizing the transition relation as {@link MtBdd}.
+   * <p>As the outer class, it assumes that the automaton is immutable and caches the set of
+   * states.
    *
    * @param <S> the state type
    * @param <A> the acceptance condition type
@@ -591,12 +591,13 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
   }
 
   /**
-   * This class provides a skeletal implementation of the {@code Automaton} interface to minimize
-   * the effort required to implement this interface.
+   * A skeletal implementation of the {@code Automaton} interface for subclasses that compute the
+   * set of outgoing edges of a state under a single valuation: the transition tree is built by
+   * recursively splitting on the atomic propositions of the state and querying the subclass for
+   * every valuation, see {@link #edgesImpl(Object, java.util.BitSet)}.
    *
-   * <p>It assumes that the automaton is immutable, i.e., the set of initial states, the
-   * transition relation, and the acceptance condition is fixed. It makes use of this assumption by
-   * caching the set of states and by memoizing the transition relation as {@link MtBdd}.
+   * <p>As the outer class, it assumes that the automaton is immutable and caches the set of
+   * states.
    *
    * @param <S> the state type
    * @param <A> the acceptance condition type
@@ -648,7 +649,8 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
     /**
      * Computes the outgoing edges of a single state under a given valuation. Subclasses extending
      * {@link AbstractMemoizingAutomaton.EdgesImplementation} implement this method, which is called
-     * for every query and therefore not memoized itself.
+     * once for every valuation over the atomic propositions of the state while the transition
+     * tree is built; the tree itself is memoized.
      *
      * @param state
      *     the source state of the transitions
@@ -707,12 +709,12 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
   }
 
   /**
-   * This class provides a skeletal implementation of the {@code Automaton} interface to minimize
-   * the effort required to implement this interface.
+   * A skeletal implementation of the {@code Automaton} interface for subclasses that compute a
+   * single outgoing edge of a state under a valuation, which makes the transition relation of
+   * the automaton deterministic, see {@link #edgeImpl(Object, java.util.BitSet)}.
    *
-   * <p>It assumes that the automaton is immutable, i.e., the set of initial states, the
-   * transition relation, and the acceptance condition is fixed. It makes use of this assumption by
-   * caching the set of states and by memoizing the transition relation as {@link MtBdd}.
+   * <p>As the outer class, it assumes that the automaton is immutable and caches the set of
+   * states.
    *
    * @param <S> the state type
    * @param <A> the acceptance condition type
@@ -802,15 +804,12 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
   }
 
   /**
-   * This class provides a skeletal implementation of the {@code Automaton} interface to minimize
-   * the effort required to implement this interface.
+   * A skeletal implementation of the {@code Automaton} interface for automata with two separate
+   * parts, a first component over states of type {@code A} and a second one over states of type
+   * {@code B}. Runs can move from the first component to the second one, but not back.
    *
-   * <p>It assumes that the automaton is immutable, i.e., the set of initial states, the
-   * transition relation, and the acceptance condition is fixed. It makes use of this assumption by
-   * caching the set of states and by memoizing the transition relation as {@link MtBdd}.
-   *
-   * <p>This class assumes that there are two separate parts of the automaton with state type
-   * A and B. Runs can move from A to B but not the other way.
+   * <p>As the outer class, it assumes that the automaton is immutable and caches the set of
+   * states.
    *
    * @param <A> the first state type
    * @param <B> the second state type
@@ -940,7 +939,12 @@ public abstract class AbstractMemoizingAutomaton<S, A extends EmersonLeiAcceptan
 
     /**
      * Computes the states of the second component that a run can jump to from the given state of
-     * the first component. The jump is taken whenever the first component reaches a dead end.
+     * the first component.
+     *
+     * <p>The edges of the jump targets are unioned with the edges computed by {@link
+     * #edgeTreeImplA(Object)} for every valuation, so a run may take the jump whenever it is in
+     * the first component; for the valuations on which the first component has no edges, the jump
+     * is the only way to continue.
      *
      * @param state
      *     the state of the first component

@@ -28,7 +28,7 @@ public interface AnnotatedState<S> {
   /**
    * Returns the state of the underlying automaton this state is derived from.
    *
-   * @return the annotated state
+   * @return the state of the underlying automaton
    */
   S state();
 }

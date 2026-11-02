@@ -26,8 +26,8 @@ import owl.automaton.acceptance.ParityAcceptance;
 import owl.automaton.acceptance.ParityAcceptance.Parity;
 
 /**
- * Converts the acceptance condition of a parity automaton into the other min/max variant of parity
- * acceptance that shares its maximal priority.
+ * Converts the parity variant of a parity automaton within the same min/max family, i.e., flips
+ * even and odd while keeping whether the minimal or the maximal priority decides acceptance.
  */
 public final class ParityUtil {
 
@@ -38,9 +38,10 @@ public final class ParityUtil {
    * uses the requested parity variant.
    *
    * <p>The automaton is returned unchanged when it already uses that variant. Otherwise it is
-   * copied, the number of acceptance sets is raised to at least three, and every transition is
-   * recoloured with its priority shifted by one; the resulting condition uses as many acceptance
-   * sets as the largest occurring colour plus one.
+   * copied, the number of acceptance sets is raised to at least three, every transition is given a
+   * single colour so that uncoloured ones are avoided, and finally every priority is shifted by
+   * one; the resulting condition uses as many acceptance sets as the largest occurring colour plus
+   * one.
    *
    * @param automaton
    *     the complete parity automaton to convert
@@ -52,9 +53,8 @@ public final class ParityUtil {
    * @throws IllegalArgumentException
    *     if the given automaton is not complete
    * @throws UnsupportedOperationException
-   *     if the requested variant has a different maximal priority
-   * @throws java.util.NoSuchElementException
-   *     if some transition carries no acceptance marking
+   *     if the requested variant judges by the minimal priority while the given automaton judges
+   *     by the maximal one, or vice versa
    */
   public static <S> Automaton<S, ? extends ParityAcceptance> convert(
     Automaton<S, ? extends ParityAcceptance> automaton, Parity toParity) {

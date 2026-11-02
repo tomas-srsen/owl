@@ -57,8 +57,10 @@ import owl.collections.Pair;
  * Provides on-the-fly views on automata that change the initial states, add a sink state, filter
  * states and edges, relabel or quotient states, and convert parity acceptance conditions.
  *
- * <p>Every method returns an automaton that queries its backing automaton lazily and does not copy
- * it, so the backing automaton must not be modified while the view is in use.
+ * <p>The returned automata query their backing automaton lazily and do not copy it, so the
+ * backing automaton must not be modified while a view is in use. The exception is {@link
+ * #quotientAutomaton(Automaton, Function)}, which explores the given automaton once when the view
+ * is created.
  */
 public final class Views {
 
@@ -69,10 +71,11 @@ public final class Views {
    * Returns a complete view on the given automaton in which every missing transition leads to a
    * sink state, represented by {@link java.util.Optional#empty()} and looping to itself.
    *
-   * <p>If the acceptance condition of the automaton has no rejecting acceptance set, all acceptance
-   * sets are dropped from the edges and the view uses a co-Büchi condition instead, marking the
-   * sink state with its acceptance set. The view reports {@link Automaton.Property#COMPLETE}
-   * without exploring the automaton.
+   * <p>If the acceptance condition of the automaton has no rejecting acceptance set, i.e., all of
+   * its runs are accepting, all acceptance sets are dropped from the edges and the view uses a
+   * co-Büchi condition instead, marking the sink state with its acceptance set. Otherwise the sink
+   * edge carries the rejecting set of the given condition. The view reports {@link
+   * Automaton.Property#COMPLETE} without exploring the automaton.
    *
    * @param automaton
    *     the automaton to complete
@@ -172,14 +175,14 @@ public final class Views {
   }
 
   /**
-   * Create a filtered view on the passed automaton. The returned automaton only contains states
+   * Returns a filtered view on the passed automaton. The returned automaton only contains states
    * that are reachable from the initial states. States can be protected from removal by marking
    * them as initial. It is assumed that passed automaton is not changed.
    *
    * @param automaton the backing automaton
    * @param filter    the filter defined on the automaton
    * @param <S>       the type of the states
-   * @param <A>       the type of
+   * @param <A>       the type of the acceptance condition
    * @return a on-the-fly generated view on the automaton.
    */
   public static <S, A extends EmersonLeiAcceptance> Automaton<S, A> filtered(
@@ -499,17 +502,18 @@ public final class Views {
   }
 
   /**
-   * This is essentially {@code fmap :: (S -> T) -> Automaton<S, A> -> Automaton<T, A>}. When the
-   * function is injective, the effect is just replacing states of type S with states of type T. If
-   * it is not, the result will be a quotient wrt. the equivalence classes induced by the
-   * preimages.
+   * Returns a view on the given automaton whose states are the images of the original ones under
+   * the given function — in essence {@code fmap :: (S -> T) -> Automaton<S, A> -> Automaton<T,
+   * A>}. When the function is injective, the effect is just replacing states of type S with
+   * states of type T. If it is not, the result is the quotient with regard to the equivalence
+   * classes induced by the preimages.
    *
    * @param <S>             input state type
    * @param <T>             output state type
    * @param <A>             acceptance condition
    * @param automaton       input automaton
    * @param mappingFunction function from S to T
-   * @return Output automaton where states are mapped from S to T (and possibly quotiented)
+   * @return an automaton whose states are mapped from S to T and possibly quotiented
    */
   public static <S, T, A extends EmersonLeiAcceptance> Automaton<T, A>
   quotientAutomaton(Automaton<S, A> automaton, Function<? super S, ? extends T> mappingFunction) {
@@ -647,7 +651,8 @@ public final class Views {
    *     the type of the states
    * @return an automaton with the requested parity acceptance condition
    * @throws UnsupportedOperationException
-   *     if the maximal priority of the two parity variants differs
+   *     if one of the two parity variants judges by the minimal and the other by the maximal
+   *     priority
    */
   public static <S> Automaton<S, ParityAcceptance> convertParity(
       Automaton<S, ? extends ParityAcceptance> automaton, ParityAcceptance.Parity toParity) {
