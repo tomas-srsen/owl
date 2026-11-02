@@ -66,13 +66,20 @@ public final class ParityAcceptanceOptimizations {
   }
 
   /**
-   * This optimization simply determines all priorities used in each SCC and then tries to
-   * eliminate "gaps". For example, when [0, 2, 4, 5] are used, we actually only need to
-   * consider [0, 1]. Moreover for all transient edges the acceptance marks are removed.
+   * Compacts the priorities used within each strongly connected component, so that the priorities
+   * a component uses become consecutive and start at zero or one.
    *
-   * @param automaton the automaton
-   * @param <S> the state type
-   * @return a compacted acceptance.
+   * <p>For example, a component using the priorities [0, 2, 4, 5] is rewritten to use only
+   * [0, 1]. For a max-parity condition the highest color of a transition decides, for a
+   * min-parity condition the lowest; edges leaving the component lose their acceptance marks.
+   * The number of acceptance sets of the condition is reduced to the number of priorities still
+   * used.
+   *
+   * @param automaton
+   *     the automaton to compact
+   * @param <S>
+   *     the state type
+   * @return the given automaton, for chaining
    */
   public static <S> MutableAutomaton<S, ParityAcceptance> minimizePriorities(
     MutableAutomaton<S, ParityAcceptance> automaton) {

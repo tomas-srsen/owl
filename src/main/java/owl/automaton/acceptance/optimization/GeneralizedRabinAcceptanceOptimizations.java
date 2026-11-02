@@ -57,10 +57,11 @@ import owl.collections.ImmutableBitSet;
  * Provides the optimizations that remove redundant colors, pairs and implications from an automaton
  * with a (generalized) Rabin acceptance condition.
  *
- * <p>Every method rewrites the given automaton in place, updating both the colors of its edges and
- * the acceptance condition, and most of them inspect only the non-transient transitions of the
- * automaton, so that the automaton should be cleared of dead states beforehand - {@link
- * AcceptanceOptimizations#transform} performs that step. The class is not instantiable.
+ * <p>Every method rewrites the given automaton in place, and all but {@link #minimizeOverlap}
+ * update the acceptance condition besides the colors of the edges. Most of them inspect only the
+ * non-transient transitions of the automaton, so that the automaton should be cleared of dead
+ * states beforehand; {@link AcceptanceOptimizations#transform} performs that step. The class is
+ * not instantiable.
  */
 public final class GeneralizedRabinAcceptanceOptimizations {
   private static final Logger logger = Logger.getLogger(GeneralizedRabinAcceptance.class.getName());
@@ -68,7 +69,11 @@ public final class GeneralizedRabinAcceptanceOptimizations {
   private GeneralizedRabinAcceptanceOptimizations() {}
 
   /**
-   * Delete all Inf sets which are the complement of their corresponding Fin set.
+   * Removes the {@code Inf} sets that occur on every non-transient transition exactly when the
+   * {@code Fin} set of their pair does not.
+   *
+   * <p>A run respecting the {@code Fin} constraint of the pair sees such an {@code Inf} set on all
+   * but finitely many transitions, so the constraint it imposes is redundant.
    */
   public static <S> void removeComplementaryInfSets(
     MutableAutomaton<S, GeneralizedRabinAcceptance> automaton) {
@@ -124,7 +129,11 @@ public final class GeneralizedRabinAcceptanceOptimizations {
   }
 
   /**
-   * Remove all Inf edges which are implied by another Inf index of the same pair.
+   * Removes the {@code Inf} sets that are implied by another {@code Inf} index of the same pair,
+   * i.e., that occur on every non-transient transition on which that other index occurs.
+   *
+   * <p>A run that sees the implying index infinitely often also sees the implied one infinitely
+   * often, so the implied constraint adds nothing to the pair.
    */
   public static <S> void minimizeEdgeImplications(
     MutableAutomaton<S, GeneralizedRabinAcceptance> automaton) {
@@ -197,7 +206,14 @@ public final class GeneralizedRabinAcceptanceOptimizations {
   }
 
   /**
-   * Merge independent pairs.
+   * Merges the pairs with {@code Inf} sets that are active in disjoint strongly connected
+   * components, remapping the colors of the merged pairs onto those of a representative pair with
+   * at least as many {@code Inf} sets.
+   *
+   * <p>Since no component sees colors of two merged pairs, they never constrain the same run and
+   * may share the colors of the representative. The merged pairs remain in the acceptance
+   * condition, with indices that no transition uses anymore; the later optimizations of the
+   * default schedule remove them.
    */
   public static <S> void minimizeMergePairs(
     MutableAutomaton<S, GeneralizedRabinAcceptance> automaton) {
@@ -306,7 +322,11 @@ public final class GeneralizedRabinAcceptanceOptimizations {
   }
 
   /**
-   * Remove edges in a Fin set from all corresponding Inf sets.
+   * Removes the {@code Inf} colors of a pair from every transition that also carries its {@code
+   * Fin} color.
+   *
+   * <p>A run visiting such a transition infinitely often violates the {@code Fin} constraint of
+   * the pair anyway, so the {@code Inf} marks on these transitions are irrelevant.
    */
   public static <S> void minimizeOverlap(
     MutableAutomaton<S, GeneralizedRabinAcceptance> automaton) {
@@ -351,7 +371,11 @@ public final class GeneralizedRabinAcceptanceOptimizations {
   }
 
   /**
-   * Delete all pairs which only accept if another pair accepts.
+   * Removes the pairs that only accept when another pair of the condition accepts as well.
+   *
+   * <p>Within a single strongly connected component, where two pairs may imply each other without
+   * either being redundant, only the {@code Inf} colors of such a pair are removed from the
+   * transitions.
    */
   public static <S> void minimizePairImplications(
     MutableAutomaton<S, GeneralizedRabinAcceptance> automaton) {
@@ -532,10 +556,15 @@ public final class GeneralizedRabinAcceptanceOptimizations {
   }
 
   /**
-   * - Remove all indices from edges of an SCC which can't accept (e.g. if the SCC does not contain
-   *     all Inf sets of the pair).
-   * - Identify Fin-only pairs and SCCs which trivially accept with them.
-   * - Remove pairs which cannot accept globally (e.g. an Inf set does not occur)
+   * Removes the colors that are irrelevant on the strongly connected components that cannot
+   * satisfy them, and the pairs that cannot accept at all.
+   *
+   * <p>Within a component, the colors of a pair are dropped when the component is missing one of
+   * its {@code Inf} sets, and its {@code Fin} color on the components that contain one of its
+   * {@code Inf} sets but not its {@code Fin} set. A component that trivially accepts, because it
+   * never sees the {@code Fin} set of a pair without {@code Inf} sets, has all its other colors
+   * removed. A pair whose {@code Fin} set occurs on every non-transient transition, or of which an
+   * {@code Inf} set never occurs, is removed from the condition.
    */
   public static <S> void minimizeSccIrrelevant(
     MutableAutomaton<S, GeneralizedRabinAcceptance> automaton) {
@@ -628,11 +657,11 @@ public final class GeneralizedRabinAcceptanceOptimizations {
 
   /**
    * Merges the Büchi-type pairs of the condition, i.e., the pairs with a single {@code Inf} set
-   * whose {@code Fin} set is never used, into one pair.
+   * whose {@code Fin} set no transition uses, into one of them.
    *
-   * <p>Since the {@code Fin} set of such a pair is irrelevant, all these pairs impose the same
-   * condition and may share a color; the pairs are removed from the acceptance condition and their
-   * {@code Inf} colors are remapped onto the remaining representative pair.
+   * <p>Such a pair amounts to a Büchi condition on its {@code Inf} set, so several of them may
+   * share a single color: the {@code Inf} colors of the merged pairs are remapped onto the one of
+   * the representative pair, and the merged pairs are removed from the acceptance condition.
    *
    * @param automaton
    *     the automaton to optimize

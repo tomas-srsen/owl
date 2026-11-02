@@ -21,11 +21,12 @@
  * Contains optimizations that reduce the number of colors an acceptance condition uses without
  * changing the accepted language.
  *
- * <p>{@link owl.automaton.acceptance.optimization.ParityAcceptanceOptimizations} lowers the highest
- * appearing priority, {@link
+ * <p>{@link owl.automaton.acceptance.optimization.ParityAcceptanceOptimizations} compacts the
+ * priorities of a parity condition, {@link
  * owl.automaton.acceptance.optimization.GeneralizedRabinAcceptanceOptimizations} removes redundant
- * pairs, and {@link owl.automaton.acceptance.optimization.AcceptanceOptimizations} provides the
- * shared machinery, including the removal of colors that no transition uses.
+ * pairs and colors from (generalized) Rabin conditions, and {@link
+ * owl.automaton.acceptance.optimization.AcceptanceOptimizations} provides the shared machinery and
+ * the default schedules, including the removal of states that cannot lie on an accepting path.
  */
 @EverythingIsNonnullByDefault
 package owl.automaton.acceptance.optimization;

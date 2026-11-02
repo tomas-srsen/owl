@@ -88,11 +88,13 @@ public final class AcceptanceOptimizations {
   private AcceptanceOptimizations() {}
 
   /**
-   * Remove states from the automaton that cannot belong to an infinite accepting path. Moreover,
-   * all transient edges are cleared of acceptance marks.
+   * Removes the states of the automaton that cannot lie on an infinite accepting path, and clears
+   * the acceptance marks of every edge that leaves the strongly connected component of its source.
+   *
+   * <p>The automaton is trimmed at the end of the removal.
    *
    * @param automaton
-   *   The automaton considered by the analysis.
+   *     the automaton to rewrite in place
    */
   public static <S> void removeDeadStates(MutableAutomaton<S, ?> automaton) {
 
@@ -182,8 +184,10 @@ public final class AcceptanceOptimizations {
    * Applies the default optimization schedule to a copy of the given automaton.
    *
    * <p>The copy is first cleared of dead states and transient acceptance marks, and then optimized
-   * according to its acceptance condition: the Rabin optimizations for a Rabin and a generalized
-   * Rabin condition, the priority optimizations for a parity condition, and nothing otherwise.
+   * according to its acceptance condition: the Rabin schedule for a Rabin condition, the
+   * generalized Rabin schedule, which additionally removes complementary {@code Inf} sets, for a
+   * generalized Rabin condition, the priority optimizations for a parity condition, and nothing
+   * otherwise.
    *
    * @param automaton
    *     the automaton to optimize
