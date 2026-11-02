@@ -77,3 +77,67 @@ just inferred it from reading.
   error/warning lines.
 - **Suggested fix:** tighten the option (at least to `Xdoclint:reference`) and drop
   `quiet()` so regressions surface in the build.
+
+## I-5: `ArraysSupport.newLength` silently violates its minimum-growth contract
+
+- **Found:** 2026-11-02, by Claude (glm-5.3), while documenting `owl.util.ArraysSupport`
+- **Status:** confirmed (throwaway probe, 2026-11-02)
+- **File:** `src/main/java/owl/util/ArraysSupport.java`
+- **What:** when `oldLength + minGrowth` exceeds `MAX_ARRAY_LENGTH` without overflowing
+  the range of `int`, the method returns `MAX_ARRAY_LENGTH`, which is below the minimum
+  growth it promises. The OpenJDK original this method derives from throws an
+  `OutOfMemoryError` in this situation (the `minLength <= MAX_ARRAY_LENGTH` guard is
+  missing); here the error is thrown only on integer overflow.
+- **Evidence:** probe `newLength(2147483637, 10, 1)` returned `2147483639` although
+  `oldLength + minGrowth` is `2147483647`; the overflow case
+  `newLength(Integer.MAX_VALUE - 5, 100, 1)` threw `OutOfMemoryError`.
+- **Suggested fix (for the owner, not for agents):** re-add the guard from the JDK
+  original and throw `OutOfMemoryError` when `minLength > MAX_ARRAY_LENGTH`.
+
+## I-6: `Statistics.geometricMean` returns `Infinity` although the mean is representable
+
+- **Found:** 2026-11-02, by Claude (glm-5.3), while documenting `owl.util.Statistics`
+- **Status:** confirmed (throwaway probe, 2026-11-02)
+- **File:** `src/main/java/owl/util/Statistics.java`
+- **What:** the exactly computed `BigInteger` product is converted with
+  `product.doubleValue()`; when the product exceeds the range of `double`, the
+  computation yields `Infinity` even though the geometric mean itself fits into a
+  `double`.
+- **Evidence:** probe `geometricMean` over 34 samples of `Integer.MAX_VALUE` returned
+  `Infinity`; the exact mean is 2<sup>31</sup> ≈ 2.1e9. Inputs of ordinary benchmark
+  magnitudes are unaffected (`geometricMean(2, 8)` returned `4.0` up to rounding).
+- **Suggested fix (for the owner, not for agents):** sum the logarithms of the values
+  instead of taking the logarithm of the product.
+
+## I-7: `OwlVersion.getNameAndVersion` throws on jars whose manifest version differs from the
+compiled-in string
+
+- **Found:** 2026-11-02, by Claude (glm-5.3), while documenting `owl.util.OwlVersion`
+- **Status:** open (code reading and build-file comparison, no probe run — it would
+  require a re-versioned jar)
+- **File:** `src/main/java/owl/util/OwlVersion.java`
+- **What:** the method throws `IllegalStateException("Conflicting versions.")` whenever
+  the manifest's `Implementation-Version` differs from the hard-coded fallback
+  `"22.0-development"`. The build stamps `project.version` into the manifest, so a
+  release build with a version like `22.0` would make the `--version` option — which
+  reaches this method through the picocli version provider — fail.
+- **Evidence:** read of `OwlVersion.java` and `build.gradle.kts` (the `manifest`
+  attributes and `version = "22.0-development"`).
+- **Suggested fix (for the owner, not for agents):** treat the manifest value as
+  authoritative and use the constant only as the fallback, dropping the equality check.
+
+## I-8: `ParallelEvaluation.evaluate` leaks its thread pool on failure
+
+- **Found:** 2026-11-02, by Claude (glm-5.3), while documenting
+  `owl.util.ParallelEvaluation`
+- **Status:** open (code reading, no probe run)
+- **File:** `src/main/java/owl/util/ParallelEvaluation.java`
+- **What:** `executorService.shutdownNow()` is the last statement and is skipped
+  whenever the method throws — if the first supplier throws on the calling thread, or
+  if a task on the pool fails and the retrieval loop rethrows. The cached-thread-pool
+  threads are non-daemon with a 60 s keepalive, so a failure can leave threads running
+  and delay JVM exit.
+- **Evidence:** read of `ParallelEvaluation.java` (`evaluate`, lines 59–81): no
+  try/finally around the shutdown.
+- **Suggested fix (for the owner, not for agents):** wrap the evaluation and retrieval
+  in a try/finally with `shutdownNow()` in the `finally` block.
