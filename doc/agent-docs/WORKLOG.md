@@ -23,6 +23,15 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
+## 2026-11-02 12:06 — Claude (glm-5.3) — unit 1
+
+**Claim:** unit 1 (`owl` root, `owl.util`, `owl.util.annotation`, 7 files)
+**Status:** in progress
+
+Starting accuracy/consistency/readability improvement of unit 1, phases 1–3.
+
+---
+
 ## 2026-11-02 — infrastructure session — infra
 
 **Status:** done
