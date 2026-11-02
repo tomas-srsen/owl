@@ -85,6 +85,27 @@ JSON list (examples: `~/.cache/owl-docs/p2_ltl_*.json`):
 For **improvement** work (rewriting individual docs) hand-editing plus `reflow.py --dry`
 is usually the better tool; the generator was built for bulk creation.
 
+## Throwaway probes
+
+To confirm a suspected code defect (see `ISSUES.md`), compile a small class with a `main`
+method against the built classes instead of touching the repository. Keep the probe outside the
+repository (a scratch dir); never commit it.
+
+```bash
+export JAVA_HOME=~/.gradle/jdks/adoptium-17-x64-hotspot-linux
+cd <scratch dir>
+CP="/home/tomas/owl/owl/build/classes/java/main"
+for g in 'de.tum.in/jbdd' 'com.google.guava/guava' \
+         'com.google.code.findbugs/jsr305' 'com.google.auto.value/auto-value-annotations'; do
+  CP="$CP:$(find ~/.gradle/caches/modules-2/files-2.1/$g -name '*.jar' | head -1)"
+done
+"$JAVA_HOME/bin/javac" -cp "$CP" Probe.java && "$JAVA_HOME/bin/java" -cp "$CP:." Probe
+```
+
+Notes learned in unit 3: `HashMapAutomaton.create(propositions, acceptance)` builds a mutable
+automaton without touching the BDD factories directly; call `trim()` before reading a
+`MutableAutomaton` back (`readMode` throws `IllegalStateException` otherwise).
+
 ## Manual fallbacks (if the scripts are unavailable)
 
 - Line length: the `awk` from the gate.

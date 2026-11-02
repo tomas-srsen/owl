@@ -23,6 +23,47 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
+## 2026-11-02 17:40 — Claude (glm-5.3) — unit 3
+
+**Claim:** unit 3 (`owl.automaton.acceptance` + `optimization` + `transformer` + `degeneralization`, 21 files)
+**Status:** done
+**Commits:** 73d57e4a Improve the javadoc of the acceptance condition classes (unit 3);
+c73db948 Improve the javadoc of the acceptance optimization classes (unit 3);
+1aa4de1b Improve the javadoc of the transformer and degeneralization classes (unit 3);
+c9f9c514 Report three defects found while documenting unit 3
+
+All three phases done. Every documented claim of the unit was re-read against the implementation.
+Three code defects surfaced and are reported as I-11 through I-13 in `ISSUES.md`; all three were
+confirmed with a throwaway probe (see the entries for the probes' outcome). I-11 is
+`ParityAcceptance.acceptingSet`/`rejectingSet` returning `Optional.empty()` although the empty set
+of indices witnesses the (negated) expression whenever the priorities include none of the right
+parity; the overrides are now documented with the singletons they return. I-12 is
+`minimizeMergePairs` computing its index-removal set with `andNot` on an initially empty `BitSet`,
+so merged pairs are never removed from the condition — its doc now states that they remain. I-13
+is `minimizePriorities` looking up the first colour of an edge for max parity although it
+collected the last, which crashes on multi-coloured edges. The worst doc bug was the hierarchy
+boilerplate repeated on seven classes, claiming a subclass guarantees a *weaker* condition — it
+guarantees a more specific one; the paragraph is now correct on `EmersonLeiAcceptance` and the
+copies on the leaves are a one-line pointer. Also corrected: `RabinAcceptance.ofPartial`'s claim
+that the parent class accepts Fin-less disjuncts (it rejects them too),
+`GeneralizedRabinAcceptance.ofPartial`'s "at most one" Fin literal (exactly one is required), and
+the "weaker condition"/"guessing the order" phrasings in three package-infos. Phase 3 rewrote the
+two Rabin class docs into prose and added a usage example to `OmegaAcceptanceCast`. The full gate
+including `Xdoclint:all,-missing` plus `reflow.py --dry`, `emptytags.py`, `blockcheck.py`,
+`spellown.py` is green. One STYLE.md amendment was made: the `Fin`/`Inf` capitalization rule in
+§Terminology (the package mixed `{@code inf}`, `<b>Inf</b>` and `{@code Inf}`). TOOLING.md gained
+a recipe for the throwaway probes used to confirm the defects.
+
+Notes for the next agent: `RabinAcceptance.java` line 120 is a pre-existing *code* line over 100
+columns (a `// TEMPORAL_FIN` comment) that cannot be shortened without a code edit (R3), so the
+`awk` step of the gate flags it for anyone touching that file. By my reading the wrap-around loop
+in `BuchiDegeneralization.transformEdge` and the `rejectingSet` branch in
+`AcceptanceOptimizations.removeDeadStates` are unreachable dead code; no ISSUES entries were
+filed since no behaviour is wrong, but the owner may want to know. Unit 4 (`owl.automaton.edge`,
+`hoa`, `symbolic`) is next.
+
+---
+
 ## 2026-11-02 16:10 — Claude (glm-5.3) — unit 3
 
 **Claim:** unit 3 (`owl.automaton.acceptance` + `optimization` + `transformer` + `degeneralization`, 21 files)

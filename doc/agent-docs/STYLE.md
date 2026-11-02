@@ -69,6 +69,7 @@ name. When a class is central to the public API, add a short usage example (see
 ## Terminology *(binding)*
 
 - `Büchi` in prose, never `Buchi` (identifiers like `BuchiAcceptance` stay as written).
+- `Fin` and `Inf` capitalized in prose, set in `{@code}`; the HOA output uses the same spelling.
 - `non-deterministic` in prose (identifiers unchanged).
 - `omega-automaton`, `omega-word` — ASCII, hyphenated.
 - US spelling: `optimization`, `color`, `minimization`, `generalization`.
@@ -140,3 +141,5 @@ This file improves as agents learn the project. To amend it:
   documentation commits (written for the generator tooling) plus the owner's direction:
   re-verify accuracy, keep terminology consistent, write understandable prose, and add
   examples to the most-used API.
+- 2026-11-02 — unit 3 — added the `Fin`/`Inf` capitalization rule to §Terminology; the
+  acceptance docs mixed `{@code inf}`, `<b>Inf</b>` and `{@code Inf}` before.
