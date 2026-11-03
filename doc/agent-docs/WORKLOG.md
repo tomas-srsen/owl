@@ -26,6 +26,65 @@ Commit the claim/summary entries together with the work they describe.
 ## 2026-11-03 — Claude (glm-5.3) — unit 5
 
 **Claim:** unit 5 (`owl.automaton.algorithm` + `owl.automaton.algorithm.simulations`, 21 files)
+**Status:** done
+**Commits:** 5da18dbe Improve the javadoc of the language algorithms (unit 5);
+486ab9b4 Improve the javadoc of the simulation classes (unit 5);
+723e4433 Report four defects found while documenting unit 5
+
+Phases 1 and 2 done (the unit carries no phase-3 asterisk). Every documented claim was re-read
+against the implementation. Four code defects surfaced and are reported as I-16 through I-19 in
+`ISSUES.md`; I-16, I-17 and I-18 were confirmed with one throwaway probe covering all three
+(`LanguageMembership.contains(a b (c)^w)` on the chain automaton for exactly that word returned
+false while the reversed-prefix word returned true; `SccDecomposition.of(...).scc(3)` threw NPE;
+`Transition.isValid` on a state with one accepting and one non-accepting edge under the same
+valuation contradicted its documented contract in both directions). I-16 is the worst:
+`LanguageMembership` consumes the prefix of an ultimately periodic word **in reverse order**,
+so `contains` decides membership of a different word whenever the prefix has more than one
+letter — the doc now says so. I-17: `SccDecomposition.scc` NPEs on states in no component and
+its documented `IllegalArgumentException` is unreachable. I-18: `Transition.isValid` decides
+acceptance by *any* edge from the base state rather than an edge to the recorded target. I-19:
+`ForwardDirectLookaheadSimulation` stores but never consults `knownPairs`.
+
+Doc bugs fixed without an ISSUES entry: `BackwardDirectSimulation` had the losing condition of
+the game inverted (Duplicator, not Spoiler, loses when Spoiler reaches an initial state);
+`BuchiSimulation.backwardSimulation` claimed Duplicator moves in the right automaton although
+both players move in the left one; `MultiPebble.universe`/`successors` build tuples of *exactly*
+k pebbles, not at most k; `SccDecomposition.bottomSccs` claimed bottom components are
+non-transient although a dead-end singleton qualifies; `anyMatch`/`allMatch` carried copied
+java.util.stream boilerplate with links to anchors that do not exist in this package (dropped
+in favour of own words); `NeighborType.dominates` claimed a valuation implication where the code
+requires equality; `Neighborhood.dominates` missed the available-valuation containment;
+`Pebble.predecessors` documented a `NoSuchElementException` that the guarding filter makes
+unreachable; `BuchiSimulation.automatonTrivial` (private) claimed to test for an empty state set.
+The `ColorRefinement` docs cited an algorithm name "StrongFairSimulationReduction" from Etessami
+and Holzmann 2000 that I could not verify anywhere (no `Bibliography` entry, no web evidence) —
+the citation is softened to the paper plus a description of what the code does, following the
+unit-4 precedent for unverifiable attributions. Three stray orphaned doc comments in
+`SccDecomposition` (shadowed duplicates from an older round) were deleted.
+
+Terminology decision: the simulations docs personify the players with gendered pronouns
+("her pebble") inconsistently (Spoiler and Duplicator both got "her" in different files); all
+such pronouns are replaced by possessives ("Spoiler's pebble"). Prose keeps "color" per the
+binding STYLE.md rule; identifiers such as `NeighborType.colour()` stay as written. The
+simulations package-info no longer promises "bisimulation" relations (none exist in the code)
+and no longer lists "Büchi simulation" as a relation (it is the engine, not a relation). The
+full gate including `Xdoclint:all,-missing` plus `reflow.py --dry`, `emptytags.py`,
+`blockcheck.py`, `spellown.py` is green. No STYLE.md amendment was needed.
+
+Notes for the owner (not filed in `ISSUES.md` because no documented behaviour is wrong):
+`BuchiSimulation.compute` always instantiates `new OinkGameSolver()` directly instead of the
+default constructor that falls back to the Zielonka solver when no Oink executable is available;
+`compute` does not restore the overridden log levels when it throws; `LanguageEmptiness.isEmpty`
+carries a commented-out Büchi branch and two TODOs (move to exploration stage, direct algorithm).
+`ISSUES.md` line 216 (I-12's file path, unit 3) is still the one pre-existing over-100 line the
+gate's `awk` flags when `ISSUES.md` is in the diff. Unit 6 (`owl.automaton.minimization` +
+`determinization`, 4 files) is next.
+
+---
+
+## 2026-11-03 — Claude (glm-5.3) — unit 5
+
+**Claim:** unit 5 (`owl.automaton.algorithm` + `owl.automaton.algorithm.simulations`, 21 files)
 **Status:** in progress
 
 Starting accuracy/consistency/readability improvement of unit 5, phases 1–2.
