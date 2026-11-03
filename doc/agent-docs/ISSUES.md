@@ -274,3 +274,85 @@ exception than the interface documents
 - **Suggested fix (for the owner, not for agents):** unify the contract — either let the
   implementations throw `IllegalArgumentException` as documented, or document the
   `IndexOutOfBoundsException`. The javadoc now mentions both exceptions.
+
+## I-16: `LanguageMembership.contains` reads the prefix of the word in reverse order
+
+- **Found:** 2026-11-03, by Claude (glm-5.3), while documenting
+  `owl.automaton.algorithm.LanguageMembership`
+- **Status:** confirmed (throwaway probe, 2026-11-03)
+- **File:** `src/main/java/owl/automaton/algorithm/LanguageMembership.java`
+- **What:** `IndexedAutomaton.edgesImpl` resolves a negative index `i` to the prefix letter
+  `prefix.get(-i - 1)`, and the initial states start at index `-prefix.size()`, so a run of the
+  product consumes the prefix from its last letter to its first. For a word whose prefix has
+  more than one letter, `contains` therefore decides membership of the *reversed*-prefix word.
+- **Evidence:** probe with the deterministic Büchi automaton accepting exactly `a b (c)^ω`:
+  `contains(a b (c)^ω)` returned `false` and `contains(b a (c)^ω)` returned `true`. Words with an
+  empty or one-letter prefix are unaffected.
+- **Suggested fix (for the owner, not for agents):** resolve a negative index to
+  `prefix.get(prefix.size() + i)` (or start the initial indices at `-1` and count down), so that
+  the prefix is read in its natural order. The javadoc now describes the reversed reading.
+
+## I-17: `SccDecomposition.scc` throws NPE for a state in no component, and its documented
+IllegalArgumentException is unreachable
+
+- **Found:** 2026-11-03, by Claude (glm-5.3), while documenting
+  `owl.automaton.algorithm.SccDecomposition`
+- **Status:** confirmed (throwaway probe, 2026-11-03)
+- **File:** `src/main/java/owl/automaton/algorithm/SccDecomposition.java`
+- **What:** the method unboxes `indexMap().get(state)` before `checkArgument(index >= 0)`, so a
+  state that occurs in no component — e.g. a state unreachable from the initial states — triggers
+  a `NullPointerException` at the assignment instead of the documented
+  `IllegalArgumentException`. Since `indexMap()` only ever maps to indices `>= 0`, the
+  `checkArgument` can never fire for any input.
+- **Evidence:** probe over an automaton with states {1, 2} and the edge 1 → 2:
+  `SccDecomposition.of(aut).scc(3)` threw `java.lang.NullPointerException` ("...Map.get(Object)"
+  is null); `scc(1)` returned `[1]`.
+- **Suggested fix (for the owner, not for agents):** mirror `index(state)` and branch on
+  `getOrDefault(state, -1) < 0`, throwing the documented exception (or re-using `index`). The
+  javadoc now documents the `NullPointerException`.
+
+## I-18: `Transition.isValid` decides the acceptance flag by any edge from the base state, not by
+an edge to the recorded target
+
+- **Found:** 2026-11-03, by Claude (glm-5.3), while documenting
+  `owl.automaton.algorithm.simulations.Transition`
+- **Status:** confirmed (throwaway probe, 2026-11-03)
+- **File:** `src/main/java/owl/automaton/algorithm/simulations/Transition.java`
+- **What:** the method checks that the recorded target is a successor of the base state under the
+  recorded valuation, but then compares the recorded flag with the existence of an accepting
+  edge from the base state under that valuation — `anyMatch` over *all* edges, unfiltered by
+  target. When the base state has both an accepting and a non-accepting edge under the same
+  valuation, every transition under that valuation is classified by the accepting one, and a
+  transition that exists exactly as recorded is reported invalid (and vice versa). The documented
+  contract — an edge from the base state to *this target* whose acceptance coincides with the
+  flag — is not what is computed.
+- **Evidence:** probe over the Büchi automaton with edges `1 -{a}-> 2` (accepting) and `1 -{a}-> 3`
+  (not accepting): `Transition(a, 3, false).isValid(1)` returned `false` although the non-accepting
+  edge 1 → 3 exists, and `Transition(a, 3, true).isValid(1)` returned `true` although no accepting
+  edge to 3 exists. (`isValid` is reachable from `LookaheadSimulationState.isValid`, used as a
+  sanity check in `TransitionTest`; the games of this package never call it.)
+- **Suggested fix (for the owner, not for agents):** filter the edge stream by
+  `e.successor().equals(target())` before testing `isAcceptingEdge`. The javadoc now describes the
+  target-agnostic check.
+
+## I-19: `ForwardDirectLookaheadSimulation` never uses its `knownPairs` argument
+
+- **Found:** 2026-11-03, by Claude (glm-5.3), while documenting
+  `owl.automaton.algorithm.simulations.ForwardDirectLookaheadSimulation`
+- **Status:** open (code reading; the field is assigned in the constructor and read nowhere)
+- **File:** `src/main/java/owl/automaton/algorithm/simulations/
+  ForwardDirectLookaheadSimulation.java`
+- **What:** unlike the other game descriptions of this package, which short-circuit a state whose
+  pair is in `knownPairs` to a winning self-loop, this class stores the set in the
+  `knownPairs` field but `edges` never consults it. The constructor documented that the known
+  pairs are "made winning without being played", which they are not. The relation computed by
+  `BuchiSimulation.lookaheadSimulate` is still sound — what is missing is the in-game shortcut, so
+  a play that reaches a pair already known to be similar must still be played out instead of
+  ending there.
+- **Evidence:** read of `ForwardDirectLookaheadSimulation.java`: the only occurrence of
+  `knownPairs` besides the field declaration and assignment is the field itself; `grep -rn
+  "knownPairs" ForwardDirectLookaheadSimulation.java` finds lines 48 and 81 only.
+- **Suggested fix (for the owner, not for agents):** mirror the shortcut of
+  `ForwardDirectSimulation.edges` — in a state of Spoiler whose recorded sequence is empty, loop
+  with an even color when `(odd, even)` is in `knownPairs`. The javadoc now states that the set is
+  retained but never made winning.
