@@ -26,6 +26,48 @@ Commit the claim/summary entries together with the work they describe.
 ## 2026-11-03 — Claude (glm-5.3) — unit 7
 
 **Claim:** unit 7 (`owl.ltl` — `Formula`, operators, factories, 23 files)
+**Status:** done
+**Commits:** 0e71556e Improve the javadoc of the LTL formula and operator classes (unit 7)
+
+All three phases done. Every documented claim of the unit was re-read against the implementation
+(the `EquivalenceClass` interface was checked against `JBddEquivalenceClassFactory`, the
+pure-eventual/universal claims against `SyntacticSimplifier` in unit 8's package, read-only). No
+code defects found, so no new `ISSUES.md` entries. The worst doc bug was `WOperator`'s satisfaction
+condition: "every suffix that does not satisfy psi satisfies phi" is wrong whenever psi releases the
+obligation and later fails again (W(phi,psi) with psi true only at position 0 holds although phi
+fails later); the doc now states the fixpoint semantics. Two claims were confirmed false with a
+throwaway probe and are now corrected: `Formula.unfold` is *not* "saturated" —
+unfold(unfold(p0 U p1)) grows the formula, and only the class-level unfold of `EquivalenceClass` is
+idempotent — and the `Conjunction`/`Disjunction` varargs constructors do not "deduplicate":
+`Set.of` rejects duplicate operands with `IllegalArgumentException` while the collection
+constructors silently deduplicate (the asymmetry is now stated on both constructors). The
+`isPureEventual`/`isPureUniversal` docs had the inductive definition wrong (constants are both,
+negations and biconditionals are neither, X propagates) and the simplifier usage swapped (the
+simplifier collapses `F` over an eventual operand and `G` over a universal one). Other corrections:
+`SyntacticFragment.FGMU` excluded "both release operators" while including the strong release `M`;
+the sigma-2/pi-2 glosses ("Boolean combinations of sigma-1 under a leading F") contradict the
+classifier and were replaced by the classify rule with probed examples; `isGfCoSafety`/`isFgSafety`
+require the *inner* formula (`F phi`/`G phi`) to be co-safety/safety, not `phi`; `EquivalenceClass`
+did not document that `encode` only converts AP_SEPARATE to AP_COMBINED and throws otherwise.
+Phase 3 added compiling usage examples to `Formula`, `LabelledFormula`, and `EquivalenceClass`
+(probe verified both compilation and the commented outputs). The full gate including
+`Xdoclint:all,-missing` plus `reflow.py --dry`, `emptytags.py`, `blockcheck.py`, `spellown.py` is
+green. No STYLE.md amendment was needed.
+
+Notes for the owner (not filed in `ISSUES.md` because no documented behaviour is wrong): the
+varargs-vs-collection constructor asymmetry of `Conjunction`/`Disjunction` is a deliberate-looking
+fail-fast but is surprising; `MOperator.of` compares `rightOperand == BooleanConstant.TRUE` by
+reference (works, since the constants are singletons, and is annotated accordingly); the method
+names `SyntacticFragments.isCoSafetySafety`/`isSafetyCoSafety` suggest a co-safety/safety
+combination but simply test the sigma-2/pi-2 classes. Unit 8 (`owl.ltl.rewriter`, 13 files) is next;
+while reading `SyntacticSimplifier` I did not edit it, but its `visit(MOperator)`/`visit(ROperator)`
+rules looked sound at first glance.
+
+---
+
+## 2026-11-03 — Claude (glm-5.3) — unit 7
+
+**Claim:** unit 7 (`owl.ltl` — `Formula`, operators, factories, 23 files)
 **Status:** in progress
 
 Starting accuracy/consistency/readability improvement of unit 7, phases 1–3.

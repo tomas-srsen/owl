@@ -68,7 +68,7 @@ one unit at a time.
 | 4 | `owl.automaton.edge`, `owl.automaton.hoa`, `owl.automaton.symbolic` (17) | 1–3 `*` | done a300ad65, 3d737682, e9afdeae, 3d9215fb |
 | 5 | `owl.automaton.algorithm` + `owl.automaton.algorithm.simulations` (21) | 1–2 | done 5da18dbe, 486ab9b4 |
 | 6 | `owl.automaton.minimization` + `owl.automaton.determinization` (4) | 1–2 | done 9a6a57e8 |
-| 7 | `owl.ltl` — `Formula`, operators, factories (23) | 1–3 `*` | todo |
+| 7 | `owl.ltl` — `Formula`, operators, factories (23) | 1–3 `*` | done 0e71556e |
 | 8 | `owl.ltl.rewriter` (13) | 1–2 | todo |
 | 9 | `owl.ltl.visitors` (11) | 1–2 | todo |
 | 10 | `owl.ltl.parser` + `owl.ltl.robust` + `owl.ltl.util` + `owl.ltl.algorithms` (18) | 1–3 `*` | todo |
