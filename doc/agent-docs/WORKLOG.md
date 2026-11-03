@@ -26,6 +26,47 @@ Commit the claim/summary entries together with the work they describe.
 ## 2026-11-03 — Claude (glm-5.3) — unit 6
 
 **Claim:** unit 6 (`owl.automaton.minimization` + `owl.automaton.determinization`, 4 files)
+**Status:** done
+**Commits:** 9a6a57e8 Improve the javadoc of the minimization and determinization classes (unit 6)
+
+Phases 1 and 2 done (the unit carries no phase-3 asterisk). Every documented claim was re-read
+against the implementation. No code defects found, so no new `ISSUES.md` entries. The worst doc
+bug was in `Determinization.determinizeCoBuchiAcceptance` and `BreakpointState`: the tracked
+subset keeps the runs that do **not** cross an edge carrying color 0 — the rejecting color under
+`Fin(0)` — but the docs said "has not crossed an accepting edge" (reading color-0 edges as
+"accepting" because they are the acceptance-set edges); all such spots now say "an edge carrying
+the rejecting color {@code 0}", the undocumented reset of the subset (to all successors, and to
+all initial states initially) is now stated, and the vague "last marking" became "last reset".
+The `determinization` package-info claimed the construction runs "as the first step of the
+determinization pipeline in owl.translations.nbadet" — false, `nbadet` has its own determinization
+and never touches this class; the real users are the containment checks of
+`LanguageContainment.containsCoBuchi`/`containsAll` and `NBA2LDBA.applyLDBA`
+(`determinizeAllAcceptance` for inputs with trivial acceptance), and the package-info now says
+so. `GfgCoBuchiMinimization`'s summary claimed normalization makes "only the edges leaving a safe
+component carry the rejecting colour" — normalization *adds* color 0 to every edge crossing
+between components but keeps already-rejecting intra-component edges, and centralization prefers
+non-rejecting edges and redirects the rejecting ones plus the initial state into a frontier of
+maximal safe components; the paragraph now describes that. British spellings ("colour",
+"behaviour") and "nondeterministic" were aligned with STYLE.md. The ICALP_19_2 attribution
+(AK19, Abu Radi and Kupferman, "Minimizing GFG Transition-Based Automata") was verified against
+`owl.Bibliography` and matches the `gfg-minimisation` CLI command's own description. The full
+gate including `Xdoclint:all,-missing` plus `reflow.py --dry`, `emptytags.py`, `blockcheck.py`,
+`spellown.py` is green.
+
+Note for the unit-13 agent (not filed in `ISSUES.md` because it is a doc bug in that unit's
+files, which I may not edit per R7): `owl/translations/nba2ldba/package-info.java` claims the
+automaton "is determinized by the breakpoint construction of
+`owl.automaton.determinization.Determinization`, yielding a co-Büchi automaton" — `NBA2LDBA`
+actually uses `determinizeAllAcceptance` (the subset construction, for inputs with trivial
+acceptance) and its own `BreakpointAutomaton` for the general case; neither call yields a
+co-Büchi automaton. The unit-13 doc should be corrected when that package is claimed. Unit 7
+(`owl.ltl` — `Formula`, operators, factories, 23 files) is next.
+
+---
+
+## 2026-11-03 — Claude (glm-5.3) — unit 6
+
+**Claim:** unit 6 (`owl.automaton.minimization` + `owl.automaton.determinization`, 4 files)
 **Status:** in progress
 
 Starting accuracy/consistency/readability improvement of unit 6, phases 1–2.
