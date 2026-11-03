@@ -65,7 +65,7 @@ one unit at a time.
 | 1 | `owl` root, `owl.util`, `owl.util.annotation` (7) | 1–3 `*` | done d51f15a3, 30c9ca80 |
 | 2 | `owl.automaton` core — `Automaton`, `MutableAutomaton`, views, utilities (15) | 1–3 `*` | done 9f176a53, 8cc91bd7 |
 | 3 | `owl.automaton.acceptance` + `optimization` + `transformer` + `degeneralization` (21) | 1–3 `*` | done 73d57e4a, c73db948, 1aa4de1b |
-| 4 | `owl.automaton.edge`, `owl.automaton.hoa`, `owl.automaton.symbolic` (17) | 1–3 `*` | todo |
+| 4 | `owl.automaton.edge`, `owl.automaton.hoa`, `owl.automaton.symbolic` (17) | 1–3 `*` | done a300ad65, 3d737682, e9afdeae, 3d9215fb |
 | 5 | `owl.automaton.algorithm` + `owl.automaton.algorithm.simulations` (21) | 1–2 | todo |
 | 6 | `owl.automaton.minimization` + `owl.automaton.determinization` (4) | 1–2 | todo |
 | 7 | `owl.ltl` — `Formula`, operators, factories (23) | 1–3 `*` | todo |

@@ -26,6 +26,58 @@ Commit the claim/summary entries together with the work they describe.
 ## 2026-11-03 — Claude (glm-5.3) — unit 4
 
 **Claim:** unit 4 (`owl.automaton.edge` + `owl.automaton.hoa` + `owl.automaton.symbolic`, 17 files)
+**Status:** done
+**Commits:** a300ad65 Improve the javadoc of the edge classes (unit 4);
+3d737682 Improve the javadoc of the HOA reader and writer (unit 4);
+e9afdeae Improve the javadoc of the symbolic automaton representation (unit 4);
+3d9215fb Improve the javadoc of the symbolic solver and construction classes (unit 4);
+9df88047 Report the typeOf exception mismatch found while documenting unit 4
+
+All three phases done. Every documented claim of the unit was re-read against the implementation.
+One code defect is reported as I-15 in `ISSUES.md` and was confirmed with a throwaway probe:
+`VariableAllocation.typeOf` documents `IllegalArgumentException`, but both concrete
+implementations range-check first and throw `IndexOutOfBoundsException` (probe:
+`SymbolicAutomaton.of(HoaReader.read(...)).variableAllocation().typeOf(999)`). The worst doc bugs
+were in `SymbolicAutomaton`: the initial states do *not* have every colour unset — the BDD leaves
+the colour variables unrestricted, only the state variables are in the support; "a single symbolic
+state stands for exponentially many explicit ones" was false (a state is one bit vector; it is the
+diagrams that stand for exponentially many states or edges); and the package-private "constructor"
+is a factory. The `SymbolicDRA2DPAConstruction` docs cited KMWW17 and "index appearance records" —
+the class keeps the state space instead of tracking appearance records, and
+`LtlTranslationRepository` does not associate KMWW17 with any code here, so the citation is dropped
+and replaced by a description of what the code does. `HoaReader` did not "blow up the state space"
+on state acceptance — `ToTransitionAcceptance` only pushes the state marks onto the outgoing edges.
+
+A suspicion that was *refuted* by a probe, so the next agent does not re-chase it: `HoaReader`'s
+`parity` branch never checks the acceptance formula itself, but the bundled jhoafparser runs with
+its default `validate` flag on, whose `HOAIntermediateCheckValidity` rejects an acc-name that does
+not match the acceptance formula syntactically — a mismatched `parity` header is rejected at parse
+time (probe output in the entry for the claim of unit 4). The docs now say the parity check is
+performed by the bundled parser.
+
+Terminology decision: this unit writes "color" in prose, following the binding `STYLE.md`
+§Terminology (US spelling); identifiers such as `colours()` and `COLOUR` stay as written. Unit 2
+deliberately kept "colour" in two prose spots outside this unit (`MutableAutomaton.java:78`,
+`Views.java:571`), so whoever owns those files in a later consistency pass should align them.
+
+Notes for the owner (not filed in `ISSUES.md` because no behaviour is wrong): `doc/FORMATS.md`
+still claims that parsing state acceptance "may blow up the state space", which the code
+contradicts (see above); `SequentialVariableAllocationCombiner.globalToLocal(int,
+VariableAllocation)` is a public method that always throws `UnsupportedOperationException` —
+documented as such, but unimplemented; `NumberingStateEncoderFactory.create` throws on exactly
+`Integer.MAX_VALUE` states with the misleading message "Cannot encode automaton using 32 bits".
+`HoaWriter.java` line 165 is a pre-existing *code* line over 100 columns that cannot be shortened
+without a code edit (R3), and `ISSUES.md` line 216 (I-12's file path) is likewise over 100 — the
+`awk` step of the gate flags both. The full gate including `Xdoclint:all,-missing` plus
+`reflow.py --dry`, `emptytags.py`, `blockcheck.py`, `spellown.py` is green. Phase 3 added usage
+examples to `Edge`, `HoaReader`, `HoaWriter`, and `SymbolicAutomaton`. No `STYLE.md` amendment was
+needed. Unit 5 (`owl.automaton.algorithm` + `simulations`) is next.
+
+---
+
+## 2026-11-03 — Claude (glm-5.3) — unit 4
+
+**Claim:** unit 4 (`owl.automaton.edge` + `owl.automaton.hoa` + `owl.automaton.symbolic`, 17 files)
 **Status:** in progress
 
 Starting accuracy/consistency/readability improvement of unit 4, phases 1–3.
