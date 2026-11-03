@@ -87,7 +87,7 @@ public class SimulationStates {
 
     /**
      * Tests whether the recorded moves form a run of the given automaton starting in the state of
-     * Spoiler.
+     * Spoiler, where each move is classified by {@link Transition#isValid}.
      *
      * @param aut
      *     the automaton to check the moves against
@@ -120,7 +120,8 @@ public class SimulationStates {
    * It contains a pebble controlled by Spoiler, a multipebble (i.e. a collection of pebbles)
    * controlled by Duplicator as well as a valuation chosen by Spoiler.
    *
-   * @param <S> Type of state for the underlying automaton.
+   * @param <S>
+   *     the type of state of the underlying automaton
    */
   @AutoValue
   public abstract static class MultipebbleSimulationState<S>

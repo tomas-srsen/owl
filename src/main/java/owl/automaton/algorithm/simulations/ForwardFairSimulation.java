@@ -37,10 +37,10 @@ import owl.collections.Pair;
  * crossing accepting edges of the left automaton unless the pebbles of Duplicator have crossed
  * accepting edges of the right one since their last reset.
  *
- * <p>The parity of a move of Spoiler is good for Duplicator when her multipebble is entirely
- * flagged, in which case the flags are reset, and is otherwise determined by whether the traversed
- * edge of the left automaton is accepting. The resulting game is a max-even parity condition over
- * three colors.
+ * <p>The parity of a move of Spoiler is good for Duplicator when the multipebble of Duplicator is
+ * entirely flagged, in which case the flags are reset, and is otherwise determined by whether the
+ * traversed edge of the left automaton is accepting. The resulting game is a max-even parity
+ * condition over three colors.
  */
 public class ForwardFairSimulation<S>
   implements SimulationType<S, SimulationStates.MultipebbleSimulationState<S>> {

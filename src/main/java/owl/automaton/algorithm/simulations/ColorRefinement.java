@@ -37,14 +37,15 @@ import owl.collections.BitSet2;
 import owl.collections.Pair;
 
 /**
- * Computes the direct simulation relation of a Büchi automaton by refining a coloring of its states
- * until a fixed point is reached.
+ * Computes the direct simulation relation of a Büchi automaton by refining a coloring of its
+ * states until a fixed point is reached.
  *
- * <p>The implementation follows the algorithm {@code StrongFairSimulationReduction} presented in
- * <i>Optimizing Büchi Automata</i> by Etessami and Holzmann in 2000. States start out colored by
- * the valuations under which they can take an accepting transition, and are recolored in every
- * round by the maximal neighborhood of their successors, where a neighborhood is the set of
- * neighbor types that none of the other types of the state dominates.
+ * <p>The construction follows the simulation-reduction technique of <i>Optimizing Büchi
+ * Automata</i> by Etessami and Holzmann (2000). States start out colored by the pair of the
+ * valuations under which they can take some transition and the valuations under which they can
+ * take an accepting one, and are recolored in every round by their previous color together with
+ * the maximal neighborhood of their outgoing transitions, where a neighborhood consists of the
+ * neighbor types that no other one of them dominates.
  */
 public class ColorRefinement<S> {
   final Automaton<S, BuchiAcceptance> aut;
@@ -215,13 +216,15 @@ public class ColorRefinement<S> {
 
 
   /**
-   * Computes the color refinement (i.e. direct simulation relation) for a given automaton. Based
-   * on the algorithm "StrongFairSimulationReduction" presented in "Optimizing Büchi Automata" by
-   * Etessami and Holzmann in 2000.
+   * Computes the color refinement, i.e. the direct simulation relation, of the given automaton,
+   * following the simulation-reduction technique of <i>Optimizing Büchi Automata</i> by Etessami
+   * and Holzmann (2000).
    *
-   * @param automaton The automaton to compute the refinement for.
-   * @param <S> The type of state in the automaton.
-   * @return A set of direct-similar pairs of states.
+   * @param automaton
+   *     the automaton to compute the refinement for
+   * @param <S>
+   *     the type of state in the automaton
+   * @return the set of pairs of directly similar states
    */
   public static <S> Set<Pair<S, S>> of(Automaton<S, ? extends BuchiAcceptance> automaton) {
     return new ColorRefinement<>(automaton).refine();
@@ -281,13 +284,15 @@ public class ColorRefinement<S> {
     }
 
     /**
-     * Tests whether the neighbor type dominates another one, which holds if the other color is
-     * subsumed wrt. the ordering and the valuations indicate that whenever the other transition
-     * can be taken, this transition can also be taken.
+     * Tests whether this neighbor type dominates another one, which holds if the color of the other
+     * type is subsumed with regard to the ordering, both transitions are taken under the same
+     * valuation, and the other transition being accepting implies that this one is as well.
      *
-     * @param other The other neighbor type.
-     * @param ord Ordering to compare against.
-     * @return true if and only if this neighborhood dominates the other.
+     * @param other
+     *     the other neighbor type
+     * @param ord
+     *     the ordering to compare against
+     * @return true if and only if this neighbor type dominates the other
      */
     public boolean dominates(
       NeighborType other,
@@ -315,8 +320,9 @@ public class ColorRefinement<S> {
   }
 
   /**
-   * Represents the neighborhood of a state. A neighborhood consists of all NeighborTypes that are
-   * maximal with regard to the ordering computed in the previous iteration.
+   * Represents the neighborhood of a state: the neighbor types that are maximal with regard to the
+   * ordering computed in the previous iteration, together with the valuations under which the
+   * state can move.
    */
   @AutoValue
   public abstract static class Neighborhood {
@@ -350,8 +356,14 @@ public class ColorRefinement<S> {
     /**
      * Compares a neighborhood to another such that they can be sorted.
      *
-     * @param other The neighborhood to compare against.
-     * @return 0 if they are equal, -1 if the other is larger, 1 otherwise.
+     * <p>Neighborhoods are compared by the number of their types and, when these agree, by the
+     * sorted sequences of the colors occurring in them, so two neighborhoods compare as {@code 0}
+     * whenever these agree.
+     *
+     * @param other
+     *     the neighborhood to compare against
+     * @return a negative number if this neighborhood has fewer types than the other, a positive
+     *     number if it has more, and otherwise the comparison of the sorted color sequences
      */
     public int compareTo(Neighborhood other) {
       if (equals(other)) {
@@ -381,15 +393,20 @@ public class ColorRefinement<S> {
     }
 
     /**
-     * Constructs a neighborhood for a given state under a previously computed coloring and ordering
-     * consisting of only maximal NeighborTypes.
+     * Constructs the neighborhood of a given state under a previously computed coloring and
+     * ordering, consisting of only maximal neighbor types.
      *
-     * @param aut The underlying automaton.
-     * @param state The state to compute the maximal Neighborhood for.
-     * @param ord Ordering with regard to which maximality is tested.
-     * @param col The coloring associated with the Ordering.
-     * @param <S> Type of state of the automaton.
-     * @return A maximal neighborhood where no type is dominated by another.
+     * @param aut
+     *     the underlying automaton
+     * @param state
+     *     the state to compute the maximal neighborhood for
+     * @param ord
+     *     the ordering with regard to which maximality is tested
+     * @param col
+     *     the coloring associated with the ordering
+     * @param <S>
+     *     the type of state of the automaton
+     * @return a maximal neighborhood in which no type is dominated by another
      */
     public static <S> Neighborhood maximal(
       Automaton<S, BuchiAcceptance> aut,
@@ -428,11 +445,14 @@ public class ColorRefinement<S> {
 
     /**
      * Tests whether the neighborhood dominates another, which holds if each neighbor type in the
-     * other neighborhood is dominated by one in this neighborhood.
+     * other neighborhood is dominated by one in this neighborhood, and every valuation under which
+     * the other state can move is available to this state as well.
      *
-     * @param ord The order to compare against.
-     * @param other The other neighborhood that is dominated.
-     * @return True if and only if this neighborhood dominates the other.
+     * @param ord
+     *     the order to compare against
+     * @param other
+     *     the other neighborhood, which is dominated
+     * @return true if and only if this neighborhood dominates the other
      */
     public boolean dominates(
       Ordering ord,
@@ -457,7 +477,8 @@ public class ColorRefinement<S> {
   /**
    * Represents a coloring of the state set of a Büchi automaton.
    *
-   * @param <S> Type of state of the underlying automaton.
+   * @param <S>
+   *     the type of state of the underlying automaton
    */
   private static class Coloring<S> {
     private final Map<S, Integer> col;
@@ -469,7 +490,7 @@ public class ColorRefinement<S> {
     /**
      * Computes the image of the coloring.
      *
-     * @return The set of used colors.
+     * @return the set of used colors
      */
     public Collection<Integer> values() {
       return col.values();
@@ -504,8 +525,10 @@ public class ColorRefinement<S> {
     /**
      * Colors a state.
      *
-     * @param state State to be colored.
-     * @param color Color that shall be assigned to the state.
+     * @param state
+     *     the state to be colored
+     * @param color
+     *     the color that shall be assigned to the state
      */
     public void set(S state, Integer color) {
       col.put(state, color);
@@ -514,8 +537,9 @@ public class ColorRefinement<S> {
     /**
      * Obtains the color of a given state.
      *
-     * @param state The state for which the color should be extracted.
-     * @return The color assigned to the state.
+     * @param state
+     *     the state for which the color should be extracted
+     * @return the color assigned to the state
      */
     public Integer get(S state) {
       assert col.containsKey(state);
@@ -533,8 +557,8 @@ public class ColorRefinement<S> {
   }
 
   /**
-   * Represents a partial order on a coloring. Internally represented as a map from color to a set
-   * of color that are larger wrt to the ordering, i.e. colors dominating it.
+   * Represents a partial order on a coloring. Internally represented as a map from a color to the
+   * set of colors that are larger with regard to the ordering, i.e. the colors dominating it.
    */
   private static class Ordering {
     private final Map<Integer, Set<Integer>> ord;
@@ -574,10 +598,12 @@ public class ColorRefinement<S> {
     }
 
     /**
-     * Inserts a pair (a, b) into the order where a <= b.
+     * Inserts a pair (a, b) into the order where a &lt;= b.
      *
-     * @param a Subsumed/dominated element.
-     * @param b Subsuming/dominating element.
+     * @param a
+     *     the subsumed, dominated element
+     * @param b
+     *     the subsuming, dominating element
      */
     public void set(Integer a, Integer b) {
       var curr = ord.getOrDefault(a, new HashSet<>());
@@ -588,9 +614,11 @@ public class ColorRefinement<S> {
     /**
      * Tests whether a color is in relation with another color.
      *
-     * @param a First, 'smaller' color.
-     * @param b 'Larger' color.
-     * @return true if and only if a <= b.
+     * @param a
+     *     the first, 'smaller' color
+     * @param b
+     *     the second, 'larger' color
+     * @return true if and only if a &lt;= b
      */
     public boolean leq(Integer a, Integer b) {
       if (a.equals(b)) {

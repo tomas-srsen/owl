@@ -30,10 +30,11 @@ import owl.automaton.acceptance.BuchiAcceptance;
 import owl.bdd.BddSet;
 
 /**
- * Abstraction of a single pebble in a multipebble simulation game. This holds a state on an
- * automaton as well as a flag indicating whether the pebble has seen a final state.
+ * A single pebble in a multipebble simulation game: a state of an automaton together with a flag
+ * recording whether an accepting edge has been traversed since the flag was last reset.
  *
- * @param <S> The type of state for the underlying automaton.
+ * @param <S>
+ *     the type of state of the underlying automaton
  */
 @AutoValue
 public abstract class Pebble<S> {
@@ -47,9 +48,12 @@ public abstract class Pebble<S> {
   /**
    * Computes the set of all possible pebbles for a given state.
    *
-   * @param state A state in an automaton
-   * @param <S>   The type of the state.
-   * @return Set of possible Pebbles on this state, i.e. with flag set to true and set to false.
+   * @param state
+   *     a state in an automaton
+   * @param <S>
+   *     the type of the state
+   * @return the set of the two possible pebbles on this state, i.e. with flag set to true and
+   *     set to false
    */
   public static <S> Set<Pebble<S>> universe(S state) {
     return Set.of(Pebble.of(state, false), Pebble.of(state, true));
@@ -58,9 +62,11 @@ public abstract class Pebble<S> {
   /**
    * Computes the set of all possible pebbles for an automaton.
    *
-   * @param aut Automaton the pebbles should be on.
-   * @param <S> Type of state of the automaton.
-   * @return A set of all possible pebbles on all states with all possible flag values.
+   * @param aut
+   *     the automaton the pebbles should be on
+   * @param <S>
+   *     the type of state of the automaton
+   * @return the set of all possible pebbles on all states with both flag values
    */
   public static <S> Set<Pebble<S>> universe(Automaton<S, BuchiAcceptance> aut) {
     return aut.states()
@@ -84,8 +90,9 @@ public abstract class Pebble<S> {
   /**
    * Sets the flag of a pebble.
    *
-   * @param b Value the flag should be set to.
-   * @return A pebble on the same state with its flag set to the argument.
+   * @param b
+   *     the value the flag should be set to
+   * @return a pebble on the same state with its flag set to the argument
    */
   public Pebble<S> withFlag(boolean b) {
     return Pebble.of(state(), b);
@@ -104,9 +111,11 @@ public abstract class Pebble<S> {
   /**
    * Computes the set of successor pebbles for a set of valuations.
    *
-   * @param aut    Automaton the pebble is placed on.
-   * @param valSet Set of valuations to advance the pebble by.
-   * @return A set of possible successor pebbles for the given valuation set.
+   * @param aut
+   *     the automaton the pebble is placed on
+   * @param valSet
+   *     the set of valuations to advance the pebble by
+   * @return the set of possible successor pebbles for the given valuation set
    */
   public Set<Pebble<S>> successors(Automaton<S, ? extends BuchiAcceptance> aut, BddSet valSet) {
     Set<Pebble<S>> out = new HashSet<>();
@@ -132,11 +141,16 @@ public abstract class Pebble<S> {
   }
 
   /**
-   * Computes set of successor pebbles for a single valuation.
+   * Computes the set of successor pebbles for a single valuation.
    *
-   * @param aut Automaton to advance the pebble in.
-   * @param val Valuation to advance the pebble by.
-   * @return Set of possible successor pebbles.
+   * <p>A successor pebble sits on a successor of the current state, and its flag is set if the
+   * traversed edge is accepting or if the current flag is set.
+   *
+   * @param aut
+   *     the automaton to advance the pebble in
+   * @param val
+   *     the valuation to advance the pebble by
+   * @return the set of possible successor pebbles
    */
   public Set<Pebble<S>> successors(Automaton<S, ? extends BuchiAcceptance> aut, BitSet val) {
     return aut.edges(state(), val)
@@ -157,8 +171,6 @@ public abstract class Pebble<S> {
    * @param val
    *     the valuation to move the pebble back by
    * @return the set of possible predecessor pebbles for the given valuation
-   * @throws java.util.NoSuchElementException
-   *     if a predecessor state has no edge leading to the state of this pebble
    */
   public Set<Pebble<S>> predecessors(Automaton<S, ? extends BuchiAcceptance> aut, BitSet val) {
     return aut.states()

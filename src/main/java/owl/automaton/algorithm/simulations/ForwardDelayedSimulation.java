@@ -35,7 +35,7 @@ import owl.collections.Pair;
  * answer those moves of Spoiler that cross an accepting edge of the left automaton.
  *
  * <p>Spoiler moves a single pebble in the left automaton and picks a valuation, and Duplicator
- * responds by moving all of her pebbles in the right automaton under that valuation. The flag of
+ * responds by moving all pebbles in the right automaton under that valuation. The flag of
  * the pebble of Spoiler records that an accepting edge was seen since the pebbles of Duplicator
  * last all did so, and the resulting game is a max-even parity condition over three colors.
  */

@@ -31,19 +31,26 @@ import owl.automaton.Automaton;
 import owl.automaton.acceptance.BuchiAcceptance;
 
 /**
- * Abstracts multiple pebbles controlled by Duplicator in a multipebble simulation game.
+ * Multiple pebbles controlled by Duplicator in a multipebble simulation game.
  *
- * @param <S> The type of state of the underlying automaton.
+ * <p>Besides the pebbles it currently consists of, a multipebble carries the number of pebbles
+ * Duplicator may control, which fixes the size of its successors.
+ *
+ * @param <S>
+ *     the type of state of the underlying automaton
  */
 @AutoValue
 public abstract class MultiPebble<S> {
   /**
    * Construction method for a multipebble.
    *
-   * @param pebbles     A list of pebbles that forms the multipebble.
-   * @param pebbleCount The maximum allowed number of pebbles.
-   * @param <S>         The type of state of the underlying automaton.
-   * @return Returns a multipebble consisting of the given pebbles with the given limit size.
+   * @param pebbles
+   *     the list of pebbles that forms the multipebble
+   * @param pebbleCount
+   *     the number of pebbles the multipebble and its successors may hold
+   * @param <S>
+   *     the type of state of the underlying automaton
+   * @return a multipebble consisting of the given pebbles with the given limit size
    */
   static <S> MultiPebble<S> of(List<Pebble<S>> pebbles, int pebbleCount) {
     return new AutoValue_MultiPebble<>(pebbleCount, pebbles);
@@ -64,12 +71,16 @@ public abstract class MultiPebble<S> {
   }
 
   /**
-   * Builds all possible multi pebbles for the given input arguments.
+   * Builds all multipebbles of exactly {@code k} pebbles over the given set of states, where a
+   * multipebble may place several of its pebbles on the same state and flag.
    *
-   * @param possibleValues The state space of the underlying automaton.
-   * @param k              The maximum size of each multipebble.
-   * @param <S>            The type of state of the underlying automaton.
-   * @return The set of all possible k-pebbles for the given state space.
+   * @param possibleValues
+   *     the state space of the underlying automaton
+   * @param k
+   *     the number of pebbles of each multipebble
+   * @param <S>
+   *     the type of state of the underlying automaton
+   * @return the set of all possible multipebbles of {@code k} pebbles over the given state space
    */
   public static <S> Set<MultiPebble<S>> universe(Set<S> possibleValues, int k) {
     var pV = possibleValues
@@ -86,13 +97,13 @@ public abstract class MultiPebble<S> {
   }
 
   /**
-   * Builds all multipebbles of at most {@code k} pebbles over the states of the given automaton.
+   * Builds all multipebbles of exactly {@code k} pebbles over the states of the given automaton.
    *
    * @param aut
    *     the automaton the pebbles are placed on
    * @param k
-   *     the maximal number of pebbles per multipebble
-   * @return the set of all multipebbles over the states of the automaton
+   *     the number of pebbles per multipebble
+   * @return the set of all multipebbles of {@code k} pebbles over the states of the automaton
    */
   public static <S> Set<MultiPebble<S>> universe(Automaton<S, BuchiAcceptance> aut, int k) {
     return universe(aut.states(), k);
@@ -109,10 +120,11 @@ public abstract class MultiPebble<S> {
   public abstract List<Pebble<S>> pebbles();
 
   /**
-   * Sets the final flag of all contained subpebbles.
+   * Sets the flag of all contained pebbles.
    *
-   * @param b The value to set all flags to.
-   * @return A multipebble where all subpebbles have flag set to b.
+   * @param b
+   *     the value to set all flags to
+   * @return a multipebble where all pebbles have their flag set to {@code b}
    */
   public MultiPebble<S> setFlag(boolean b) {
     return MultiPebble.of(
@@ -137,7 +149,7 @@ public abstract class MultiPebble<S> {
   /**
    * Computes the 'combined' flag of a multipebble.
    *
-   * @return true if all subpebbles have their flag set to true
+   * @return true if all pebbles have their flag set to true
    */
   public boolean flag() {
     return pebbles()
@@ -148,9 +160,15 @@ public abstract class MultiPebble<S> {
   /**
    * Computes the set of possible successor multipebbles for a given valuation and automaton.
    *
-   * @param aut Automaton to use as basis.
-   * @param val One valuation along which the multipebble should be advanced by.
-   * @return Successor multipebble for the given valuation.
+   * <p>The successors of all pebbles are collected into one set from which the successor
+   * multipebbles are drawn as all tuples of the fixed size, so the pebbles of a successor need not
+   * line up with the pebbles of this multipebble.
+   *
+   * @param aut
+   *     the automaton to use as basis
+   * @param val
+   *     the valuation along which the multipebble should be advanced
+   * @return the successor multipebbles for the given valuation
    */
   public Set<MultiPebble<S>> successors(Automaton<S, ? extends BuchiAcceptance> aut, BitSet val) {
     // first we collect the set of possible successors for each of the contained pebbles
@@ -193,19 +211,20 @@ public abstract class MultiPebble<S> {
   }
 
   /**
-   * Counts how many actual pebbles are contained.
+   * Counts how many pebbles are contained.
    *
-   * @return The actual number of pebbles contained, this is different from size(), which returns
-   *         the maximum size of a multipebble and its successors
+   * @return the number of pebbles contained, which can be smaller than {@link #size()}, the
+   *     number of pebbles of this multipebble and of its successors
    */
   public int count() {
     return pebbles().size();
   }
 
   /**
-   * Utility function that just grabs the only contained state.
+   * Grabs the only contained state.
    *
-   * @return The first state contained, useful for singleton multipebbles.
+   * @return the state of the first of the pebbles, which is the state of all of them exactly if
+   *     this multipebble is a {@link #isSingleton() singleton}
    */
   public S onlyState() {
     return pebbles().iterator().next().state();

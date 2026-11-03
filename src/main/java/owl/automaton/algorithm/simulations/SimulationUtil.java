@@ -45,7 +45,7 @@ public final class SimulationUtil {
    *     the type of the elements of the set
    * @return the set of all non-empty subsets of at most {@code k} elements
    * @throws AssertionError
-   *     if {@code k} is not positive
+   *     if {@code k} is not positive and assertions are enabled
    */
   public static <S> Set<Set<S>> possibleKSets(Set<S> candidates, int k) {
     // ensure that there actually are candidates and that k is positive

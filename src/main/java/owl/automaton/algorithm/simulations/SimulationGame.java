@@ -30,11 +30,16 @@ import owl.bdd.MtBdd;
 import owl.game.Game;
 
 /**
- * Wrapper class that takes a simulationType and constructs the actual game itself based on the
- * state and transition function defined within the concrete simulationType.
+ * A two-player parity game built from a description of a simulation game.
  *
- * @param <S> Type of state in the underlying automata.
- * @param <T> Type of simulation state that is used.
+ * <p>The description, an implementation of {@link SimulationType}, fixes the states, the edges,
+ * and the parity condition; this class exposes them as an automaton that is playable as a {@link
+ * Game} by consulting the description on demand.
+ *
+ * @param <S>
+ *     the type of state in the underlying automata
+ * @param <T>
+ *     the type of simulation state that is used
  */
 public class SimulationGame<S, T extends SimulationState>
     extends AbstractMemoizingAutomaton.EdgeTreeImplementation<T, ParityAcceptance>

@@ -156,12 +156,18 @@ public abstract class Transition<S> {
    * Tests whether this transition is an edge of the given automaton leading from the base state to
    * this target under this valuation and with this acceptance flag.
    *
+   * <p>The acceptance is not decided per edge to the target: the recorded flag is compared with the
+   * existence of an accepting edge from the base state under the recorded valuation, whichever its
+   * target is. If the base state has both an accepting and a non-accepting edge under that
+   * valuation, every transition under it is classified by the accepting one.
+   *
    * @param base
    *     the state the transition starts in
    * @param aut
    *     the automaton to check against
-   * @return true if the automaton has an edge from the base state to the target under the recorded
-   *     valuation whose acceptance coincides with the recorded flag
+   * @return true if the target is reachable from the base state under the recorded valuation and
+   *     the existence of an accepting edge from the base state under that valuation coincides with
+   *     the recorded flag
    */
   public boolean isValid(S base, Automaton<S, BuchiAcceptance> aut) {
     return aut.successors(base, BitSet2.fromInt(valuation())).contains(target())

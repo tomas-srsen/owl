@@ -34,8 +34,9 @@ import owl.collections.Pair;
  * Simulation type for backward direct multipebble simulation games, in which both players move
  * their pebbles backwards along the transition relation.
  *
- * <p>Spoiler loses as soon as her pebble reaches an initial state while none of the pebbles of
- * Duplicator sits on one, which is what turns a backwards play into a condition on infinite runs.
+ * <p>Duplicator loses as soon as the pebble of Spoiler reaches an initial state of the left
+ * automaton while none of the pebbles of Duplicator sits on an initial state of the right one,
+ * which anchors a backwards play at the beginnings of the runs reaching the two initial states.
  * The predecessors of both players are taken in the left automaton, and the resulting game is a
  * max-even parity condition over two colors.
  */

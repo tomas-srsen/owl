@@ -18,14 +18,18 @@
  */
 
 /**
- * Contains simulation and bisimulation relations for omega-automata.
+ * Contains simulation relations for omega-automata.
  *
  * <p>The relations differ in the direction the game is played in and in how much of the acceptance
  * condition it takes into account: forward and backward direct simulation, forward delayed and
- * forward direct lookahead simulation, and Büchi and fair simulation. Each is computed as a game
- * over pairs of states, represented by {@link
- * owl.automaton.algorithm.simulations.SimulationStates}, and yields a relation that implies
- * language inclusion.
+ * forward direct lookahead simulation, and fair simulation, all for Büchi automata. Most of them
+ * are computed as a game over pairs of states, described by implementations of {@link
+ * owl.automaton.algorithm.simulations.SimulationType} and turned into a parity game by {@link
+ * owl.automaton.algorithm.simulations.SimulationGame}; the direct simulation can instead be
+ * obtained from a plain coloring of the states by {@link
+ * owl.automaton.algorithm.simulations.ColorRefinement}. Every relation implies language inclusion.
+ * {@link owl.automaton.algorithm.simulations.BuchiSimulation} drives the computation and reduces
+ * an automaton by the equivalence a relation induces.
  */
 @EverythingIsNonnullByDefault
 package owl.automaton.algorithm.simulations;

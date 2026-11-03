@@ -33,9 +33,17 @@ import owl.collections.BitSet2;
 import owl.collections.Pair;
 
 /**
- * Simulation type for forward-direct multipebble simulation games.
+ * Simulation type for forward direct multipebble simulation games, in which Duplicator loses as
+ * soon as Spoiler crosses an accepting edge of the left automaton while not all pebbles of
+ * Duplicator have crossed an accepting edge of the right one since their last reset.
  *
- * @param <S> The type of state of the underlying automaton.
+ * <p>Spoiler moves the pebble in the left automaton and picks a valuation, and Duplicator responds
+ * by moving a multipebble in the right automaton under that valuation. A pair of states that is
+ * already known to be similar is made winning for Duplicator without being played, and the
+ * resulting game is a max-even parity condition over two colors.
+ *
+ * @param <S>
+ *     the type of state of the underlying automaton
  */
 public class ForwardDirectSimulation<S>
   implements SimulationType<S, SimulationStates.MultipebbleSimulationState<S>> {
@@ -51,12 +59,19 @@ public class ForwardDirectSimulation<S>
   /**
    * Constructs a simulation game for two given automata and two states.
    *
-   * @param leftAutomaton First input automaton.
-   * @param rightAutomaton Second input automaton.
-   * @param left First input state.
-   * @param right Second input state.
-   * @param pebbleCount The number of pebbles Duplicator can control.
-   * @param known The set of state-state pairs already known to be similar.
+   * @param leftAutomaton
+   *     the automaton Spoiler moves in
+   * @param rightAutomaton
+   *     the automaton Duplicator moves in
+   * @param left
+   *     the initial state of Spoiler
+   * @param right
+   *     the initial state of Duplicator
+   * @param pebbleCount
+   *     the maximal number of pebbles Duplicator may control
+   * @param known
+   *     the pairs of states already known to be similar, which are made winning without being
+   *     played
    */
   public ForwardDirectSimulation(
     Automaton<S, ? extends BuchiAcceptance> leftAutomaton,

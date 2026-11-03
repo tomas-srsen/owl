@@ -82,9 +82,11 @@ public final class BuchiSimulation {
   /**
    * Computes the transitive closure of a given preorder.
    *
-   * @param relation The input preorder
-   * @param <S>      The type of element in the relation
-   * @return The transitive closure.
+   * @param relation
+   *     the input preorder
+   * @param <S>
+   *     the type of the elements of the relation
+   * @return the transitive closure
    */
   private static <S> Set<Pair<S, S>> makeTransitive(Set<Pair<S, S>> relation) {
     Set<Pair<S, S>> out = new HashSet<>(relation);
@@ -297,8 +299,8 @@ public final class BuchiSimulation {
     DELAYED_SIMULATION,
 
     /**
-     * The forward fair simulation, which cannot reduce an automaton because no quotient of one can
-     * be built from it.
+     * The forward fair simulation, for which no quotient automaton can be built, so {@link
+     * #compute} rejects it.
      */
     FAIR_SIMULATION,
 
@@ -440,10 +442,13 @@ public final class BuchiSimulation {
   }
 
   /**
-   * Checks if a given automaton is trivial, i.e. it has no states at all.
+   * Checks if a given automaton is trivial, i.e. it has no initial states or none of its initial
+   * states has an outgoing edge.
    *
-   * @param aut Input automaton to be checked
-   * @param <S> The type of state of the input automaton
+   * @param aut
+   *     the input automaton to be checked
+   * @param <S>
+   *     the type of state of the input automaton
    * @return true if and only if the automaton is trivial
    */
   private static <S> boolean automatonTrivial(
@@ -461,10 +466,13 @@ public final class BuchiSimulation {
    * Computes the backward direct multipebble simulation relation of two automata, using {@link
    * BackwardDirectSimulation} as the game description.
    *
+   * <p>Both players move in the left automaton; the right automaton contributes the initial states
+   * that qualify the pebbles of Duplicator.
+   *
    * @param left
-   *     the automaton Spoiler moves in
+   *     the automaton both players move in
    * @param right
-   *     the automaton Duplicator moves in
+   *     the automaton whose initial states qualify the pebbles of Duplicator
    * @param pebbleCount
    *     the maximal number of pebbles Duplicator may control
    * @return the set of pairs of states related by backward direct simulation
