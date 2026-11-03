@@ -40,14 +40,22 @@ import owl.thirdparty.jhoafparser.owl.extensions.HOAConsumerPrintFixed;
 import owl.util.OwlVersion;
 
 /**
- * Serializes an automaton into the HOA format using the bundled jhoafparser serializer.
+ * Serializes an automaton into the HOA format by reporting it to a jhoafparser {@link HOAConsumer}.
  *
  * <p>The writer declares a version-one automaton, names the producing tool and its version, and
  * writes the states in the order a work-list traversal from the initial states reaches them, so
  * that initial states come first and an on-the-fly automaton is explored rather than enumerated.
- * Every automaton is written with transition acceptance and without universal branching; the
- * properties {@code deterministic}, {@code unambiguous}, and {@code complete} are added when the
- * automaton has them, and a state label is written only when state labels are requested.
+ * Every automaton is written with transition acceptance, its acceptance condition in negation
+ * normal form, and without universal branching; the properties {@code deterministic} and {@code
+ * unambiguous} are added together when the automaton is deterministic and has at least one initial
+ * state - the serializer rejects a deterministic automaton without initial states - and {@code
+ * complete} is added when the automaton is complete. A state label is written only when state
+ * labels are requested.
+ *
+ * <p>Writing an automaton to a string:
+ * <pre>{@code
+ * String hoa = HoaWriter.toString(automaton);
+ * }</pre>
  */
 public final class HoaWriter {
 

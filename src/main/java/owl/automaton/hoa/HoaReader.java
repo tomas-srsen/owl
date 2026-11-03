@@ -71,18 +71,24 @@ import owl.thirdparty.jhoafparser.transformations.ToTransitionAcceptance;
  * Reads automata in the HOA format into an {@link owl.automaton.Automaton} whose states are the
  * state identifiers of the file.
  *
- * <p>The parsing itself is done by the bundled jhoafparser library, which accepts the automata
- * produced by the tools participating in the format's competition. Alternating automata and
+ * <p>The parsing itself is done by the bundled jhoafparser library. Alternating automata and
  * universal initial states are rejected, implicit edges are turned into explicit ones, and the
- * acceptance of the file is always read as transition acceptance, which may blow up the state space
- * of an automaton given with state acceptance.
+ * acceptance marks of a state given with state acceptance are pushed onto its outgoing edges, so
+ * that every automaton is read with transition acceptance.
  *
  * <p>The acceptance names {@code all}, {@code buchi}, {@code co-buchi}, {@code generalized-buchi},
  * {@code generalized-co-buchi}, {@code parity}, {@code rabin}, and {@code generalized-rabin} are
- * mapped onto the corresponding acceptance class after checking them against the acceptance
- * formula; any other name, in particular {@code streett}, yields a generic Emerson-Lei condition.
- * Aliases in the edge labels are resolved into atomic propositions, and the propositions of the
- * file can be remapped onto a predefined list.
+ * matched case-insensitively and mapped onto the corresponding acceptance class after checking
+ * them against the acceptance formula - the check of the {@code parity} parameters is performed by
+ * the bundled parser, the other names are verified against the parsed formula itself. Any other
+ * name, in particular {@code streett}, yields a generic Emerson-Lei condition. Aliases in the edge
+ * labels are resolved into atomic propositions, and the propositions of the file can be remapped
+ * onto a predefined list.
+ *
+ * <p>Reading the automaton of a HOA string:
+ * <pre>{@code
+ * Automaton<Integer, ?> automaton = HoaReader.read(hoaText);
+ * }</pre>
  */
 public final class HoaReader {
 

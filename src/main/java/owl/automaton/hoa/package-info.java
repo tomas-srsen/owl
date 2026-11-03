@@ -18,12 +18,12 @@
  */
 
 /**
- * Contains the reader and the writer for the HOA format, the exchange format for omega-automata and
- * omega-words used by the Hardware Model Checking Competition.
+ * Contains the reader and the writer for the Hanoi Omega-Automaton (HOA) format, the exchange
+ * format for omega-automata.
  *
- * <p>{@link owl.automaton.hoa.HoaReader} is built on the bundled jhoafparser library and accepts
- * the automata produced by the tools participating in the format's competition. {@link
- * owl.automaton.hoa.HoaWriter} produces a subset of the format that these tools understand.
+ * <p>{@link owl.automaton.hoa.HoaReader} is built on the bundled jhoafparser library and reads most
+ * of the format, except for alternation. {@link owl.automaton.hoa.HoaWriter} serializes an
+ * automaton with explicit labels and transition acceptance.
  */
 @EverythingIsNonnullByDefault
 package owl.automaton.hoa;
