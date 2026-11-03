@@ -23,7 +23,7 @@
  * <p>An {@link owl.automaton.edge.Edge} combines a successor state with the acceptance marks of the
  * transition, a set of color indices consulted by the {@link
  * owl.automaton.acceptance.EmersonLeiAcceptance} of the automaton. The valuation of a transition is
- * not part of the edge; it is supplied separately by the automaton, which groups edges into a
+ * not part of the edge; it is supplied separately by the automaton, which groups edges into an
  * {@link owl.bdd.MtBdd} over the valuations of its atomic propositions. {@link
  * owl.automaton.edge.Edges} provides the corresponding helper operations.
  */
