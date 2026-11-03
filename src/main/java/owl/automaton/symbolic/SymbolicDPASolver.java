@@ -26,6 +26,8 @@ import owl.collections.ImmutableBitSet;
 
 /**
  * A solver for the two-player game represented by a symbolic deterministic parity automaton.
+ *
+ * <p>The bundled implementation is {@link DFISymbolicDPASolver}.
  */
 @FunctionalInterface
 public interface SymbolicDPASolver {

@@ -37,10 +37,12 @@ import owl.collections.BitSet2;
 import owl.collections.ImmutableBitSet;
 
 /**
- * This is a symbolic implementation of the explicit fix-point iteration algorithm with freezing
- * as described in https://doi.org/10.4204/EPTCS.305.9.
- * The symbolic implementation is based on http://essay.utwente.nl/81974/ but is adapted
- * to operate on the automaton directly instead of converting to a game first.
+ * Solves the two-player game of a symbolic deterministic parity automaton by a symbolic
+ * implementation of the fix-point iteration algorithm with freezing described in
+ * https://doi.org/10.4204/EPTCS.305.9.
+ *
+ * <p>The symbolic implementation is based on http://essay.utwente.nl/81974/, but is adapted to
+ * operate on the automaton directly instead of converting to a game first.
  */
 public class DFISymbolicDPASolver implements SymbolicDPASolver {
 

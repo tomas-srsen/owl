@@ -60,14 +60,16 @@ public abstract class SymbolicSccDecomposition {
   }
 
   /**
-   * Computes the scc decomposition of the automaton using the algorithm
-   * described in https://doi.org/10.1007/s10703-006-4341-z, where the acceptance condition
-   * is included in the states. The returned BDDs therefore only contain state and colour variables
+   * Computes the SCC decomposition of the automaton using the algorithm described in
+   * https://doi.org/10.1007/s10703-006-4341-z, where the acceptance condition is included in the
+   * states. The returned BDDs therefore only contain state and color variables.
    *
-   * @param restrictedTo a BddSet representing the state-space for which the SCC decomposition
-   *     is computed. Only states in restrictedTo are included in the result.
-   *
-   * @return A list of BddSets representing the SCCs of the automaton.
+   * @param restrictedTo
+   *     the set of states for which the SCC decomposition is computed; only states in {@code
+   *     restrictedTo} are included in the result
+   * @return a list of BDDs representing the SCCs of the automaton
+   * @throws IllegalArgumentException
+   *     if the given set was created by a different factory
    */
   public List<BddSet> sccs(BddSet restrictedTo) {
     if (restrictedTo.isEmpty()) {

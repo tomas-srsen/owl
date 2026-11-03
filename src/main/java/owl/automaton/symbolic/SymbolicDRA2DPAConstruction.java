@@ -42,11 +42,14 @@ import owl.logic.propositional.PropositionalFormula;
 
 /**
  * Transforms the acceptance condition of a deterministic symbolic automaton into an equivalent
- * parity condition, leaving the transition relation untouched.
+ * parity condition, keeping the states and the transitions of the automaton.
  *
- * <p>The construction follows {@value owl.Bibliography#TACAS_17_2_CITEKEY} ({@link
- * owl.Bibliography#TACAS_17_2}): it decomposes the state space symbolically, discards the hopeless
- * states, and derives the parity sets from the Rabin pairs of the acceptance condition.
+ * <p>The construction decomposes the reachable state space into strongly connected components,
+ * assigns the hopeless states a rejecting color, and derives the remaining parity sets from the
+ * Rabin pairs of the acceptance condition; the transition relation is extended by the parity color
+ * of the successor of every transition. The conversion is only possible if the structure of the
+ * automaton admits an equivalent parity condition, which {@link #tryToParity()} detects and signals
+ * by returning an empty result.
  */
 @AutoValue
 public abstract class SymbolicDRA2DPAConstruction {
@@ -100,13 +103,15 @@ public abstract class SymbolicDRA2DPAConstruction {
   }
 
   /**
-   * Converts the acceptance condition {@code acceptance()} to a parity condition
-   * for the automaton {@code automaton()} or returns {@code Optional.Empty} if not possible.
-   * It is only possible to do this conversion if there exists an equivalent Streett acceptance
-   * condition on this same automaton.
+   * Converts the acceptance condition of {@code automaton()} to a parity condition.
+   *
+   * <p>This is possible only if there exists an equivalent Streett acceptance condition on this
+   * same automaton; otherwise an empty result is returned. The acceptance condition of {@code
+   * automaton()} has to be a disjunction of Rabin pairs, each a conjunction of one Fin and one Inf
+   * literal.
    *
    * @return a symbolic parity automaton with the structure of {@code automaton()}, or {@code
-   * Optional.Empty} if {@code automaton()} has no equivalent Streett acceptance condition.
+   *     Optional.empty()} if {@code automaton()} has no equivalent Streett acceptance condition
    */
   public Optional<SymbolicAutomaton<ParityAcceptance>> tryToParity() {
     var paritySets = getParitySets(automaton().reachableStates(), toRabin());
@@ -114,23 +119,26 @@ public abstract class SymbolicDRA2DPAConstruction {
   }
 
   /**
-   * Like {@link #tryToParity} but expects that there is an equivalent Streett acceptance condition.
-   * Only use if an equivalent Streett acceptance condition is guaranteed for {@code automaton()}
+   * Like {@link #tryToParity()}, but expects that an equivalent Streett acceptance condition
+   * exists for {@code automaton()}.
+   *
+   * <p>Use this only if such a condition is guaranteed.
    *
    * @return a symbolic parity automaton with the structure of {@code automaton()}
+   * @throws java.util.NoSuchElementException
+   *     if {@code automaton()} has no equivalent Streett acceptance condition
    */
   public SymbolicAutomaton<ParityAcceptance> toParity() {
     return tryToParity().orElseThrow();
   }
 
   /**
-   * Constructs a new symbolic automaton with the structure of {@code automaton()}
-   * based on the given parity condition.
+   * Constructs a new symbolic automaton with the structure of {@code automaton()} based on the
+   * given parity condition.
    *
    * @param paritySets
-   *   the parity condition
-   *
-   * @return a symbolic parity automaton.
+   *     the parity condition
+   * @return a symbolic parity automaton
    */
   private SymbolicAutomaton<ParityAcceptance> updateAcceptanceConditionWithParitySets(
     List<BddSet> paritySets) {
@@ -190,11 +198,11 @@ public abstract class SymbolicDRA2DPAConstruction {
    * Converts a rabin condition to a parity condition.
    *
    * @param restrictedTo
-   *   the set of states to consider
+   *     the set of states to consider
    * @param rabinPairs
-   *   the rabin condition
-   *
-   * @return a parity condition or {@code Optional.Empty} if no such parity condition can be found.
+   *     the rabin condition
+   * @return a parity condition or {@code Optional.empty()} if no such parity condition can be
+   *     found
    */
   private Optional<List<BddSet>> getParitySets(BddSet restrictedTo, List<RabinPair> rabinPairs) {
     BddSet hopelessStates = hopelessStates(restrictedTo, rabinPairs);
@@ -221,11 +229,11 @@ public abstract class SymbolicDRA2DPAConstruction {
    * Converts a rabin condition to a parity condition for a hopeless free SCC.
    *
    * @param hopelessFreeScc
-   *   the hopeless free SCC
+   *     the hopeless free SCC
    * @param rabinPairs
-   *   the rabin condition
-   *
-   * @return a parity condition or {@code Optional.Empty} if no such parity condition can be found.
+   *     the rabin condition
+   * @return a parity condition or {@code Optional.empty()} if no such parity condition can be
+   *     found
    */
   private Optional<List<BddSet>> getParitySetsForHopelessFreeSCC(BddSet hopelessFreeScc,
     List<RabinPair> rabinPairs) {
@@ -277,10 +285,9 @@ public abstract class SymbolicDRA2DPAConstruction {
    * Converts a single Rabin pair to a parity condition.
    *
    * @param restrictedTo
-   *   the set of states that should be considered
+   *     the set of states that should be considered
    * @param pair
-   *   the Rabin pair
-   *
+   *     the Rabin pair
    * @return the parity condition
    */
   private List<BddSet> singleRabinPairToParity(BddSet restrictedTo, RabinPair pair) {
@@ -299,11 +306,10 @@ public abstract class SymbolicDRA2DPAConstruction {
    * parity sets on the same index.
    *
    * @param paritySets
-   *   The parity conditions to merge
+   *     the parity conditions to merge
    * @param exclude
-   *   A set of states that should be excluded from the final result
-   *
-   * @return The merged parity condition
+   *     a set of states that should be excluded from the final result
+   * @return the merged parity condition
    */
   private List<BddSet> mergeParitySets(List<List<BddSet>> paritySets, BddSet exclude) {
     // Get the maximal number of parity sets of all the parity conditions
@@ -335,7 +341,8 @@ public abstract class SymbolicDRA2DPAConstruction {
    * Returns a Rabin pair where the finset is empty with respect to the states in {@code
    * restrictedTo}.
    *
-   * @return The pair where the finset is empty or {@code Optional.Empty} if there is no such pair.
+   * @return the pair where the finset is empty, or {@code Optional.empty()} if there is no such
+   *     pair
    */
   private Optional<RabinPair> findEmptyFinSetPair(BddSet restrictedTo, List<RabinPair> rabinPairs) {
     BddSetFactory factory = automaton().factory();
@@ -353,16 +360,14 @@ public abstract class SymbolicDRA2DPAConstruction {
   /**
    * Splits the given acceptance condition on the given pair. The pair is removed from the list
    * of pairs and each pair is adapted such that any accepting word is either accepted by the
-   * given pair
-   * or accepted by one of the pairs in the list, but never by both.
+   * given pair or accepted by one of the pairs in the list, but never by both.
    *
    * @param pairs
-   *   the list of Rabin pairs, including {@code pair}
+   *     the list of Rabin pairs, including {@code pair}
    * @param pair
-   *   the pair to split on
-   *
+   *     the pair to split on
    * @return the acceptance condition that matches all accepting words that are not accepted by
-   * {@code pair}
+   *     {@code pair}
    */
   private List<RabinPair> splitOnPair(List<RabinPair> pairs, RabinPair pair) {
     return pairs
@@ -381,11 +386,10 @@ public abstract class SymbolicDRA2DPAConstruction {
    * A state is hopeless if every run visiting the state infinitely often is rejecting.
    *
    * @param restrictedTo
-   *   the set of states to consider
+   *     the set of states to consider
    * @param rabinPairs
-   *   a set of rabin pairs where the first element of the pair are the colours
-   *     representing the finset and the second element are the colours representing the infset
-   *
+   *     a set of rabin pairs where the first element of the pair are the colors
+   *     representing the finset and the second element are the colors representing the infset
    * @return the hopeless states in {@code restrictedTo}
    */
   private BddSet hopelessStates(BddSet restrictedTo, List<RabinPair> rabinPairs) {
@@ -429,12 +433,11 @@ public abstract class SymbolicDRA2DPAConstruction {
     }
 
     /**
-     * Converts a set of colours to a BDD holding all states that have at least one of the colours.
+     * Converts a set of colors to a BDD holding all states that have at least one of the colors.
      *
      * @param colours
-     *   a set of colours
-     *
-     * @return a BDD holding all states that have at least one of the colours
+     *     a set of colors
+     * @return a BDD holding all states that have at least one of the colors
      */
     private BddSet asBdd(Set<Integer> colours) {
       return colours
