@@ -47,9 +47,12 @@ import owl.collections.Collections3;
  * co-Büchi automaton, following {@value owl.Bibliography#ICALP_19_2_CITEKEY} ({@link
  * owl.Bibliography#ICALP_19_2}).
  *
- * <p>The automaton is first normalized so that only the edges leaving a safe component carry the
- * rejecting colour, then centralized into a frontier of safe components, and finally quotiented by
- * the equivalence that identifies states with the same future language and the same safe behaviour.
+ * <p>The input is first normalized so that every edge that leaves its safe component (a strongly
+ * connected component of the sub-automaton restricted to the edges without the rejecting color)
+ * carries the rejecting color. It is then centralized by preferring the edges without the
+ * rejecting color and by redirecting the remaining, rejecting ones — and the initial state — into
+ * a frontier of safe components. Finally, the centralized automaton is quotiented by the
+ * equivalence that identifies states with the same future language and the same safe behavior.
  */
 public final class GfgCoBuchiMinimization {
 

@@ -18,14 +18,15 @@
  */
 
 /**
- * Contains the determinization of omega-automata by breakpoint constructions.
+ * Contains the determinization of omega-automata with a trivial or a co-Büchi acceptance
+ * condition.
  *
- * <p>{@link owl.automaton.determinization.Determinization} turns a nondeterministic automaton into
- * a deterministic one whose states track the runs that are still alive. The subset construction
- * handles an automaton that accepts every run, while the breakpoint construction of {@link
- * owl.automaton.determinization.Determinization.BreakpointState} handles a co-Büchi automaton. The
- * construction is used on its own and as the first step of the determinization pipeline in {@link
- * owl.translations.nbadet}.
+ * <p>{@link owl.automaton.determinization.Determinization} turns a non-deterministic automaton into
+ * a deterministic one whose states track the runs of the input that are still alive: the subset
+ * construction handles an automaton that accepts every run, the breakpoint construction a co-Büchi
+ * automaton. The constructions are used by the containment checks of {@link
+ * owl.automaton.algorithm.LanguageContainment} and by the translation in {@link
+ * owl.translations.nba2ldba}.
  */
 @EverythingIsNonnullByDefault
 package owl.automaton.determinization;

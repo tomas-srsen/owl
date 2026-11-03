@@ -33,9 +33,9 @@ import owl.automaton.edge.Edge;
 /**
  * Determinizes omega-automata whose acceptance condition is trivial or a co-Büchi condition.
  *
- * <p>The subset construction handles an automaton that accepts every run, while the breakpoint
- * construction of {@link Determinization.BreakpointState} handles a co-Büchi automaton. Both return
- * an automaton that is built on the fly and memoizes its edges.
+ * <p>The subset construction ({@link #determinizeAllAcceptance}) handles an automaton that accepts
+ * every run, while the breakpoint construction ({@link #determinizeCoBuchiAcceptance}) handles a
+ * co-Büchi automaton. Both return an automaton that is built on the fly and memoizes its edges.
  */
 public class Determinization {
 
@@ -44,8 +44,8 @@ public class Determinization {
   /**
    * Applies the subset construction to an automaton with trivial acceptance.
    *
-   * <p>A state of the result is the set of states of the input a run may be in; a set without
-   * successors gets no outgoing edge.
+   * <p>A state of the result is the set of the states of the input that a run may currently be in;
+   * a state with no successors gets no outgoing edge.
    *
    * @param automaton
    *     the automaton to determinize
@@ -74,10 +74,10 @@ public class Determinization {
   /**
    * Applies the breakpoint construction to a co-Büchi automaton.
    *
-   * <p>A state of the result tracks the states a run of the input may be in, together with those of
-   * them that are reachable from the last marking along a run that has not crossed an accepting
-   * edge. An edge of the construction carries the co-Büchi colour exactly when no tracked state
-   * survives such a run.
+   * <p>A state of the result tracks the states a run of the input may be in, together with the
+   * subset of them that is reachable from the last reset along a run that does not cross an edge
+   * carrying the rejecting color {@code 0}. An edge of the construction carries the color
+   * {@code 0} exactly when this subset empties, in which case it is reset to all successors.
    *
    * @param ncw
    *     the co-Büchi automaton to determinize
@@ -127,8 +127,9 @@ public class Determinization {
   }
 
   /**
-   * A state of the breakpoint construction, tracking the states a run of the input automaton may be
-   * in and the subset of them reachable without crossing an accepting edge since the last marking.
+   * A state of the breakpoint construction, tracking the states a run of the input automaton may
+   * be in and the subset of them that is reachable from the last reset without crossing an edge
+   * carrying the rejecting color {@code 0}.
    */
   @AutoValue
   public abstract static class BreakpointState<S> {
@@ -138,18 +139,19 @@ public class Determinization {
     public abstract Set<S> states();
 
     /**
-     * Returns the tracked states reachable from the last marking along a run that never crossed an
-     * accepting edge.
+     * Returns the tracked subset of the states, which is reachable from the last reset along a run
+     * that never crosses an edge carrying the rejecting color {@code 0}.
      */
     public abstract Set<S> rejecting();
 
     /**
-     * Creates the breakpoint state tracking the given states and the given rejecting subset.
+     * Creates the breakpoint state tracking the given states and the given tracked subset.
      *
      * @param states
      *     the states a run may currently be in
      * @param rejecting
-     *     the subset reachable without an accepting edge since the last marking
+     *     the subset reachable from the last reset without an edge carrying the rejecting color
+     *     {@code 0}
      * @return a breakpoint state holding defensive copies of the given sets
      */
     public static <S> BreakpointState<S> of(Set<S> states, Set<S> rejecting) {
