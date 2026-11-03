@@ -42,8 +42,8 @@ import owl.collections.ImmutableBitSet;
  * either in front of all of them or behind all of them.
  *
  * <p>The allocations are laid out one after another, and each of them contributes its variables
- * other than the atomic propositions, which are allocated once by the first of them and must be the
- * same in all.
+ * other than the atomic propositions, which are allocated once and shared; every allocation has to
+ * provide the same number of them.
  */
 public class SequentialVariableAllocationCombiner implements AllocationCombiner {
 
@@ -202,7 +202,6 @@ public class SequentialVariableAllocationCombiner implements AllocationCombiner 
    *     the global index of the variable
    * @param allocation
    *     the allocation the variable is translated into
-   * @return nothing
    * @throws UnsupportedOperationException
    *     always
    */

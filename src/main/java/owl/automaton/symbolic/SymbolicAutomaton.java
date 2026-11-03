@@ -51,13 +51,20 @@ import owl.collections.ImmutableBitSet;
  * An omega-automaton whose initial states and transition relation are stored as binary decision
  * diagrams.
  *
- * <p>A state is encoded as a bit vector over the state variables, so a single symbolic state stands
- * for exponentially many explicit ones. The variables are partitioned into the state, the successor
- * state, the atomic proposition, and the colour variables, and the concrete numbering is described
- * by a {@link SymbolicAutomaton.VariableAllocation}.
+ * <p>A state is encoded as a bit vector over the state variables. The variables are partitioned
+ * into the state, the successor state, the atomic proposition, and the color variables, and the
+ * concrete numbering is described by a {@link SymbolicAutomaton.VariableAllocation}; since the
+ * initial states and the transition relation are binary decision diagrams, each of them may stand
+ * for exponentially many explicit states or edges.
  *
  * <p>Instances are immutable and are built from an explicit automaton by {@link #of(Automaton)}, or
  * directly by the package-private factories.
+ *
+ * <p>Encoding an automaton and reading it back as an explicit one:
+ * <pre>{@code
+ * SymbolicAutomaton<?> symbolic = SymbolicAutomaton.of(automaton);
+ * Automaton<ImmutableBitSet, ?> decoded = symbolic.toAutomaton();
+ * }</pre>
  */
 @AutoValue
 public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
@@ -69,14 +76,14 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
   public abstract List<String> atomicPropositions();
 
   /**
-   * Returns the initial states as a set over the state and the colour variables, with every colour
-   * unset.
+   * Returns the initial states as a set that only constrains the state variables, leaving the
+   * color variables unrestricted.
    */
   public abstract BddSet initialStates();
 
   /**
    * Returns the transition relation as a set over the atomic proposition, the state, the successor
-   * state, and the colour variables.
+   * state, and the color variables.
    */
   public abstract BddSet transitionRelation();
 
@@ -96,7 +103,7 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
   public abstract Set<Automaton.Property> properties();
 
   /**
-   * Returns the index of the first colour of this automaton within the colour variables, which is
+   * Returns the index of the first color of this automaton within the color variables, which is
    * nonzero only for an automaton that reuses the variables of another one.
    */
   public abstract int colourOffset();
@@ -108,7 +115,7 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
    *
    * @param statesAndValuation
    *     a set assigning the state and the atomic proposition variables
-   * @return the successors as a set over the state and the colour variables
+   * @return the successors as a set over the state and the color variables
    * @throws IllegalArgumentException
    *     if the given set was created by a different factory
    */
@@ -214,7 +221,8 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
   }
 
   /**
-   * Package-private constructor that is only available to trusted implementations.
+   * Creates a symbolic automaton from the given components. This factory is package-private, so
+   * that only trusted code of this package builds instances directly.
    */
   static <A extends EmersonLeiAcceptance> SymbolicAutomaton<A> of(
     List<String> atomicPropositions,
@@ -281,7 +289,7 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
    *
    * <p>The states are numbered by their position in the iteration order of the state set of the
    * automaton, and the variables are allocated in contiguous blocks in the order of the atomic
-   * propositions, the state, the colour and the successor state variables.
+   * propositions, the state, the color and the successor state variables.
    *
    * @param automaton
    *     the automaton to encode
@@ -414,8 +422,8 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
    * variables.
    *
    * <p>The view is memoizing and obtains the edges of a state under a valuation by intersecting the
-   * encodings of both with the transition relation; the colours of an edge are restricted to the
-   * colours of the acceptance condition.
+   * encodings of both with the transition relation; the colors of an edge are restricted to the
+   * colors of the acceptance condition.
    *
    * @return a memoizing automaton over the encoded states
    */
@@ -512,7 +520,7 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
   public interface VariableAllocator {
 
     /**
-     * Allocates a variable for every state bit, atomic proposition, and colour, together with the
+     * Allocates a variable for every state bit, atomic proposition, and color, together with the
      * matching successor state bits.
      *
      * @param stateVariables
@@ -520,7 +528,7 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
      * @param atomicPropositions
      *     the number of atomic propositions
      * @param colours
-     *     the number of colours of the acceptance condition
+     *     the number of colors of the acceptance condition
      * @return the allocation of the requested variables
      */
     VariableAllocation allocate(int stateVariables, int atomicPropositions, int colours);
@@ -565,7 +573,9 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
      *     the global index of the variable
      * @return the kind of the variable
      * @throws IllegalArgumentException
-     *     if the index is not a variable of this allocation
+     *     if the index is not a variable of this allocation; the range-checking implementations
+     *     of this interface report an out-of-range index with an {@link IndexOutOfBoundsException}
+     *     instead
      */
     default VariableType typeOf(int variable) {
       for (var type : VariableType.values()) {
@@ -646,7 +656,9 @@ public abstract class SymbolicAutomaton<A extends EmersonLeiAcceptance> {
    * The numbering obtained by placing several allocations next to each other.
    *
    * <p>Variables of the combined numbering are addressed either globally or by their position
-   * within one of the summed allocations, which the two translations convert between.
+   * within one of the summed allocations, which the two translations convert between. The only
+   * implementation does not support the direction from global indices into a component allocation
+   * and throws an {@link UnsupportedOperationException} there.
    */
   interface AllocationCombiner extends VariableAllocation {
 

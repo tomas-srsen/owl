@@ -32,7 +32,7 @@ import owl.bdd.BddSetFactory;
 import owl.logic.propositional.PropositionalFormula;
 
 /**
- * Boolean operations on symbolic automata.
+ * Provides the Boolean operations on symbolic automata.
  *
  * <p>All of them are special cases of the deterministic product, which runs the operands
  * synchronously and combines their acceptance conditions by a propositional formula over their
@@ -141,7 +141,7 @@ public final class SymbolicBooleanOperations {
    * acceptance conditions by the given formula.
    *
    * <p>The variables of the formula refer to the operands by their position in the list, and the
-   * colours of the operands are offset so that they stay disjoint in the product. The result is
+   * colors of the operands are offset so that they stay disjoint in the product. The result is
    * only claimed to be deterministic when all of the operands are.
    *
    * @param automatonFormula
