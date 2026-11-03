@@ -22,10 +22,10 @@
  *
  * <p>This covers the decision of language emptiness, membership, and inclusion, and the
  * decomposition of an automaton into its strongly connected components. Language inclusion between
- * a nondeterministic automaton and a deterministic one is decided by complementing the second
- * automaton, intersecting, and testing the result for emptiness; the emptiness check looks for an
- * accepting lasso or an accepting strongly connected component, whichever the acceptance condition
- * admits.
+ * a non-deterministic automaton and a deterministic one is decided by complementing the second
+ * automaton, intersecting, and testing the result for emptiness; the emptiness check of {@link
+ * owl.automaton.algorithm.LanguageEmptiness} looks for an accepting lasso or an accepting strongly
+ * connected component, whichever the acceptance condition admits.
  */
 @EverythingIsNonnullByDefault
 package owl.automaton.algorithm;

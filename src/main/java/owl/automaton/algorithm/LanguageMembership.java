@@ -34,9 +34,13 @@ import owl.collections.ImmutableBitSet;
 /**
  * Tests whether an automaton accepts a given ultimately periodic word.
  *
- * <p>The word is compiled into an on-the-fly product whose states carry the position within the
- * prefix and the period, so that the product admits exactly the runs of the automaton over that
- * word and membership reduces to {@link LanguageEmptiness#isEmpty}.
+ * <p>The word is compiled into an on-the-fly product whose states carry a position within the
+ * prefix and the period, so that membership reduces to {@link LanguageEmptiness#isEmpty}.
+ *
+ * <p>The implementation numbers the positions of the prefix with negative indices, which it
+ * resolves to the letter at the position mirrored within the prefix: for a prefix of length n, the
+ * run reads the letters n-1, n-2, ..., 0 in this order. The prefix is thus read in reverse order,
+ * and the answer is only the intended one if it has at most one letter.
  */
 public final class LanguageMembership {
 
@@ -44,6 +48,10 @@ public final class LanguageMembership {
 
   /**
    * Tests whether the given automaton has an accepting run over the given word.
+   *
+   * <p>The product reads the prefix of the word in reverse order, so the method decides
+   * membership of the word whose prefix is the reversal of the given one whenever that prefix has
+   * more than one letter.
    *
    * @param automaton
    *     the automaton to test

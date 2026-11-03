@@ -114,18 +114,17 @@ public abstract class SccDecomposition<S> {
   }
 
   /**
-   * Returns whether any strongly connected components match the provided predicate. May not
-   * evaluate the predicate on all strongly connected components if not necessary for determining
-   * the result. If the initial states are empty then {@code false} is returned and the predicate
-   * is not evaluated.
+   * Returns whether any strongly connected component matches the provided predicate. The predicate
+   * is evaluated on each component as soon as the decomposition finds it, and the search stops at
+   * the first match, so the components after it are not explored. If the initial states are empty
+   * then {@code false} is returned and the predicate is not evaluated.
    *
    * <p>This method evaluates the <em>existential quantification</em> of the predicate over the
-   * strongly connected components (for some x P(x)).</p>
+   * strongly connected components (for some x P(x)).
    *
-   * @param predicate a <a href="package-summary.html#NonInterference">non-interfering</a>,
-   *                  <a href="package-summary.html#Statelessness">stateless</a>
-   *                  predicate to apply to strongly connected components of the graph
-   * @return {@code true} if any strongly connected components of the graph match the provided
+   * @param predicate
+   *     the predicate to apply to the strongly connected components of the graph
+   * @return {@code true} if any strongly connected component of the graph matches the provided
    *     predicate, otherwise {@code false}
    */
   public boolean anyMatch(Predicate<? super Set<S>> predicate) {
@@ -134,17 +133,16 @@ public abstract class SccDecomposition<S> {
   }
 
   /**
-   * Returns whether all strongly connected components match the provided predicate. May not
-   * evaluate the predicate on all strongly connected components if not necessary for determining
-   * the result. If the initial states are empty then {@code true} is returned and the predicate
-   * is not evaluated.
+   * Returns whether all strongly connected components match the provided predicate. The predicate
+   * is evaluated on each component as soon as the decomposition finds it, and the search stops at
+   * the first component that does not match, so the components after it are not explored. If the
+   * initial states are empty then {@code true} is returned and the predicate is not evaluated.
    *
    * <p>This method evaluates the <em>universal quantification</em> of the predicate over the
-   * strongly connected components (for all x P(x)).</p>
+   * strongly connected components (for all x P(x)).
    *
-   * @param predicate a <a href="package-summary.html#NonInterference">non-interfering</a>,
-   *                  <a href="package-summary.html#Statelessness">stateless</a>
-   *                  predicate to apply to strongly connected components of the graph
+   * @param predicate
+   *     the predicate to apply to the strongly connected components of the graph
    * @return {@code true} if all strongly connected components of the graph match the provided
    *     predicate, otherwise {@code false}
    */
@@ -154,12 +152,12 @@ public abstract class SccDecomposition<S> {
   }
 
   /**
-   * Compute the list of strongly connected components. The returned list of SCCs is ordered
+   * Computes the list of strongly connected components. The returned list of SCCs is ordered
    * according to the topological ordering in the condensation graph, i.e., a graph where the SCCs
    * are vertices, ordered such that for each transition {@code a->b} in the condensation graph,
    * a is in the list before b.
    *
-   * @return the list of strongly connected components.
+   * @return the list of strongly connected components
    */
   @Memoized
   public List<Set<S>> sccs() {
@@ -205,9 +203,9 @@ public abstract class SccDecomposition<S> {
   }
 
   /**
-   * Compute the list of strongly connected components, skipping transient components.
+   * Computes the list of strongly connected components, skipping transient components.
    *
-   * @return the list of strongly connected components without transient.
+   * @return the list of strongly connected components that are not transient
    */
   @Memoized
   public List<Set<S>> sccsWithoutTransient() {
@@ -224,23 +222,27 @@ public abstract class SccDecomposition<S> {
   }
 
   /**
-   * Find the index of the strongly connected component this state belongs to.
+   * Finds the index of the strongly connected component this state belongs to.
    *
-   * @param state the state.
-   * @return the index {@code i} such that {@code sccs().get(i).contains(state)} is {@code true}
-   *     or {@code -1} if no such {@code i} exists (only if {@code state} is not part of the
-   *     automaton)
+   * @param state
+   *     the state
+   * @return the index {@code i} such that {@code sccs().get(i).contains(state)} is {@code true},
+   *     or {@code -1} if no such {@code i} exists, i.e., if the state occurs in no component of
+   *     this decomposition — for example because it is unreachable from the initial states
    */
   public int index(S state) {
     return indexMap().getOrDefault(state, -1);
   }
 
   /**
-   * Find the the strongly connected component this state belongs to.
+   * Finds the strongly connected component this state belongs to.
    *
-   * @param state the state.
-   * @return scc {@code scc} such that {@code sccs.contains(state)} is {@code true}.
-   * @throws IllegalArgumentException if {@code state} is not part of the automaton
+   * @param state
+   *     the state
+   * @return the component that contains the state
+   * @throws NullPointerException
+   *     if the state occurs in no component of this decomposition, which can happen when it is
+   *     unreachable from the initial states
    */
   public Set<S> scc(S state) {
     int index = indexMap().get(state);
@@ -252,8 +254,8 @@ public abstract class SccDecomposition<S> {
    * Returns a map from every state appearing in some strongly connected component to the index of
    * that component.
    *
-   * @return an immutable map from a state to the index {@code i} such that {@link #sccs()} gives
-   *     its component
+   * @return an immutable map that assigns to every state of a component the index {@code i} such
+   *     that {@code sccs().get(i)} is its component
    */
   @Memoized
   public Map<S, Integer> indexMap() {
@@ -273,11 +275,12 @@ public abstract class SccDecomposition<S> {
   }
 
   /**
-   * Compute the condensation graph corresponding to the SCC decomposition. The {@code Integer}
-   * vertices correspond to the index in the list returned by {@link SccDecomposition#sccs}.
-   * Every path in this graph is labelled by monotonic increasing ids.
+   * Computes the condensation graph corresponding to the SCC decomposition. The {@code Integer}
+   * vertices correspond to the index in the list returned by {@link SccDecomposition#sccs}. Since
+   * {@link #sccs()} lists the components in topological order, the index of the target component
+   * of every edge is at least the index of its source.
    *
-   * @return the condensation graph.
+   * @return the condensation graph
    */
   @Memoized
   public ImmutableGraph<Integer> condensation() {
@@ -302,10 +305,11 @@ public abstract class SccDecomposition<S> {
   }
 
   /**
-   * Return indices of all strongly connected components that are bottom. A SCC is considered
-   * bottom if it is not transient and there are no transitions leaving it.
+   * Returns the indices of all strongly connected components that are bottom. A component is
+   * considered bottom if it has no edge to a different component; a dead-end state, which forms a
+   * transient component of its own, is thus bottom as well.
    *
-   * @return indices of bottom strongly connected components.
+   * @return the indices of the bottom strongly connected components
    */
   @Memoized
   public ImmutableBitSet bottomSccs() {
@@ -322,11 +326,12 @@ public abstract class SccDecomposition<S> {
   }
 
   /**
-   * Determine if a given strongly connected component is bottom. A SCC is considered bottom
-   * if there are no transitions leaving it.
+   * Determines if a given strongly connected component is bottom. A component is considered
+   * bottom if it has no edge to a different component.
    *
-   * @param scc a strongly connected component.
-   * @return {@code true} if {@code scc} is bottom, {@code false} otherwise.
+   * @param scc
+   *     a strongly connected component
+   * @return {@code true} if {@code scc} is bottom, {@code false} otherwise
    */
   public boolean isBottomScc(Set<S> scc) {
     int index = sccs().indexOf(scc);
@@ -334,10 +339,11 @@ public abstract class SccDecomposition<S> {
   }
 
   /**
-   * Return indices of all strongly connected components that are transient. An SCC is considered
-   * transient if there are no transitions within in it.
+   * Returns the indices of all strongly connected components that are transient. An SCC is
+   * considered transient if it contains no edge from one of its states back into the component,
+   * which is the case exactly for a singleton state without a self-loop.
    *
-   * @return indices of transient strongly connected components.
+   * @return the indices of the transient strongly connected components
    */
   @Memoized
   public ImmutableBitSet transientSccs() {
@@ -354,11 +360,12 @@ public abstract class SccDecomposition<S> {
   }
 
   /**
-   * Determine if a given strongly connected component is transient. An SCC is considered transient
-   * if there are no transitions within in it.
+   * Determines if a given strongly connected component is transient. An SCC is considered
+   * transient if it contains no edge from one of its states back into the component.
    *
-   * @param scc a strongly connected component.
-   * @return {@code true} if {@code scc} is transient, {@code false} otherwise.
+   * @param scc
+   *     a strongly connected component
+   * @return {@code true} if {@code scc} is transient, {@code false} otherwise
    */
   public boolean isTransientScc(Set<? extends S> scc) {
     if (scc.size() > 1) {
@@ -369,7 +376,6 @@ public abstract class SccDecomposition<S> {
     return !condensation().hasEdgeConnecting(index, index);
   }
 
-  /** reachability relation on states. */
   /**
    * Tests whether the target state is reachable from the source state.
    *
@@ -380,8 +386,9 @@ public abstract class SccDecomposition<S> {
    *     the state the path starts in
    * @param target
    *     the state the path ends in
-   * @return true if there is a path from the source state to the target state, where two states of
-   *     the same non-transient component reach each other
+   * @return true if there is a path from the source state to the target state — two states of the
+   *     same component reach each other exactly if it is non-transient, so a state of a transient
+   *     component does not reach itself
    */
   public boolean pathExists(S source, S target) {
     int sourceIndex = index(source);
@@ -427,7 +434,8 @@ public abstract class SccDecomposition<S> {
    * Returns the indices of all strongly connected components whose induced sub-automaton is
    * semi-deterministic.
    *
-   * @return the indices of the components in which every state has at most one successor per letter
+   * @return the indices of the components in which every state has, within the component, at most
+   *     one successor per letter of the alphabet
    * @throws IllegalStateException
    *     if this decomposition was created from a successor function and has no automaton
    */
@@ -452,7 +460,6 @@ public abstract class SccDecomposition<S> {
     return ImmutableBitSet.copyOf(deterministicSccs);
   }
 
-  /** Weak accepting SCCs (non-trivial and only good cycles). Only BüchiAcceptance supported. */
   /**
    * Returns the indices of all weakly accepting components, i.e., the non-transient components in
    * which every cycle is accepting.
@@ -497,7 +504,6 @@ public abstract class SccDecomposition<S> {
     return ImmutableBitSet.copyOf(acceptingSccs);
   }
 
-  /** Weak rejecting SCCs (trivial or only rejecting cycles). */
   /**
    * Returns the indices of all components that accept no infinite word once the automaton is
    * restricted to them.

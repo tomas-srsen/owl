@@ -33,7 +33,13 @@ import java.util.function.Predicate;
 import owl.automaton.SuccessorFunction;
 
 /**
- * Finds the SCCs of a given graph / transition system using Tarjan's algorithm.
+ * Finds the SCCs of a graph given by a {@link SuccessorFunction} using Tarjan's algorithm.
+ *
+ * <p>The search is iterative, with the recursion replaced by an explicit stack of {@code
+ * TarjanState} objects that carry the successor iterator. A component is reported to the {@code
+ * earlyTermination} predicate as soon as it is complete; if the predicate accepts it, the search
+ * stops and the instance must not be run again. A state with no back-link at all is reported as a
+ * transient singleton component.
  */
 final class Tarjan<S> {
   // Initial value for the low link - since we update the low-link whenever we find a link to a

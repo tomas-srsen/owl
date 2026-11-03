@@ -44,7 +44,8 @@ import owl.automaton.edge.Edge;
  *
  * <p>The check dispatches on the acceptance condition: for a generalized Büchi or generalized Rabin
  * condition it looks for an accepting strongly connected component, otherwise for an accepting
- * lasso; an acceptance condition that admits neither is transformed into a parity condition first.
+ * lasso. Any other Emerson-Lei condition is first transformed into a min-even parity condition by
+ * the Zielonka tree transformation and then searched for a lasso.
  */
 public final class LanguageEmptiness {
   private LanguageEmptiness() {}

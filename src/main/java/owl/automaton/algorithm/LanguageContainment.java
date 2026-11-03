@@ -34,7 +34,8 @@ import owl.automaton.determinization.Determinization;
  * <p>Inclusion of the language of a non-deterministic automaton into the language of a
  * deterministic one is decided by complementing the second automaton, intersecting the two, and
  * testing the intersection for emptiness. The methods that accept a non-deterministic second
- * automaton determinize the relevant part of its acceptance condition first.
+ * automaton determinize that automaton first, with a construction chosen for its acceptance
+ * condition.
  */
 public final class LanguageContainment {
 
@@ -147,10 +148,10 @@ public final class LanguageContainment {
    * Tests whether two automata accept the same language by checking both inclusions.
    *
    * <p>Each of the two automata is used once as the deterministic second argument of {@link
-   * #contains}.
+   * #contains}, so both of them have to be deterministic.
    *
    * @param automaton1
-   *     the first automaton
+   *     the first automaton, which has to be deterministic
    * @param automaton2
    *     the second automaton, which has to be deterministic
    * @return true if the languages of the two automata coincide
