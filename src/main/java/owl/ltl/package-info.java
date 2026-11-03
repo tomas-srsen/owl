@@ -20,16 +20,16 @@
 /**
  * Contains the syntax of linear temporal logic.
  *
- * <p>A {@link owl.ltl.Formula} is an immutable, fully shared tree over the temporal operators
- * {@code X}, {@code F}, {@code G}, {@code U}, {@code W}, {@code M}, {@code R} and the Boolean
- * operators, with the operator classes nested inside {@code Formula}. It supports comparison,
+ * <p>A {@link owl.ltl.Formula} is an immutable tree over the temporal operators {@code X}, {@code
+ * F}, {@code G}, {@code U}, {@code W}, {@code M}, {@code R} and the Boolean operators, with the
+ * operator classes nested inside {@code Formula}. It supports comparison,
  * syntactic negation, the computation of subformulas and appearing atomic propositions, and the
  * temporal properties of a formula; {@link owl.ltl.Formulas} provides the remaining helpers. {@link
  * owl.ltl.LabelledFormula} pairs a formula with the names of its atomic propositions and is the
  * input of every translation.
  *
  * <p>The position of a formula within the Chrobak hierarchy and its containment in a syntactic
- * fragment are analysed by {@link owl.ltl.SyntacticFragments} and {@link
+ * fragment are analyzed by {@link owl.ltl.SyntacticFragments} and {@link
  * owl.ltl.SyntacticFragment}. A propositional equivalence class of formulas is represented by
  * {@link owl.ltl.EquivalenceClass} and created by an {@link owl.bdd.EquivalenceClassFactory}.
  * Parsing is implemented in {@link owl.ltl.parser} and the visitor pattern in {@link

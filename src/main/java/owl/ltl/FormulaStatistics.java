@@ -36,8 +36,8 @@ public final class FormulaStatistics {
    * Counts how often each temporal subformula of the given formula occurs.
    *
    * @param formula
-   *     the formula to analyse
-   * @return the number of occurrences of every temporal subformula
+   *     the formula to analyze
+   * @return a map from every appearing temporal operator to the number of its occurrences
    */
   public static Map<TemporalOperator, Integer> countTemporalOperators(Formula formula) {
 

@@ -59,14 +59,17 @@ public final class XOperator extends Formula.UnaryTemporalOperator {
   }
 
   /**
-   * Construct a LTL-equivalent formula for X^n(operand). The method examines the operand and might
-   * choose to construct a simpler formula. However, the size of the syntax tree is not increased.
-   * In order to syntactically construct X^n(operand) use the constructor.
+   * Constructs a formula equivalent to {@code X^n(operand)}. The method examines the operand and
+   * might choose to construct a simpler formula. However, the size of the syntax tree is not
+   * increased. In order to syntactically construct {@code X^n(operand)} use the constructor.
    *
-   * @param operand The operand of the X-operator
-   * @param n The number of X-operators to add
-   *
-   * @return a formula equivalent to X^n(operand)
+   * @param operand
+   *     the operand of the next-time operator
+   * @param n
+   *     the number of next-time operators to add
+   * @return a formula equivalent to {@code X^n(operand)}
+   * @throws IllegalArgumentException
+   *     if {@code n} is negative
    */
   public static Formula of(Formula operand, int n) {
     Preconditions.checkArgument(n >= 0, "n must be non-negative.");

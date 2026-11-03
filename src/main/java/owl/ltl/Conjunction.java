@@ -35,20 +35,22 @@ import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.Visitor;
 
 /**
- * A conjunction of arbitrarily many formulas. The operator is commutative, idempotent, and
- * associative: the operands are stored in the canonical order induced by {@link Formula#compareTo},
- * duplicate operands and the constant {@code true} are removed, nested conjunctions are flattened,
- * and a conjunction containing the constant {@code false} collapses to {@link
- * BooleanConstant#FALSE}.
+ * A conjunction of arbitrarily many formulas.
+ *
+ * <p>The operator is commutative, idempotent, and associative, and the {@code of} factories exploit
+ * this: the operands are stored in the canonical order induced by {@link Formula#compareTo},
+ * duplicate operands and the constant {@code true} are removed, nested conjunctions are
+ * flattened, and a conjunction containing the constant {@code false} collapses to {@link
+ * BooleanConstant#FALSE}. The constructors merely sort and deduplicate the conjuncts, so a directly
+ * constructed conjunction may still contain the constant {@code true} or fewer than two operands.
  */
 public final class Conjunction extends Formula.NaryPropositionalOperator {
 
   /**
    * Creates the conjunction over the given conjuncts.
    *
-   * <p>The operands are sorted by {@link Formula#compareTo} and deduplicated, but no further
-   * simplification is performed: the result may still contain the constant {@code true} or fewer
-   * than two operands.
+   * <p>Unlike {@link #of(Formula...)}, no simplification is performed: the conjuncts are only
+   * sorted, so the result may still contain the constant {@code true} or fewer than two operands.
    *
    * @param conjuncts
    *     the conjuncts, pairwise distinct
@@ -62,9 +64,9 @@ public final class Conjunction extends Formula.NaryPropositionalOperator {
   /**
    * Creates the conjunction over the given conjuncts.
    *
-   * <p>The operands are sorted by {@link Formula#compareTo} and deduplicated, but no further
-   * simplification is performed: the result may still contain the constant {@code true} or fewer
-   * than two operands.
+   * <p>Unlike the varargs constructor, duplicate conjuncts are silently removed instead of
+   * rejected; otherwise no simplification is performed: the conjuncts are only sorted, so the
+   * result may still contain the constant {@code true} or fewer than two operands.
    *
    * @param conjuncts
    *     the conjuncts

@@ -35,19 +35,22 @@ import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.Visitor;
 
 /**
- * A disjunction of arbitrarily many formulas. The operator is commutative, idempotent, and
- * associative: the operands are stored in the canonical order induced by {@link Formula#compareTo},
- * duplicate operands and the constant {@code false} are removed, nested disjunctions are flattened,
- * and a disjunction containing the constant {@code true} collapses to {@link BooleanConstant#TRUE}.
+ * A disjunction of arbitrarily many formulas.
+ *
+ * <p>The operator is commutative, idempotent, and associative, and the {@code of} factories exploit
+ * this: the operands are stored in the canonical order induced by {@link Formula#compareTo},
+ * duplicate operands and the constant {@code false} are removed, nested disjunctions are
+ * flattened, and a disjunction containing the constant {@code true} collapses to {@link
+ * BooleanConstant#TRUE}. The constructors merely sort and deduplicate the disjuncts, so a directly
+ * constructed disjunction may still contain the constant {@code false} or fewer than two operands.
  */
 public final class Disjunction extends Formula.NaryPropositionalOperator {
 
   /**
    * Creates the disjunction over the given disjuncts.
    *
-   * <p>The operands are sorted by {@link Formula#compareTo} and deduplicated, but no further
-   * simplification is performed: the result may still contain the constant {@code false} or fewer
-   * than two operands.
+   * <p>Unlike {@link #of(Formula...)}, no simplification is performed: the disjuncts are only
+   * sorted, so the result may still contain the constant {@code false} or fewer than two operands.
    *
    * @param disjuncts
    *     the disjuncts, pairwise distinct
@@ -61,9 +64,9 @@ public final class Disjunction extends Formula.NaryPropositionalOperator {
   /**
    * Creates the disjunction over the given disjuncts.
    *
-   * <p>The operands are sorted by {@link Formula#compareTo} and deduplicated, but no further
-   * simplification is performed: the result may still contain the constant {@code false} or fewer
-   * than two operands.
+   * <p>Unlike the varargs constructor, duplicate disjuncts are silently removed instead of
+   * rejected; otherwise no simplification is performed: the disjuncts are only sorted, so the
+   * result may still contain the constant {@code false} or fewer than two operands.
    *
    * @param disjuncts
    *     the disjuncts

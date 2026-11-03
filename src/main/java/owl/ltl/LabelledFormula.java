@@ -30,6 +30,13 @@ import owl.ltl.visitors.PrintVisitor;
  * A formula together with the names of its atomic propositions. The index of a proposition inside a
  * {@link Formula} is a position in the list returned by {@link #atomicPropositions()}, so the pair
  * is the complete description of an input to a translation.
+ *
+ * <p>Parse an input and negate it:
+ * <pre>{@code
+ * LabelledFormula input = LtlParser.parse("G (a | F b)");
+ * input.atomicPropositions(); // [a, b]
+ * LabelledFormula negation = input.not();
+ * }</pre>
  */
 @AutoValue
 public abstract class LabelledFormula {

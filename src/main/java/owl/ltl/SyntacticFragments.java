@@ -30,9 +30,9 @@ import java.util.stream.Collectors;
  * <p>A {@link FormulaClass} is a pair of a {@link Type} and a level. The operators {@code F},
  * {@code M}, and {@code U} preserve a sigma class and otherwise yield the sigma class of the next
  * level; dually, {@code G}, {@code R}, and {@code W} preserve a pi class and otherwise yield the pi
- * class of the next level. Boolean operators, literals, and the next-time operator leave the class
- * of their operands unchanged. Classification requires negation normal form, and {@link
- * FormulaClass#classify} rejects every other input.
+ * class of the next level. Boolean operators, literals, and the next-time operator yield the least
+ * upper bound of the classes of their operands. Classification requires negation normal form, and
+ * {@link FormulaClass#classify} rejects every other input.
  */
 public final class SyntacticFragments {
 
@@ -60,13 +60,16 @@ public final class SyntacticFragments {
   public static final FormulaClass DELTA_1 = FormulaClass.of(Type.DELTA, 1);
 
   /**
-   * The sigma-2 class, i.e., the Boolean combinations of sigma-1 formulas under a leading {@code
-   * F}.
+   * The sigma-2 class, i.e., the class a formula reaches when the classification according to
+   * {@link FormulaClass#classify} ends at a sigma class of level two, for example {@code F (G a |
+   * F b)}. The dual example, {@code G (F a & G b)}, lies in the {@link #PI_2 pi-2} class.
    */
   public static final FormulaClass SIGMA_2 = FormulaClass.of(Type.SIGMA, 2);
 
   /**
-   * The pi-2 class, i.e., the Boolean combinations of pi-1 formulas under a leading {@code G}.
+   * The pi-2 class, i.e., the class a formula reaches when the classification according to
+   * {@link FormulaClass#classify} ends at a pi class of level two, for example {@code G (F a &
+   * G b)}. The dual example, {@code F (G a | F b)}, lies in the {@link #SIGMA_2 sigma-2} class.
    */
   public static final FormulaClass PI_2 = FormulaClass.of(Type.PI, 2);
 
@@ -102,11 +105,11 @@ public final class SyntacticFragments {
   }
 
   /**
-   * Tests whether every formula supporting the given equivalence class is finite.
+   * Tests whether every formula in the support of the given equivalence class is finite.
    *
    * @param clazz
    *     the equivalence class to test
-   * @return true if the class is finite
+   * @return true if every formula in the support of the class is finite
    */
   public static boolean isFinite(EquivalenceClass clazz) {
     for (var formula : clazz.support(false)) {
@@ -135,11 +138,11 @@ public final class SyntacticFragments {
   }
 
   /**
-   * Tests whether every formula supporting the given equivalence class is co-safety.
+   * Tests whether every formula in the support of the given equivalence class is co-safety.
    *
    * @param clazz
    *     the equivalence class to test
-   * @return true if the class is co-safety
+   * @return true if every formula in the support of the class is co-safety
    */
   public static boolean isCoSafety(EquivalenceClass clazz) {
     for (var formula : clazz.support(false)) {
@@ -168,11 +171,11 @@ public final class SyntacticFragments {
   }
 
   /**
-   * Tests whether every formula supporting the given equivalence class is safety.
+   * Tests whether every formula in the support of the given equivalence class is safety.
    *
    * @param clazz
    *     the equivalence class to test
-   * @return true if the class is safety
+   * @return true if every formula in the support of the class is safety
    */
   public static boolean isSafety(EquivalenceClass clazz) {
     for (var formula : clazz.support(false)) {
@@ -190,7 +193,8 @@ public final class SyntacticFragments {
   }
 
   /**
-   * Tests whether the formula is of the form {@code G F phi} with a co-safety formula {@code phi}.
+   * Tests whether the formula is of the form {@code G F phi} such that {@code F phi} is co-safety,
+   * for example {@code G F a}.
    *
    * @param formula
    *     the formula to test
@@ -222,7 +226,8 @@ public final class SyntacticFragments {
   }
 
   /**
-   * Tests whether the formula is of the form {@code F G phi} with a safety formula {@code phi}.
+   * Tests whether the formula is of the form {@code F G phi} such that {@code G phi} is safety, for
+   * example {@code F G a}.
    *
    * @param formula
    *     the formula to test
@@ -254,8 +259,7 @@ public final class SyntacticFragments {
   }
 
   /**
-   * Tests whether the formula lies in the sigma-2 class, i.e., whether it is a Boolean combination
-   * of co-safety formulas under a leading {@code F}.
+   * Tests whether the formula lies in the {@link #SIGMA_2 sigma-2} class.
    *
    * @param formula
    *     the formula to test
@@ -266,8 +270,7 @@ public final class SyntacticFragments {
   }
 
   /**
-   * Tests whether the formula lies in the pi-2 class, i.e., whether it is a Boolean combination of
-   * safety formulas under a leading {@code G}.
+   * Tests whether the formula lies in the {@link #PI_2 pi-2} class.
    *
    * @param formula
    *     the formula to test

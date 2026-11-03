@@ -31,7 +31,8 @@ public final class Formulas {
 
   /**
    * Compares two sets of formulas. Sets are ordered by size first, then by the maximum height of
-   * their elements, and finally element-wise with {@link Formula#compareTo}.
+   * their elements, and finally lexicographically by their sorted elements, using {@link
+   * Formula#compareTo}.
    *
    * @param set1
    *     the first set

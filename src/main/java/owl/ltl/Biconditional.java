@@ -43,15 +43,16 @@ public final class Biconditional extends Formula.PropositionalOperator {
   }
 
   /**
-   * Construct a LTL-equivalent formula for (leftOperand)&lt;-&gt;(rightOperand). The method
-   * examines the operands and might choose to construct a simpler formula. However, the size of the
-   * syntax tree is not increased. In order to syntactically construct
-   * (leftOperand)&lt;-&gt;(rightOperand) use the constructor.
+   * Constructs a formula equivalent to {@code (leftOperand <-> rightOperand)}. The method examines
+   * the operands and might choose to construct a simpler formula. However, the size of the syntax
+   * tree is not increased. In order to syntactically construct {@code (leftOperand <->
+   * rightOperand)} use the constructor.
    *
-   * @param leftOperand The left operand of the biconditional
-   * @param rightOperand The right operand of the biconditional
-   *
-   * @return a formula equivalent to (leftOperand)&lt;-&gt;(rightOperand)
+   * @param leftOperand
+   *     the left operand of the biconditional
+   * @param rightOperand
+   *     the right operand of the biconditional
+   * @return a formula equivalent to {@code (leftOperand <-> rightOperand)}
    */
   public static Formula of(Formula leftOperand, Formula rightOperand) {
     if (leftOperand.equals(BooleanConstant.TRUE)) {

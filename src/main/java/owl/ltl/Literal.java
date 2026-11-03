@@ -35,6 +35,10 @@ import owl.ltl.visitors.Visitor;
 /**
  * A literal, i.e., an atomic proposition that may be negated. Literals are the leaves of a formula
  * and are identified by the index of their atomic proposition together with a negation flag.
+ *
+ * <p>The positive and the negated literal over each of the first 128 atomic propositions are
+ * created once and shared; literals over higher indices are fresh objects that are equal, but not
+ * identical, on every call.
  */
 public final class Literal extends Formula.PropositionalOperator {
 
@@ -72,6 +76,8 @@ public final class Literal extends Formula.PropositionalOperator {
    * @param atomicProposition
    *     the index of the atomic proposition
    * @return the unnegated literal for the atomic proposition
+   * @throws IllegalArgumentException
+   *     if {@code atomicProposition} is negative
    */
   public static Literal of(@Nonnegative int atomicProposition) {
     return of(atomicProposition, false);
@@ -85,6 +91,8 @@ public final class Literal extends Formula.PropositionalOperator {
    * @param negate
    *     if true, negate the atomic proposition
    * @return the literal for the atomic proposition
+   * @throws IllegalArgumentException
+   *     if {@code atomicProposition} is negative
    */
   public static Literal of(@Nonnegative int atomicProposition, boolean negate) {
     Preconditions.checkArgument(atomicProposition >= 0);

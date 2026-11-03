@@ -65,7 +65,8 @@ public enum SyntacticFragment {
 
   /**
    * The fragment of the negation normal form restricted to the temporal operators {@code X}, {@code
-   * F}, {@code G}, {@code U}, and {@code M}, i.e., excluding both release operators.
+   * F}, {@code G}, {@code U}, and {@code M}: the weak until operator {@code W} and the weak release
+   * operator {@code R} are excluded, while the strong release operator {@code M} is allowed.
    */
   @SuppressWarnings("SpellCheckingInspection")
   FGMU(Set.of(

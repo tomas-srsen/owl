@@ -24,10 +24,11 @@ import owl.ltl.visitors.IntVisitor;
 import owl.ltl.visitors.Visitor;
 
 /**
- * The weak until operator {@code W}: a word satisfies {@code (phi W psi)} if every suffix that does
- * not satisfy {@code psi} satisfies {@code phi}. It relaxes the strong until operator {@code U} by
- * dropping the requirement that the right operand eventually holds, and it is the dual of the
- * release operator {@code M}.
+ * The weak until operator {@code W}: a word satisfies {@code (phi W psi)} if {@code phi} holds at
+ * every position before the first position at which {@code psi} holds, and at every position if
+ * {@code psi} never holds. It relaxes the strong until operator {@code U} by dropping the
+ * requirement that the right operand eventually holds, and it is the dual of the strong release
+ * operator {@code M}.
  */
 public final class WOperator extends Formula.BinaryTemporalOperator
   implements Fixpoint.GreatestFixpoint {

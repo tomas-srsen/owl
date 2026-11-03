@@ -29,14 +29,29 @@ import owl.bdd.MtBdd;
 /**
  * A propositional equivalence class of an LTL formula.
  *
- * <p>If two implementing objects were created by different factories, methods combining or
- * comparing these objects are allowed to throw exceptions.
+ * <p>The class collects the formulas that are equivalent to the creating formula up to
+ * propositional reasoning, with the literals and temporal operators occurring in it read as
+ * propositional atoms. Classes are created by an {@link owl.bdd.EquivalenceClassFactory}; if two
+ * objects were created by different factories, methods combining or comparing them throw an
+ * exception.
+ *
+ * <p>Create a class and combine it with another one:
+ * <pre>{@code
+ * EquivalenceClassFactory factory = FactorySupplier.defaultSupplier()
+ *     .getEquivalenceClassFactory(List.of("a", "b"));
+ * EquivalenceClass clazz = factory.of(LtlParser.parse("a U b").formula());
+ * EquivalenceClass both = clazz.and(factory.of(LtlParser.parse("F a").formula()));
+ * }</pre>
  */
 public interface EquivalenceClass extends LtlLanguageExpressible {
 
   /**
-   * Collects all literals used in the bdd and stores the corresponding atomic propositions in the
-   * BitSet. See also {@link Formula#atomicPropositions(boolean)}.
+   * Collects the atomic propositions appearing in the literals of this class. See also {@link
+   * Formula#atomicPropositions(boolean)}.
+   *
+   * @param includeNested
+   *     if true, also collect propositions that occur below a temporal operator
+   * @return a bit set containing the index of every appearing atomic proposition
    */
   default BitSet atomicPropositions(boolean includeNested) {
     BitSet atomicPropositions = new BitSet();
@@ -51,20 +66,20 @@ public interface EquivalenceClass extends LtlLanguageExpressible {
   }
 
   /**
-   * The canonical representative for this equivalence class, which is defined as the formula
-   * representation of the {@link EquivalenceClass#conjunctiveNormalForm}.
+   * Returns the canonical representative of this class in conjunctive normal form, i.e., the
+   * conjunction of the clauses of {@link #conjunctiveNormalForm()}.
    *
-   * @return The canonical representative.
+   * @return the canonical representative in conjunctive normal form
    */
   default Formula canonicalRepresentativeCnf() {
     return Conjunction.of(conjunctiveNormalForm().stream().map(Disjunction::of));
   }
 
   /**
-   * The canonical representative for this equivalence class, which is defined as the formula
-   * representation of the {@link EquivalenceClass#disjunctiveNormalForm}.
+   * Returns the canonical representative of this class in disjunctive normal form, i.e., the
+   * disjunction of the terms of {@link #disjunctiveNormalForm()}.
    *
-   * @return The canonical representative.
+   * @return the canonical representative in disjunctive normal form
    */
   default Formula canonicalRepresentativeDnf() {
     return Disjunction.of(disjunctiveNormalForm().stream().map(Conjunction::of));
@@ -74,8 +89,8 @@ public interface EquivalenceClass extends LtlLanguageExpressible {
    * Returns the conjunctive normal form of this class over the literals and temporal operators of
    * its {@link #support(boolean) support}.
    *
-   * <p>The class is the conjunction over the returned sets, and every set is a disjunction of
-   * formulas.
+   * <p>A representative of this class is obtained as the conjunction over the returned sets, where
+   * every set is read as a disjunction of formulas.
    *
    * @return the conjunctive normal form of this class
    */
@@ -85,8 +100,8 @@ public interface EquivalenceClass extends LtlLanguageExpressible {
    * Returns the disjunctive normal form of this class over the literals and temporal operators of
    * its {@link #support(boolean) support}.
    *
-   * <p>The class is the disjunction over the returned sets, and every set is a conjunction of
-   * formulas.
+   * <p>A representative of this class is obtained as the disjunction over the returned sets, where
+   * every set is read as a conjunction of formulas.
    *
    * @return the disjunctive normal form of this class
    */
@@ -115,19 +130,19 @@ public interface EquivalenceClass extends LtlLanguageExpressible {
   boolean isTrue();
 
   /**
-   * A sorted, distinct list of formula objects ({@link Literal} and
-   * {@link owl.ltl.Formula.TemporalOperator}) that are used as propositions in the support of the
-   * backing BDD.
+   * Returns a sorted, distinct list of the formula objects ({@link Literal} and
+   * {@link owl.ltl.Formula.TemporalOperator}) that the backing decision diagram of this class uses
+   * as propositional variables.
    *
-   * @param includeNested include also nested subformulas.
-   * @return sorted, distinct, and unmodifiable list.
+   * @param includeNested
+   *     if true, also include the subformulas below the temporal operators
+   * @return the support of this class, sorted, distinct, and unmodifiable
    */
   List<Formula> support(boolean includeNested);
 
   /**
-   * Collects the temporal operators appearing as propositions of this class.
-   *
-   * <p>Returns the shorthand of {@link #temporalOperators(boolean)} that ignores nested operators.
+   * Collects the temporal operators that appear as propositional variables of this class, ignoring
+   * the ones nested below them.
    *
    * @return the top-level temporal operators of this class
    */
@@ -178,18 +193,23 @@ public interface EquivalenceClass extends LtlLanguageExpressible {
   EquivalenceClass or(EquivalenceClass other);
 
   /**
-   * See {@link Formula#substitute(Function)}.
+   * Returns the class obtained by replacing every temporal operator of this class according to the
+   * given function; see {@link Formula#substitute(Function)} for the semantics of the substitution.
    *
-   * @param substitution The substitution function. It is only called on modal / temporal
-   *                     operators.
+   * @param substitution
+   *     the function applied to every temporal operator
+   * @return the class of the substituted formula
    */
   EquivalenceClass substitute(
       Function<? super Formula.TemporalOperator, ? extends Formula> substitution);
 
   /**
-   * See {@link Formula#temporalStep(BitSet)}.
+   * Advances this class by a single temporal step, as described by {@link
+   * Formula#temporalStep(BitSet)}.
    *
-   * @param valuation The assignment for the atomic propositions.
+   * @param valuation
+   *     the assignment for the atomic propositions
+   * @return the class after the step
    */
   default EquivalenceClass temporalStep(BitSet valuation) {
     return temporalStepTree().get(valuation).iterator().next();
@@ -199,13 +219,15 @@ public interface EquivalenceClass extends LtlLanguageExpressible {
    * Returns one temporal step of this class for every valuation of the atomic propositions as a
    * multi-terminal decision diagram.
    *
-   * <p>Querying the returned tree with a valuation yields the classes resulting from {@link
-   * #temporalStep(BitSet)}, which is just a query into this tree.
+   * <p>Querying the returned tree with a valuation yields the same class as {@link
+   * #temporalStep(BitSet)} does.
    */
   MtBdd<EquivalenceClass> temporalStepTree();
 
   /**
-   * See {@link Formula#unfold()}.
+   * Returns the class of an unfolding of this class; see {@link Formula#unfold()}.
+   *
+   * @return the unfolded class
    */
   EquivalenceClass unfold();
 
@@ -236,11 +258,15 @@ public interface EquivalenceClass extends LtlLanguageExpressible {
 
   /**
    * Returns this class in the given encoding of its variables, converting it if it currently uses
-   * another one.
+   * another one. Only the conversion from {@link EquivalenceClassFactory.Encoding#AP_SEPARATE} to
+   * {@link EquivalenceClassFactory.Encoding#AP_COMBINED} is supported.
    *
    * @param encoding
    *     the encoding to represent this class in
    * @return this class if it already uses the given encoding, and a converted copy otherwise
+   * @throws IllegalArgumentException
+   *     if this class uses the {@code AP_COMBINED} encoding and the given encoding is {@code
+   *     AP_SEPARATE}
    */
   EquivalenceClass encode(EquivalenceClassFactory.Encoding encoding);
 

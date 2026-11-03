@@ -42,11 +42,20 @@ import owl.ltl.visitors.Visitor;
  * <p>A formula is an immutable tree over the Boolean operators and the temporal operators {@code
  * X}, {@code F}, {@code G}, {@code U}, {@code W}, {@code M}, and {@code R}; the operator classes
  * are nested in this class. Formulas are value objects: equality and hash code are structural, and
- * only {@link BooleanConstant} and the cached instances behind {@link Literal#of(int)} are shared
- * between calls.
+ * only the two {@link BooleanConstant}s and the {@link Literal}s over the first 128 atomic
+ * propositions are shared between calls.
  *
- * <p>Formulas are compared by height, by operator class, and finally by the operands in order, so
- * that the order is total and consistent with {@link #equals}.
+ * <p>Formulas are compared by height, by operator class, by the value an operator carries besides
+ * its operands, and finally by the operands from left to right, so that the order is total and
+ * consistent with {@link #equals}.
+ *
+ * <p>Parse a formula and inspect it:
+ * <pre>{@code
+ * LabelledFormula input = LtlParser.parse("F a & G !b");
+ * Formula formula = input.formula();
+ * formula.atomicPropositions(true);      // {0, 1}
+ * formula.subformulas(FOperator.class);  // {F a}
+ * }</pre>
  */
 public abstract sealed class Formula implements Comparable<Formula> {
 
@@ -301,9 +310,11 @@ public abstract sealed class Formula implements Comparable<Formula> {
    * Returns true if this formula is purely eventual.
    *
    * <p>The property is defined inductively over the structure of the formula: an {@code F} operator
-   * is purely eventual, a propositional operator is purely eventual if all of its operands are, and
-   * a literal is not. The syntactic simplifier uses the property to rewrite {@code G} and {@code R}
-   * subformulas.
+   * is purely eventual, an {@code X} operator is if its operand is, a conjunction or a disjunction
+   * is if all of its operands are, and a Boolean constant always is. A literal, a negation, a
+   * biconditional, and a binary temporal operator never are. The syntactic simplifier uses the
+   * property, for example, to collapse an {@code F} operator whose operand is purely eventual to
+   * the operand.
    */
   public abstract boolean isPureEventual();
 
@@ -311,9 +322,11 @@ public abstract sealed class Formula implements Comparable<Formula> {
    * Returns true if this formula is purely universal.
    *
    * <p>The property is defined inductively over the structure of the formula: a {@code G} operator
-   * is purely universal, a propositional operator is purely universal if all of its operands are,
-   * and a literal is not. The syntactic simplifier uses the property to rewrite {@code F} and
-   * {@code U} subformulas.
+   * is purely universal, an {@code X} operator is if its operand is, a conjunction or a disjunction
+   * is if all of its operands are, and a Boolean constant always is. A literal, a negation, a
+   * biconditional, and a binary temporal operator never are. The syntactic simplifier uses the
+   * property, for example, to collapse a {@code G} operator whose operand is purely universal to
+   * the operand.
    */
   public abstract boolean isPureUniversal();
 
@@ -333,11 +346,11 @@ public abstract sealed class Formula implements Comparable<Formula> {
   public abstract Formula nnf();
 
   /**
-   * Syntactically negate this formula.
+   * Syntactically negates this formula.
    *
-   * <p>If this formula is in NNF, the returned negation will also be in NNF.</p>
+   * <p>If this formula is in negation normal form, so is the returned negation.
    *
-   * @return the negation of this formula.
+   * @return the negation of this formula
    */
   public abstract Formula not();
 
@@ -413,18 +426,23 @@ public abstract sealed class Formula implements Comparable<Formula> {
       Function<? super TemporalOperator, ? extends Formula> substitution);
 
   /**
-   * Do a single temporal step. This means that one layer of X-operators is removed and literals are
-   * replaced by their valuations.
+   * Advances this formula by a single temporal step.
+   *
+   * <p>Every literal is replaced by the truth value that the given valuation assigns to its atomic
+   * proposition and every {@code X} operator by its operand; every other temporal operator, and
+   * with it the part of the formula below, is left unchanged. For example, stepping {@code (X p0
+   * & p1)} with the valuation containing {@code p1} yields {@code p0}.
    */
   public abstract Formula temporalStep(BitSet valuation);
 
   /**
-   * Expands the temporal operators of this formula by one step, leaving the operator itself in
-   * place wherever it is still needed.
+   * Expands the temporal operators of this formula by one step of their fixpoint equation, keeping
+   * the operator itself as an operand.
    *
-   * <p>For example, {@code F phi} unfolds to {@code phi || F phi} and {@code G phi} unfolds to
-   * {@code phi && G phi}. The result is equivalent to the unfolding rule of the operator and is
-   * saturated, i.e., unfolding it again does not expand any further temporal operator.
+   * <p>For example, {@code F phi} unfolds to {@code phi || F phi}, {@code G phi} to {@code phi
+   * && G phi}, and {@code (phi U psi)} to {@code psi || (phi && (phi U psi))}.
+   * The next-time operator does not expand; {@code X phi} unfolds to itself. The result is
+   * equivalent to this formula.
    */
   public abstract Formula unfold();
 
