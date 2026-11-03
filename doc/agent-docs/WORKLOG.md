@@ -23,6 +23,15 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
+## 2026-11-03 — Claude (glm-5.3) — unit 7
+
+**Claim:** unit 7 (`owl.ltl` — `Formula`, operators, factories, 23 files)
+**Status:** in progress
+
+Starting accuracy/consistency/readability improvement of unit 7, phases 1–3.
+
+---
+
 ## 2026-11-03 — Claude (glm-5.3) — unit 6
 
 **Claim:** unit 6 (`owl.automaton.minimization` + `owl.automaton.determinization`, 4 files)
