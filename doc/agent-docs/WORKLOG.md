@@ -23,6 +23,15 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
+## 2026-11-03 — Claude (glm-5.3) — unit 5
+
+**Claim:** unit 5 (`owl.automaton.algorithm` + `owl.automaton.algorithm.simulations`, 21 files)
+**Status:** in progress
+
+Starting accuracy/consistency/readability improvement of unit 5, phases 1–2.
+
+---
+
 ## 2026-11-03 — Claude (glm-5.3) — unit 4
 
 **Claim:** unit 4 (`owl.automaton.edge` + `owl.automaton.hoa` + `owl.automaton.symbolic`, 17 files)
