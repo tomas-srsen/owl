@@ -252,3 +252,25 @@ although max parity collects the last
   ParityAcceptanceOptimizations.lambda$minimizePriorities$1`.
 - **Suggested fix (for the owner, not for agents):** look up the same extreme color that was
   collected (`last()` for max parity, `first()` for min parity).
+
+## I-15: `VariableAllocation.typeOf` implementations report an out-of-range index with a different
+exception than the interface documents
+
+- **Found:** 2026-11-03, by Claude (glm-5.3), while documenting
+  `owl.automaton.symbolic.SymbolicAutomaton`
+- **Status:** confirmed (throwaway probe, 2026-11-03)
+- **File:** `src/main/java/owl/automaton/symbolic/SymbolicAutomaton.java`
+- **What:** the interface documents `@throws IllegalArgumentException` for an index that is not a
+  variable of the allocation, and its default implementation does throw that — but both concrete
+  implementations range-check first and report an out-of-range index with an
+  `IndexOutOfBoundsException`: `RangedVariableAllocator.RangedAllocation.typeOf` goes through
+  `Objects.checkIndex`, and `ManualVariableAllocation.typeOf` through `List.get`. Callers catching
+  the documented exception miss the actually thrown one.
+- **Evidence:** probe reading a one-state Büchi automaton with `HoaReader.read(...)`, encoding it
+  with `SymbolicAutomaton.of(...)` (which uses `RangedVariableAllocator`), and calling
+  `variableAllocation().typeOf(999)`: threw `java.lang.IndexOutOfBoundsException: Index 999 out of
+  bounds for length 4`. The default implementation visibly throws
+  `IllegalArgumentException(variable + " is not a variable!")`.
+- **Suggested fix (for the owner, not for agents):** unify the contract — either let the
+  implementations throw `IllegalArgumentException` as documented, or document the
+  `IndexOutOfBoundsException`. The javadoc now mentions both exceptions.
