@@ -356,3 +356,27 @@ an edge to the recorded target
   `ForwardDirectSimulation.edges` — in a state of Spoiler whose recorded sequence is empty, loop
   with an even color when `(odd, even)` is in `knownPairs`. The javadoc now states that the set is
   retained but never made winning.
+
+## I-20: `History.stepHistory` rejects the 64th atomic proposition, crashing the delag translation
+on 64-AP formulas
+
+- **Found:** 2026-11-04, by Claude (glm-5.3), while documenting `owl.translations.delag.History`
+- **Status:** confirmed (throwaway probe, 2026-11-04)
+- **File:** `src/main/java/owl/translations/delag/History.java`
+- **What:** the guard `checkArgument(present.length() < 64)` rejects every letter in which atomic
+  proposition 63 is set (`BitSet.length()` is the index of the highest set bit plus one), although
+  `History.get` and the extractor of `RequiredHistory` both explicitly allow atom indices below
+  64. A delag translation whose required history records the 64th atomic proposition therefore
+  crashes with a bare `IllegalArgumentException` as soon as an edge over such a letter is computed
+  — the edge-tree descent itself already evaluates a representative letter with the proposition
+  set, so even a query under a different letter crashes. Only atomic propositions of index below
+  63 are usable, so formulas with 64 or more atomic propositions cannot be translated whenever a
+  limit leaf has to remember a literal of index 63.
+- **Evidence:** probe `new DelagBuilder(x -> null).apply(LtlParser.parse("G F X p63", p0..p63))`
+  followed by `automaton.edge(initialState, {p62})`: threw `IllegalArgumentException` at
+  `History.stepHistory(History.java:68)`. The same formula over a single atomic proposition
+  (index 0) translates, and both queried edges are returned.
+- **Suggested fix (for the owner, not for agents):** relax the guard to
+  `present.length() <= 64` (a letter fitting into a single `long`), or reject formulas with too
+  many atomic propositions upfront with a descriptive exception. The javadoc of `History` now
+  states the behaviour as it is.
