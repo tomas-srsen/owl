@@ -72,7 +72,7 @@ one unit at a time.
 | 8 | `owl.ltl.rewriter` (13) | 1–2 | done 1ed980e6 |
 | 9 | `owl.ltl.visitors` (11) | 1–2 | done d4b59fe6 |
 | 10 | `owl.ltl.parser` + `owl.ltl.robust` + `owl.ltl.util` + `owl.ltl.algorithms` (18) | 1–3 `*` | done 4ba722e2 |
-| 11 | `owl.translations` root + `owl.translations.rabinizer` (16) | 1–3 `*` | todo |
+| 11 | `owl.translations` root + `owl.translations.rabinizer` (16) | 1–3 `*` | done 03582147 |
 | 12 | `owl.translations.delag` + `owl.translations.ltl2dela` (12) | 1–3 `*` | todo |
 | 13 | `owl.translations.nbadet` + `owl.translations.nba2ldba` (15) | 1–2 | todo |
 | 14 | `owl.translations.canonical` + `owl.translations.mastertheorem` (17) | 1–2 | todo |

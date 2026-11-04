@@ -26,9 +26,65 @@ Commit the claim/summary entries together with the work they describe.
 ## 2026-11-04 — Claude (glm-5.3) — unit 11
 
 **Claim:** unit 11 (`owl.translations` root + `owl.translations.rabinizer`, 16 files)
-**Status:** in progress
+**Status:** done
+**Commits:** 03582147 Improve the javadoc of the translation repository and Rabinizer classes (unit 11)
 
-Starting accuracy/consistency/readability improvement of unit 11, phases 1–3.
+All three phases done. Every documented claim of the unit was re-read against the implementation;
+every citation was checked against the enum constants of `LtlTranslationRepository` (the STYLE.md
+authority) and `owl.Bibliography`. Three of the 16 files (`GSet`, `MonitorState`, `RabinizerState`)
+needed no change. No code defects found, so no new `ISSUES.md` entries. The worst doc bug was
+`RabinizerConfiguration.eager`: the doc described the eager mode exactly backwards — the code
+applies the temporal step first and unfolds the successor before storing it
+(`unfold().temporalStep(...)` is the *lazy* mode, in both the master and the monitor factory), and
+the unfolding of a monitor state leaves the `G` operators folded (`MonitorUnfoldVisitor`). The
+rabinizer package-info claimed the master automaton of `a U b | X a` has a state `false`, which
+`MasterStateFactory.edgeTree` never creates (probe: the states are the whole formula, `a`,
+`a | b | X (a U b)`, and `tt`); it also carried a broken `@{code}` tag, closing `</p>` tags, the
+unverifiable `G a XOR G b` active-set example (dropped, following the unit-4 precedent for
+unverifiable claims — the code-backed entailment/promise checks and the rankings machinery are
+described instead), and no citation of the defining paper, which is now
+`{@value owl.Bibliography#FMSD_16_CITEKEY}`.
+
+The root package-info credited `BlockingElements` with shortcutting on languages "known to be
+empty or universal" (it recognizes classes decided by a finite prefix — its users in
+ltl2ldba/ltl2dra/ltl2dpa/canonical confirm that reading) and `LtlTranslationRepository` with
+"resolving a command-line specification", which no method does. `defaultTranslation` now states
+which acceptance classes each branching mode supports (verified against the assignability tests:
+(G)Büchi for the first two modes; exactly parity, (generalized) Rabin, or exactly Emerson-Lei for
+the deterministic mode). `smallestAutomaton` described a uniform racing that is not what runs: a
+deterministic translation with an Emerson-Lei condition uses **only** `MS17`, and a
+non-deterministic one with a (generalized) Büchi condition only `EKS20` (whose default options
+include the portfolio); the doc now says so. `citeKey` returns the constant *name*, which for the
+compound-named constants (`SEJK16_EKRS17`, `SYMBOLIC_SE20_BKS10`) is not a `Bibliography` key —
+the doc states the ends-with-suffix convention that `assertCiteKey` enforces. The `lookahead`
+`@param` was a per-component state count; the real contract (from
+`ZielonkaTreeTransformations.transform`) is a budget of states shared by the component searches
+triggered while computing the successors of one state. Smaller fixes:
+`MasterStatePartition.sccs` holds only the non-transient components (transient ones are collapsed
+into `transientStates` and never tracked by a monitor), `MonitorBuilder` names the three fragment
+variants and their trigger conditions, `RabinizerProductEdge` states that equality ignores the
+accumulated acceptance, `NatCartesianProductIterator` documents its domain and odometer order,
+`RabinizerBuilder.build` returns the constructed automaton (not "a mutable copy"), and the
+`ExternalTranslator` `%f` placeholder must be an exact argument. British spellings (recognises,
+behaviour, colours, honours) aligned with STYLE.md. Phase 3 added compiling usage examples to
+`LtlTranslationRepository` and `RabinizerBuilder`, both probe-compiled *and executed* (`F G p`
+yields a 1-state DPA and a 1-state DGRA). The full gate including `Xdoclint:all,-missing` plus
+`reflow.py --dry`, `emptytags.py`, `blockcheck.py`, `spellown.py` and the terminology greps is
+green; the only over-100 lines the `awk` flags are pre-existing *code* lines of the
+`*_DESCRIPTION` string constants, which R3 forbids shortening. No STYLE.md amendment was needed.
+
+Notes for the owner (not filed in `ISSUES.md` because no behaviour is wrong):
+`smallestAutomaton(DETERMINISTIC, EmersonLeiAcceptance.class)` racing only `MS17` while every
+sibling branch races the full enum looks deliberate but conservative — the owner may want
+`LtlToDelaTranslation.SMALLEST_AUTOMATON` there; `LtlToLdbaTranslation.SEJK16`/`EKS20` pass
+`BranchingMode.DETERMINISTIC` to `applyPreAndPostProcessing`, which I read as deliberate (the
+portfolio shortcut must itself be limit-deterministic, and only the non-deterministic portfolio
+would violate that). Note for the unit-15 agent (R7 — I could not edit their file):
+`NormalformDPAConstruction`'s class doc says the lookahead bounds "the number of letters", which
+contradicts `ZielonkaTreeTransformations`' budget-of-states contract that the repository-level
+`translation` doc now follows.
+
+Unit 12 (`owl.translations.delag` + `owl.translations.ltl2dela`, 12 files, phases 1–3) is next.
 
 ---
 
