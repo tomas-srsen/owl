@@ -25,6 +25,66 @@ Commit the claim/summary entries together with the work they describe.
 
 ## 2026-11-04 — Claude (glm-5.3) — unit 10
 
+**Claim:** unit 10 (`owl.ltl.parser` + `owl.ltl.robust` + `owl.ltl.util` + `owl.ltl.algorithms`, 16 files)
+**Status:** done
+**Commits:** 4ba722e2 Improve the javadoc of the LTL parser and analysis classes (unit 10)
+
+All three phases done (the unit carries the phase-3 asterisk). Every documented claim of the unit was
+re-read against the implementation, the grammar claims against `src/main/antlr/LTLLexer.g4` and
+`LTLParser.g4`. No code defects found, so no new `ISSUES.md` entries. The worst doc bugs: `LtlParser`
+claimed "the implication, the equivalence and the exclusive disjunction are not operators of `Formula`
+and are expanded while parsing" — only the implication is expanded (into a disjunction); the other
+two are built as a `Biconditional` (`a ^ b` as `!a <-> b`). `RobustLtlParser` claimed the equivalence
+"is not even present in the grammar" — `BIIMP` (`<->`, `<=>`) is in the shared grammar and is rejected
+with a `ParseCancellationException` while the parse tree is translated. `Split` said an rLTL formula is
+"evaluated in four truth values" (there are five, `Robustness` declares them; the split holds the four
+components above the least one) and described the `grFree` flag as "obtained without an occurrence of
+the robust G operator", which the implication case of `RobustLtlVisitor` violates (a non-grFree left
+operand with a grFree right one yields a flagged split built *with* G, whose four components provably
+coincide — flag set ⟺ components coincide holds over all construction paths, "without G ⟹ flag set"
+holds, the converse does not); the flag doc now states the coinciding-components invariant.
+`LtlfParser.parseAndTranslateToLtl` claimed the result's propositions may be followed by "further
+fresh propositions" of the tail name — exactly one tail name is ever appended. The
+`FormulaIsomorphism` and `LanguageAnalysis` class docs each had a `<p>` glued mid-sentence (a
+docgen-pipeline artifact); the algorithms package-info claimed the decisions reduce to "the emptiness
+or the inclusion problem" although nothing reduces to inclusion.
+
+Unverifiable attributions dropped (unit-4 precedent): the parser package-info contrasted "the
+notation used by owl itself" with "the ltlf inputs accepted by the LTL Syntax Competition", and
+`LtlfParser` cited "the LTL fragment of the SYNTCOMP syntax competition" — both parsers read the
+*same* ANTLR grammar and differ only in the semantics (infinite vs finite words), and no SYNTCOMP
+connection exists anywhere in the repo. `LtlfToLtlTranslator`'s tail proposition "marking the last
+position of the run" marks the positions *of* the run (the axiom `tail && (tail W G !tail) && F
+!tail` makes it true exactly on the prefix); the vague "dually for the until and release operators"
+is replaced by the four concrete binary rewritings, and the `visit` methods of `LtlfToLtlVisitor` now
+carry the rewriting rules their class doc promises (the promise was false before — only `visit(X)`
+had a doc). `PreprocessorVisitor` contracts only F and G towers (X towers are rebuilt, not "left
+untouched") and no longer claims the contraction is "required" (the translator's own FF/GG filtering
+and X-tower handling make it redundant). Smaller fixes: `LtlParser`'s unmatched-capital sentence
+(rejected at parse time, not "lexed as an operator"), the undocumented parse exceptions
+(`RecognitionException`/`ParseCancellationException`) and fixed-list exceptions
+(`IllegalArgumentException` duplicates, `IllegalStateException` unknown variable) plus the
+trailing-unused-name dropping on all four parse methods, `LanguageAnalysis` "complete" → "exact" with
+the disjunction shortcut and the generalized-Büchi translation stated, `FormulaIsomorphism`'s
+factorial search and the `-1` entries of the returned array. Phase 3 added compiling usage examples
+to `LtlParser`, `LtlfParser`, `RobustLtlParser` and `LanguageAnalysis` (accessors verified against
+`LabelledFormula`). The full gate including `Xdoclint:all,-missing` plus `reflow.py --dry`,
+`emptytags.py`, `blockcheck.py`, `spellown.py` and the terminology greps is green. No STYLE.md
+amendment was needed.
+
+`FormulaIsomorphism`'s
+factorial search and the `-1` entries of the returned array. Phase 3 added compiling usage examples
+to `LtlParser`, `LtlfParser`, `RobustLtlParser` and `LanguageAnalysis` (accessors verified against
+`LabelledFormula`). The full gate including `Xdoclint:all,-missing` plus `reflow.py --dry`,
+`emptytags.py`, `blockcheck.py`, `spellown.py` and the terminology greps is green. No STYLE.md
+amendment was needed.
+
+Unit 11 (`owl.translations` root + `owl.translations.rabinizer`, 16 files, phases 1–3) is next.
+
+---
+
+## 2026-11-04 — Claude (glm-5.3) — unit 10
+
 **Claim:** unit 10 (`owl.ltl.parser` + `owl.ltl.robust` + `owl.ltl.util` + `owl.ltl.algorithms`, 18 files)
 **Status:** in progress
 

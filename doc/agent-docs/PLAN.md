@@ -71,7 +71,7 @@ one unit at a time.
 | 7 | `owl.ltl` — `Formula`, operators, factories (23) | 1–3 `*` | done 0e71556e |
 | 8 | `owl.ltl.rewriter` (13) | 1–2 | done 1ed980e6 |
 | 9 | `owl.ltl.visitors` (11) | 1–2 | done d4b59fe6 |
-| 10 | `owl.ltl.parser` + `owl.ltl.robust` + `owl.ltl.util` + `owl.ltl.algorithms` (18) | 1–3 `*` | todo |
+| 10 | `owl.ltl.parser` + `owl.ltl.robust` + `owl.ltl.util` + `owl.ltl.algorithms` (18) | 1–3 `*` | done 4ba722e2 |
 | 11 | `owl.translations` root + `owl.translations.rabinizer` (16) | 1–3 `*` | todo |
 | 12 | `owl.translations.delag` + `owl.translations.ltl2dela` (12) | 1–3 `*` | todo |
 | 13 | `owl.translations.nbadet` + `owl.translations.nba2ldba` (15) | 1–2 | todo |
