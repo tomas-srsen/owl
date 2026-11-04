@@ -40,6 +40,14 @@ public class SplitUntilVisitor extends Converter {
     super(SyntacticFragment.ALL);
   }
 
+  /**
+   * Splits an until formula whose left operand is a conjunction into the conjunction of the until
+   * formulas over its conjuncts.
+   *
+   * @param uOperator
+   *     the until formula to split
+   * @return an equivalent formula with the until operator applied to every conjunct separately
+   */
   @Override
   public Formula visit(UOperator uOperator) {
     if (uOperator.leftOperand() instanceof Conjunction) {

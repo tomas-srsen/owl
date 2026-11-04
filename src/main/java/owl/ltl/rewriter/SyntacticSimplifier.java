@@ -50,9 +50,11 @@ import owl.ltl.visitors.Visitor;
  * Simplifies a formula by syntactic rewrite rules that exploit the semantics of the temporal
  * operators.
  *
- * <p>The rules are applied bottom-up. They resolve a pair of opposite literals to the constant
- * false, let {@code Ga} absorb {@code a}, and simplify the {@code FG} and {@code GF} prefixes, for
- * instance. The rules subsume the propositional laws that {@link PropositionalSimplifier} applies.
+ * <p>The rules are applied bottom-up. They resolve a pair of opposite literals to a constant, let
+ * {@code Ga} absorb {@code a}, drop a fixpoint applied to an operand it already implies ({@code F}
+ * over an eventual formula, for instance), and rewrite the {@code FG} and {@code GF} prefixes, for
+ * instance. The propositional laws, such as the factoring of a shared disjunct, are applied by the
+ * complementary {@link PropositionalSimplifier}.
  */
 public final class SyntacticSimplifier implements Visitor<Formula>, UnaryOperator<Formula> {
 
@@ -477,14 +479,19 @@ public final class SyntacticSimplifier implements Visitor<Formula>, UnaryOperato
   /**
    * Simplifies a conjunction by the rules that hold between its conjuncts.
    *
-   * <p>A literal together with its negation yields the constant false, {@code Ga} absorbs {@code
-   * a}, {@code X...Xa} and {@code aWb}, {@code Fa} absorbs {@code a}, and {@code Fa} together with
-   * {@code bRa} becomes {@code bMa}.
+   * <p>A literal together with its negation yields the constant false. {@code Ga} absorbs the
+   * conjuncts it implies, namely {@code a}, {@code X...Xa}, {@code bRa} and {@code aWb}, and
+   * together with a conjunct that guarantees {@code !a} to hold eventually it yields the constant
+   * false. {@code Fa} absorbs {@code a}. An until or a weak until is absorbed by its right
+   * operand, and a strong or a weak release is, together with its left operand, replaced by its
+   * right one. {@code Fa} turns {@code aRb} into {@code aMb} and {@code bWa} into {@code bUa}. A
+   * conjunct that is a disjunction loses the disjuncts whose negation is also a conjunct.
    *
    * @param oldConjunction
    *     the conjuncts to simplify
    * @param allowNewFormulas
-   *     whether to apply the two rules that introduce an operator the conjunction did not contain
+   *     whether to apply the two rules that replace conjuncts by a formula with an operator the
+   *     conjunction did not contain
    * @return a conjunction equivalent to that of the given conjuncts
    */
   public static Formula visitConjunction(Collection<Formula> oldConjunction,
@@ -625,10 +632,10 @@ public final class SyntacticSimplifier implements Visitor<Formula>, UnaryOperato
     private final Formula targetFormula;
 
     /**
-     * Determine if the given formula ({@param targetFormula}) is eventually satisfied by any
-     * word satisfying the visited formula.
+     * Creates the checker for the given target formula.
      *
-     * @param targetFormula the formula that should be eventually satisfied.
+     * @param targetFormula
+     *     the formula that should be eventually satisfied
      */
     private EventuallySatisfied(Formula targetFormula) {
       this.targetFormula = targetFormula;

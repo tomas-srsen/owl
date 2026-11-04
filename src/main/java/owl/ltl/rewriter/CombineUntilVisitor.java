@@ -28,10 +28,11 @@ import owl.ltl.UOperator;
 import owl.ltl.visitors.Converter;
 
 /**
- * Rewrites a conjunction of until formulas, combining the ones that share a right operand.
+ * Rewrites the conjunctions of a formula, combining the until conjuncts that share a right
+ * operand.
  *
- * <p>The conjuncts {@code (a U c)} and {@code (b U c)} are replaced by {@code ((a && b) U c)},
- * which is equivalent to them, and every other conjunct is rewritten operand by operand.
+ * <p>The conjuncts {@code (a U c)} and {@code (b U c)} are replaced by the equivalent
+ * {@code ((a && b) U c)}; the conjuncts are rewritten recursively.
  */
 public class CombineUntilVisitor extends Converter {
   /**
@@ -46,7 +47,8 @@ public class CombineUntilVisitor extends Converter {
    *
    * @param conjunction
    *     the conjunction to rewrite
-   * @return an equivalent conjunction with as few {@code U} operators as possible
+   * @return an equivalent conjunction in which the until formulas sharing a right operand are
+   *     combined into a single one
    */
   @Override
   public Formula visit(Conjunction conjunction) {

@@ -33,20 +33,22 @@ import owl.ltl.LabelledFormula;
 public enum SimplifierRepository {
 
   /**
-   * The pipeline that puts the formula into negation normal form and then applies the propositional
-   * and the syntactic simplification.
+   * The pipeline that rewrites every temporal subformula into its negation normal form and then
+   * applies the propositional and the syntactic simplification.
    */
   SYNTACTIC,
 
   /**
-   * The pipeline that puts the formula into negation normal form, normalizes its next operators and
-   * then applies the fairness-aware syntactic simplification.
+   * The pipeline that rewrites every temporal subformula into its negation normal form, normalizes
+   * the next operators inside the fairness ({@code FG} and {@code GF}) subformulas, and then
+   * simplifies those subformulas by pushing the fairness prefix inwards.
    */
   SYNTACTIC_FAIRNESS,
 
   /**
-   * The pipeline that repeats the propositional simplification, the syntactic simplification and
-   * the pull-up of the next operators until the formula stops changing, for at most 100 iterations.
+   * The pipeline that rewrites every temporal subformula into its negation normal form and then
+   * repeats the propositional simplification, the syntactic simplification and the pull-up of the
+   * next operators until an iteration leaves the formula unchanged, for at most 100 iterations.
    */
   SYNTACTIC_FIXPOINT,
 
@@ -57,7 +59,8 @@ public enum SimplifierRepository {
   PULL_UP_X,
 
   /**
-   * The rewriting that moves every next operator down to the literals it applies to.
+   * The rewriting that moves every next operator down to the literals it applies to, through the
+   * Boolean and the temporal operators, dropping the ones in front of a Boolean constant.
    */
   PUSH_DOWN_X,
 
@@ -114,11 +117,12 @@ public enum SimplifierRepository {
   }
 
   /**
-   * Simplifies the formula of the given labelled formula, keeping its atomic propositions.
+   * Simplifies the formula of the given labelled formula.
    *
    * @param formula
    *     the labelled formula to simplify
-   * @return the simplified formula wrapped under the atomic propositions of {@code formula}
+   * @return the simplified formula labelled with the atomic propositions of {@code formula},
+   *     minus the trailing ones the simplified formula does not use
    */
   public LabelledFormula apply(LabelledFormula formula) {
     return formula.wrap(apply(formula.formula()));

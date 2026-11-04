@@ -30,8 +30,9 @@ import owl.ltl.visitors.Converter;
 /**
  * Shifts the atomic propositions of a formula to a contiguous range of indices.
  *
- * <p>Indices that the formula does not use are dropped, and the resulting mapping records for every
- * original index the new one, or {@link #UNDEFINED}.
+ * <p>An index the formula does not use is dropped. The mapping records, for every index up to and
+ * including the highest one the formula uses, the new index, or {@link #UNDEFINED} if the formula
+ * does not use that particular index; indices beyond the highest used one are not recorded.
  */
 public final class LiteralMapper {
   /**
@@ -96,12 +97,14 @@ public final class LiteralMapper {
    */
   public static final class ShiftedLabelledFormula {
     /**
-     * The input formula with its atomic propositions renumbered to a contiguous range.
+     * The input formula with its atomic propositions renumbered to a contiguous range, labelled
+     * with the atomic propositions it uses.
      */
     public final LabelledFormula formula;
     /**
      * Mapping from an index of the input to the index the proposition received in {@link #formula},
-     * or {@link LiteralMapper#UNDEFINED} for an index no proposition of the formula uses.
+     * or {@link LiteralMapper#UNDEFINED} for an index below the highest used one that no
+     * proposition of the formula uses; indices beyond the highest used one are not recorded.
      */
     public final ImmutableIntArray mapping;
 

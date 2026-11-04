@@ -21,12 +21,14 @@
  * Contains the rewriting and simplification of LTL formulas.
  *
  * <p>{@link owl.ltl.rewriter.SyntacticSimplifier} and the classes it builds on apply a set of local
- * rewriting rules to a formula until it stabilizes: propositional simplification, the elimination
- * and the pulling up or pushing down of {@code X} operators, the splitting and merging of {@code U}
- * subformulas, and simplification under a syntactic fairness assumption. {@link
- * owl.ltl.rewriter.NormalForms} computes the negation normal form and the positive forms of a
- * formula. The rewriting driven by fixpoints and the selector lives in {@link
- * owl.translations.mastertheorem}.
+ * rewriting rules to a formula in a single bottom-up pass: propositional simplification, the
+ * pulling up or pushing down of {@code X} operators, the splitting and merging of {@code U}
+ * subformulas, and the simplification of the fairness ({@code FG} and {@code GF}) formulas. The
+ * pipelines assembled from these rules are exposed by {@link SimplifierRepository}.
+ * {@link owl.ltl.rewriter.NormalForms} computes the conjunctive and the disjunctive normal form of
+ * a formula over its temporal atoms, and {@link owl.ltl.rewriter.LiteralMapper} shifts the atomic
+ * propositions to a contiguous range of indices. The rewriting driven by fixpoints and the selector
+ * lives in {@link owl.translations.mastertheorem}.
  */
 @EverythingIsNonnullByDefault
 package owl.ltl.rewriter;

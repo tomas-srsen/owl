@@ -42,11 +42,17 @@ import owl.ltl.visitors.Converter;
 import owl.ltl.visitors.PropositionalVisitor;
 
 /**
- * Simplifies a formula by applying the laws of propositional logic while leaving the temporal
- * structure untouched.
+ * Simplifies a formula by the laws of propositional logic, reasoning about the temporal
+ * subformulas as units.
  *
- * <p>The rewriter flattens nested conjunctions and disjunctions, removes redundant operands, and
- * short-circuits on the Boolean constants.
+ * <p>Within a conjunction or a disjunction, the rewriter collects the literal and the temporal
+ * operands as units and simplifies the remaining operands under the assumption that the units
+ * hold: an operand that the units imply or contradict is replaced by a constant, and a
+ * contradictory pair of units collapses the whole operator to a constant. A disjunct shared by
+ * all conjuncts of a conjunction of disjunctions is factored out, and dually, e.g.
+ * {@code (x || a) && (x || b)} becomes {@code x || (a && b)}. Nested conjunctions and disjunctions
+ * are flattened, redundant operands removed, and the Boolean constants short-circuited by the
+ * factories the rewriter rebuilds the operators with.
  */
 public class PropositionalSimplifier extends Converter {
 
@@ -65,6 +71,14 @@ public class PropositionalSimplifier extends Converter {
     super(SyntacticFragment.ALL);
   }
 
+  /**
+   * Rewrites every operand and then simplifies the conjunction by propagating its literal and
+   * temporal units into the other operands and by factoring a disjunct shared by all conjuncts.
+   *
+   * @param conjunction
+   *     the conjunction to simplify
+   * @return a formula equivalent to the conjunction
+   */
   @Override
   public Formula visit(Conjunction conjunction) {
     var newConjunction = super.visit(conjunction);
@@ -135,6 +149,14 @@ public class PropositionalSimplifier extends Converter {
     return newConjunction;
   }
 
+  /**
+   * Rewrites every operand and then simplifies the disjunction by propagating its literal and
+   * temporal units into the other operands and by factoring a conjunct shared by all disjuncts.
+   *
+   * @param disjunction
+   *     the disjunction to simplify
+   * @return a formula equivalent to the disjunction
+   */
   @Override
   public Formula visit(Disjunction disjunction) {
     var newDisjunction = super.visit(disjunction);

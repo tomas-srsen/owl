@@ -37,7 +37,8 @@ import owl.ltl.visitors.BinaryVisitor;
 
 /**
  * Pushes the {@code X} operators of a formula downwards through the Boolean operators, so that
- * they end up directly in front of a literal or a temporal operator.
+ * they end up directly in front of a literal or a temporal operator; the ones in front of a
+ * Boolean constant vanish.
  */
 public final class PushNextThroughPropositionalVisitor implements BinaryVisitor<Integer, Formula> {
   /**
@@ -51,7 +52,8 @@ public final class PushNextThroughPropositionalVisitor implements BinaryVisitor<
    *
    * @param formula
    *     the formula to rewrite
-   * @return an equivalent formula in which the {@code X} operators occur as deep as possible
+   * @return an equivalent formula in which every {@code X} operator is applied directly to a
+   *     literal or a temporal operator
    */
   public static Formula apply(Formula formula) {
     return formula.accept(INSTANCE, 0);
@@ -62,8 +64,8 @@ public final class PushNextThroughPropositionalVisitor implements BinaryVisitor<
    *
    * @param formula
    *     the labelled formula to rewrite
-   * @return a labelled formula equivalent to {@code formula} in which the {@code X} operators occur
-   *     as deep as possible
+   * @return a labelled formula equivalent to {@code formula} in which every {@code X} operator is
+   *     applied directly to a literal or a temporal operator
    */
   public static LabelledFormula apply(LabelledFormula formula) {
     return formula.wrap(apply(formula.formula()));

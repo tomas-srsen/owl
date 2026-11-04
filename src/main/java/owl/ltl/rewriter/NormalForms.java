@@ -43,11 +43,13 @@ import owl.ltl.SyntacticFragments;
 import owl.ltl.visitors.PropositionalVisitor;
 
 /**
- * Transforms a formula into a conjunctive or a disjunctive normal form over propositional logic,
- * treating the temporal subformulas as atoms.
+ * Computes the conjunctive and the disjunctive normal form of a formula over propositional logic,
+ * treating every temporal subformula as an atom.
  *
- * <p>The clauses are obtained over a set of literals that may be extended by synthetic literals,
- * which is how the encodings of the master theorem keep the result small.
+ * <p>The normal form is built over the atoms of the formula, optionally extended by synthetic
+ * literals: the operands that a caller-selected function picks from a conjunction or a disjunction
+ * are combined into a single atom that is not expanded any further. The encodings of the master
+ * theorem use this to keep their normal forms small.
  */
 public final class NormalForms {
   /**
@@ -95,20 +97,27 @@ public final class NormalForms {
   /**
    * Computes the clauses of a conjunctive normal form of the given formula.
    *
+   * <p>Only inclusion-minimal clauses are returned: a clause that contains another returned
+   * clause is subsumed and omitted. The returned set and its elements are unmodifiable.
+   *
    * @param formula
    *     the formula to transform
    * @return a set of clauses whose conjunction is equivalent to the given formula
+   * @throws UnsupportedOperationException
+   *     if the propositional skeleton of {@code formula} contains a negation or a biconditional
    */
   public static Set<Set<Formula>> toCnf(Formula formula) {
     return toCnf(formula, x -> Set.of());
   }
 
   /**
-   * Computes the clauses of a conjunctive normal form of the given formula, over the literals the
-   * given function extends them with.
+   * Computes the clauses of a conjunctive normal form of the given formula, over the atoms the
+   * given function extends the ones of the formula with.
    *
    * <p>The operands the function selects from an operator are replaced by their conjunction or
-   * disjunction and taken as a single atom, so they are not expanded any further.
+   * disjunction and taken as a single atom, so they are not expanded any further. Only
+   * inclusion-minimal clauses are returned: a clause that contains another returned clause is
+   * subsumed and omitted. The returned set and its elements are unmodifiable.
    *
    * @param formula
    *     the formula to transform
@@ -116,6 +125,8 @@ public final class NormalForms {
    *     the function selecting the operands of an operator that form a synthetic literal
    * @return a set of clauses over the literals of the formula and the synthetic ones, whose
    *     conjunction is equivalent to the input
+   * @throws UnsupportedOperationException
+   *     if the propositional skeleton of {@code formula} contains a negation or a biconditional
    */
   public static Set<Set<Formula>> toCnf(Formula formula,
     Function<? super Formula.NaryPropositionalOperator,
@@ -141,20 +152,27 @@ public final class NormalForms {
   /**
    * Computes the terms of a disjunctive normal form of the given formula.
    *
+   * <p>Only inclusion-minimal terms are returned: a term that contains another returned term is
+   * subsumed and omitted. The returned set and its elements are unmodifiable.
+   *
    * @param formula
    *     the formula to transform
    * @return a set of terms whose disjunction is equivalent to the given formula
+   * @throws UnsupportedOperationException
+   *     if the propositional skeleton of {@code formula} contains a negation or a biconditional
    */
   public static Set<Set<Formula>> toDnf(Formula formula) {
     return toDnf(formula, x -> Set.of());
   }
 
   /**
-   * Computes the terms of a disjunctive normal form of the given formula, over the literals the
-   * given function extends them with.
+   * Computes the terms of a disjunctive normal form of the given formula, over the atoms the given
+   * function extends the ones of the formula with.
    *
    * <p>The operands the function selects from an operator are replaced by their conjunction or
-   * disjunction and taken as a single atom, so they are not expanded any further.
+   * disjunction and taken as a single atom, so they are not expanded any further. Only
+   * inclusion-minimal terms are returned: a term that contains another returned term is subsumed
+   * and omitted. The returned set and its elements are unmodifiable.
    *
    * @param formula
    *     the formula to transform
@@ -162,6 +180,8 @@ public final class NormalForms {
    *     the function selecting the operands of an operator that form a synthetic literal
    * @return a set of terms over the literals of the formula and the synthetic ones, whose
    *     disjunction is equivalent to the input
+   * @throws UnsupportedOperationException
+   *     if the propositional skeleton of {@code formula} contains a negation or a biconditional
    */
   public static Set<Set<Formula>> toDnf(Formula formula,
     Function<? super Formula.NaryPropositionalOperator,
