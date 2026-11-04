@@ -31,11 +31,11 @@ import owl.ltl.XOperator;
 
 /**
  * A visitor that reads a formula as a propositional formula whose atoms are the literals and the
- * temporal operators.
+ * maximal temporal subformulas.
  *
  * <p>The {@code visit} methods of the seven temporal operators are final and only forward to {@link
  * #visit(Formula.TemporalOperator)}, so an implementation treats them uniformly and never descends
- * into their operands. The Boolean connectives are left to the implementation.
+ * into their operands. The Boolean connectives and the constants are left to the implementation.
  */
 public abstract class PropositionalIntVisitor implements IntVisitor {
 

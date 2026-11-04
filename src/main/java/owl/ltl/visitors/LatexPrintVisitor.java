@@ -39,8 +39,8 @@ import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 
 /**
- * Prints a formula as a LaTeX string, using the mathematical symbols for the temporal operators and
- * subscripted indices for the atomic propositions of the given alphabet.
+ * Prints a formula as a LaTeX string, using LaTeX commands such as {@code \wedge} and {@code \U}
+ * for the operators and printing the atomic propositions under the names of a given alphabet.
  *
  * <p>The negation and the biconditional are not supported and throw an {@link
  * UnsupportedOperationException}.
@@ -53,7 +53,8 @@ public class LatexPrintVisitor implements Visitor<String> {
    * Creates a visitor that prints literals under the names of the given alphabet.
    *
    * @param alphabet
-   *     the names of the atomic propositions, indexed by their index in the formula
+   *     the names of the atomic propositions; the entry at an index names the proposition of that
+   *     index
    */
   public LatexPrintVisitor(List<String> alphabet) {
     this.alphabet = List.copyOf(alphabet);

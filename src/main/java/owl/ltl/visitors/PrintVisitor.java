@@ -44,10 +44,12 @@ import owl.ltl.XOperator;
  * Prints a formula as a string in the syntax that the parser accepts.
  *
  * <p>The biconditional, the conjunction and the disjunction are always printed in parentheses, the
- * negation and the temporal operators put their symbol in front of a parenthesized operand, and an
- * atomic proposition is printed under its name if the formula carries a list of names and as {@code
- * p} followed by its index otherwise. The flag {@code parenthesize} additionally parenthesizes
- * every operand.
+ * negation and the unary temporal operators put their symbol in front of a parenthesized operand,
+ * and a binary temporal operator separates its parenthesized operands by its symbol. An atomic
+ * proposition is printed under its name if the formula carries a list of names and as {@code p}
+ * followed by its index otherwise. The flag {@code parenthesize} additionally parenthesizes the
+ * operand of every operator but the binary temporal ones, whose operands are parenthesized
+ * anyway.
  */
 public final class PrintVisitor implements Visitor<String> {
   private final boolean parenthesize;
@@ -67,7 +69,7 @@ public final class PrintVisitor implements Visitor<String> {
    * @param formula
    *     the input to print
    * @param parenthesize
-   *     if true, parenthesize every operator
+   *     if true, parenthesize every operand
    * @return the printed formula
    */
   public static String toString(LabelledFormula formula, boolean parenthesize) {

@@ -21,10 +21,15 @@
  * Contains the visitor interfaces for LTL formulas and their implementations.
  *
  * <p>{@link owl.ltl.visitors.Visitor} and {@link owl.ltl.visitors.BinaryVisitor} dispatch on the
- * operator of a formula, {@link owl.ltl.visitors.IntVisitor} computes an integer measure such as
- * the size of a formula or its X-depth, and {@link owl.ltl.visitors.Converter} rewrites a formula
- * into an equisatisfiable one over a smaller signature. The remaining classes print a formula in
- * the infix and in the LaTeX notation.
+ * operator of a formula, {@link owl.ltl.visitors.IntVisitor} computes an integer measure —
+ * {@link owl.ltl.visitors.XDepthVisitor}, for example, computes the next-time depth — and {@link
+ * owl.ltl.visitors.PropositionalVisitor} and {@link owl.ltl.visitors.PropositionalIntVisitor}
+ * treat the temporal operators as atoms of a propositional skeleton. {@link
+ * owl.ltl.visitors.Converter} rewrites a formula bottom-up into an equivalent one over a
+ * restricted set of operators, and its subclass {@link owl.ltl.visitors.UnabbreviateVisitor}
+ * eliminates the operators {@code W}, {@code M} and {@code R}. Finally, {@link
+ * owl.ltl.visitors.PrintVisitor} and {@link owl.ltl.visitors.LatexPrintVisitor} print a formula in
+ * the syntax the parser accepts and in LaTeX notation.
  */
 @EverythingIsNonnullByDefault
 package owl.ltl.visitors;

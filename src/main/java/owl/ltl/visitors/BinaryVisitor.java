@@ -36,8 +36,8 @@ import owl.ltl.WOperator;
 import owl.ltl.XOperator;
 
 /**
- * A visitor that computes a value of type {@code R} from a formula while carrying a parameter of
- * type {@code P} through the recursion.
+ * A visitor that computes a value of type {@code R} from a formula while additionally passing a
+ * parameter of type {@code P} to every visit method.
  *
  * <p>Like {@link Visitor}, every {@code visit} method has a default implementation throwing an
  * {@link UnsupportedOperationException}, so an implementation only overrides the operator classes

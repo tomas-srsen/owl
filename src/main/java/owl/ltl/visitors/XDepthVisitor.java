@@ -30,13 +30,14 @@ import owl.ltl.Literal;
 import owl.ltl.XOperator;
 
 /**
- * Computes the next-time depth of a formula, i.e., the number of {@code X} operators stacked in
- * front of a subformula.
+ * Computes the next-time depth of a formula, i.e., the largest number of {@code X} operators on a
+ * path from the root of the syntax tree to one of its leaves.
  *
  * <p>The visitor is defined for the literals, the constants, conjunction, disjunction, {@code F},
- * {@code G} and {@code X}, and takes the greatest depth of the operands of a conjunction or a
- * disjunction. Every other operator, in particular {@code U}, {@code W}, {@code M}, {@code R}, the
- * negation and the biconditional, throws an {@link UnsupportedOperationException}.
+ * {@code G} and {@code X}. An {@code F} or a {@code G} passes the depth of its operand through, a
+ * conjunction or a disjunction takes the greatest depth of its operands, and every other
+ * operator, in particular {@code U}, {@code W}, {@code M}, {@code R}, the negation and the
+ * biconditional, throws an {@link UnsupportedOperationException}.
  */
 public class XDepthVisitor implements IntVisitor {
 

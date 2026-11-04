@@ -31,21 +31,25 @@ import owl.ltl.UOperator;
 import owl.ltl.WOperator;
 
 /**
- * Rewrites the operators of a given set into the primitives of LTL.
+ * Rewrites the weak until and the release operators of a formula into the remaining operators.
  *
- * <p>Only {@code W}, {@code M} and {@code R} can be eliminated: each is replaced by the combination
- * of the remaining operators that its definition gives, while every other operator is only
- * rewritten bottom-up.
+ * <p>Only {@code W}, {@code M} and {@code R} can be eliminated: {@code a W b} becomes {@code G a |
+ * (a U b)}, {@code a M b} becomes {@code b U (a & b)}, and {@code a R b} becomes {@code G b | (b U
+ * (a & b))}, while every other operator is only rewritten bottom-up, as by {@link Converter}.
+ * The input is expected in negation normal form: the super constructor is given {@link
+ * SyntacticFragment#NNF}, so a negation or a biconditional is rejected with an {@link
+ * UnsupportedOperationException}.
  */
 public class UnabbreviateVisitor extends Converter {
 
   private final Set<Class<? extends Formula>> classes;
 
   /**
-   * Creates a visitor that expands the given operator classes into primitives.
+   * Creates a visitor that eliminates the given operator classes.
    *
    * @param classes
-   *     the operator classes to eliminate; every other operator is rebuilt unchanged
+   *     the operator classes to eliminate; only {@code W}, {@code M} and {@code R} in the set have
+   *     an effect, every other operator is rebuilt as by {@link Converter}
    */
   public UnabbreviateVisitor(Set<Class<? extends Formula>> classes) {
     super(SyntacticFragment.NNF);
