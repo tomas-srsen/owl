@@ -52,7 +52,7 @@ import owl.translations.delag.ProductState.Builder;
  * FG}, a {@code GF}, or a fallback language.
  *
  * <p>The tree yields the Emerson-Lei acceptance expression of the constructed automaton and
- * computes, component by component, the successor product state and the colours of an edge.
+ * computes, component by component, the successor product state and the colors of an edge.
  */
 abstract class DependencyTree<T> {
   static <T> DependencyTree<T> createAnd(List<DependencyTree<T>> children) {

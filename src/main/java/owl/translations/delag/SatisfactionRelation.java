@@ -36,12 +36,20 @@ final class SatisfactionRelation {
   }
 
   /**
-   * Determines if the {@code past} is a model for the {@code formula}.
+   * Tests whether the formula holds at the position the history anchors for its {@code X}-depth.
    *
+   * <p>The anchor lies as many letters before the present letter as the {@code X}-depth of the
+   * formula is large, so a literal under the maximal number of {@code X} operators is read from
+   * {@code present} and every shallower literal from the history.
+   *
+   * @param past
+   *     the history of the letters before the present one
+   * @param present
+   *     the letter that follows the history
    * @param formula
-   *     the formula
-   *
-   * @return true if past |= formula.
+   *     the formula to evaluate
+   * @return true if the formula holds at the anchored position, or false if the {@code X}-depth
+   *     of the formula exceeds the length of the history
    */
   static boolean models(History past, BitSet present, Formula formula) {
     @Nonnegative

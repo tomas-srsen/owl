@@ -43,8 +43,12 @@ import owl.translations.delag.DependencyTree.Leaf;
 import owl.translations.delag.DependencyTree.Type;
 
 /**
- * Builds a {@link DependencyTree} for a formula, allocating one acceptance colour per leaf and
+ * Builds a {@link DependencyTree} for a formula, allocating the acceptance colors of the leaves and
  * handing every subformula outside the supported fragment to the fallback construction.
+ *
+ * <p>Most leaves receive one acceptance color of their own; a fallback leaf reserves as many colors
+ * as the acceptance of its automaton has sets, and a safety or co-safety leaf that piggybacks on
+ * another leaf reuses that leaf's color instead of a fresh one.
  */
 class DependencyTreeFactory<T> extends PropositionalVisitor<DependencyTree<T>> {
 

@@ -32,8 +32,9 @@ import owl.ltl.Literal;
  * The sequence of recently read letters that the construction needs in order to evaluate
  * subformulas of bounded {@code X}-depth.
  *
- * <p>A history stores one {@code long} per time step and at most 64 atomic propositions per step,
- * and is interned so that equal histories coincide as objects.
+ * <p>A history stores one {@code long} per time step, so a letter is rejected with an {@code
+ * IllegalArgumentException} whenever an atomic proposition of index 63 or higher is set in it.
+ * Equal histories are interned so that they coincide as objects.
  */
 final class History {
 

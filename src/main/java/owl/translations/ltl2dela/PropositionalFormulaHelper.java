@@ -33,29 +33,29 @@ import owl.collections.Numbering;
 import owl.logic.propositional.PropositionalFormula;
 
 /**
- * Computes a partial assignment of propositional variables that pins a formula down to a given
- * refinement of itself.
+ * Computes a partial assignment of propositional variables that pins a formula down to one of its
+ * refinements.
  */
 public final class PropositionalFormulaHelper {
 
   private PropositionalFormulaHelper() {}
 
   /**
-   * Computes a partial assignment of the variables of {@code formula} under which it coincides with
-   * {@code refinedFormula}.
+   * Computes an assignment of the variables of {@code formula} that do not occur in {@code
+   * refinedFormula} under which the two formulas coincide.
    *
-   * <p>The variables that do not occur in {@code refinedFormula} are the ones the assignment is
-   * free to pick; they are mapped to {@code null} in the returned map, while the variables of
-   * {@code refinedFormula} carry the chosen truth value.
+   * <p>The variables occurring in {@code refinedFormula} remain free: the returned map assigns
+   * the chosen truth value only to the remaining variables of {@code formula}, and leaves out the
+   * ones the formula does not depend on.
    *
    * @param <K>
    *     the type of the variables
    * @param formula
-   *     the formula to refine
+   *     the formula to pin down
    * @param refinedFormula
-   *     the formula the assignment has to agree with
-   * @return a map from every variable of {@code formula} to its assigned truth value, or {@code
-   *     null} if no such assignment exists
+   *     the formula with fewer variables that {@code formula} has to coincide with
+   * @return the chosen assignment, or {@code null} if the two formulas coincide under no
+   *     assignment
    * @throws IllegalArgumentException
    *     if {@code formula} does not contain all variables of {@code refinedFormula}
    */

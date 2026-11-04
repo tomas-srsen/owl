@@ -22,9 +22,12 @@
  * described in {@value owl.Bibliography#UNDER_SUBMISSION_21_CITEKEY} ({@link
  * owl.Bibliography#UNDER_SUBMISSION_21}).
  *
- * <p>{@link owl.translations.ltl2dela.NormalformDELAConstruction} rewrites the formula locally into
- * the delta-2 normal form and then applies a specialized product construction, so that each
- * temporal subformula can be translated directly into a deterministic Büchi or co-Büchi automaton.
+ * <p>{@link owl.translations.ltl2dela.NormalformDELAConstruction} rewrites every temporal
+ * subformula outside the {@code Delta_2} class locally into the {@code Delta_2} normal form of
+ * {@value owl.Bibliography#LICS_20_CITEKEY} and then applies a specialized product construction:
+ * each subformula ends up in the {@code Sigma_2} or {@code Pi_2} class and is tracked by the
+ * deterministic Büchi automaton for the safety-co-safety fragment, a {@code Sigma_2} subformula
+ * through its negation.
  */
 @EverythingIsNonnullByDefault
 package owl.translations.ltl2dela;

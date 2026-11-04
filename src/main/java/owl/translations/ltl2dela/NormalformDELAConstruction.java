@@ -81,12 +81,19 @@ import owl.translations.mastertheorem.Normalisation;
  * Translates an LTL formula into a deterministic Emerson-Lei automaton, following the translation
  * of {@value owl.Bibliography#UNDER_SUBMISSION_21_CITEKEY}.
  *
- * <p>Every temporal subformula that is not already safety or co-safety is locally rewritten into
- * the {@code Delta_2} normal form by {@link owl.translations.mastertheorem.Normalisation}, choosing
- * between the two dual normal forms. The resulting {@code Sigma_2} and {@code Pi_2} components are
- * tracked in a product over the rejecting breakpoint states of the deterministic Büchi automaton
- * for the {@code G F} fragment, and the Emerson-Lei condition is the propositional skeleton of the
- * initial state, in which every colour stands for one such component.
+ * <p>Every temporal subformula outside the {@code Delta_2} class is locally rewritten into the
+ * {@code Delta_2} normal form by {@link owl.translations.mastertheorem.Normalisation}, choosing
+ * between the two dual normal forms. The resulting {@code Sigma_2} and {@code Pi_2} components
+ * are tracked in a product of rejecting breakpoint states of a single shared deterministic Büchi
+ * automaton for the safety-co-safety fragment, where a {@code Sigma_2} component is tracked
+ * through the automaton of its negation. The Emerson-Lei condition is the propositional skeleton
+ * of the initial state, in which every color stands for one such component.
+ *
+ * <p>Translate a formula:
+ * <pre>{@code
+ * Automaton<NormalformDELAConstruction.State, ?> automaton
+ *     = new NormalformDELAConstruction().apply(LtlParser.parse("F G p"));
+ * }</pre>
  */
 public final class NormalformDELAConstruction
     implements Function<LabelledFormula, Automaton<NormalformDELAConstruction.State, ?>> {
@@ -120,15 +127,16 @@ public final class NormalformDELAConstruction
 
   /**
    * Constructs the deterministic Emerson-Lei automaton together with the information needed to
-   * transform its acceptance condition.
+   * transform its acceptance condition, for example into a parity condition (see {@link
+   * owl.translations.ltl2dpa.NormalformDPAConstruction}).
    *
-   * <p>The formula is first pushed into negation normal form with its {@code X}-operators moved in
-   * front of temporal operators, and is then locally rewritten into the {@code Delta_2} normal form
-   * before the product construction is applied.
+   * <p>The formula is first rewritten so that its {@code X}-operators sit directly in front of
+   * temporal operators and no negation remains, and is then locally rewritten into the {@code
+   * Delta_2} normal form before the product construction is applied.
    *
    * @param formula
    *     the formula to translate
-   * @return the constructed automaton and the mapping from states to accepting components
+   * @return the constructed automaton together with its per-state acceptance information
    */
   public Construction applyConstruction(LabelledFormula formula) {
     // Ensure that the input formula is in negation normal form and that
@@ -194,12 +202,14 @@ public final class NormalformDELAConstruction
   }
 
   /**
-   * The automaton constructed for a single formula, together with the acceptance description of its
-   * states.
+   * The automaton constructed for a single formula, together with the per-state acceptance
+   * information needed to transform its Emerson-Lei condition.
    *
-   * <p>The automaton runs over the rejecting breakpoint states of {@link
-   * owl.translations.canonical.DeterministicConstructions.SafetyCoSafety}, so that the Emerson-Lei
-   * condition can be read off the classification of the components a state tracks.
+   * <p>The states of the automaton pair the propositional skeleton of the formula over its
+   * components with the rejecting breakpoint states that {@link
+   * owl.translations.canonical.DeterministicConstructions.SafetyCoSafety} assigns to these
+   * components. Whenever a successor state is created, the classification of a component as
+   * terminal or weak lets the construction substitute constants into the skeleton.
    */
   public static class Construction {
 
@@ -840,7 +850,7 @@ public final class NormalformDELAConstruction
     }
 
     /**
-     * Returns the propositional formula describing which acceptance colours the given state
+     * Returns the propositional formula describing which acceptance colors the given state
      * satisfies.
      *
      * @param state
@@ -1159,6 +1169,18 @@ public final class NormalformDELAConstruction
                       List<BreakpointStateRejecting> stateMapValues,
                       ImmutableBitSet roundRobinCounters) {
 
+    /**
+     * Creates a state, copying the list of component states and checking the invariants that tie
+     * the four components together.
+     *
+     * @throws NullPointerException
+     *     if the skeleton, the tracked indices, or the round-robin counters are null, or if the
+     *     list of component states contains a null entry
+     * @throws IllegalArgumentException
+     *     if the variables of the skeleton are not exactly the tracked indices, if the number of
+     *     tracked indices differs from the number of component states, or if a round-robin
+     *     counter is not among the tracked indices
+     */
     public State {
       Objects.requireNonNull(stateFormula);
       Objects.requireNonNull(stateMapKeys);
@@ -1244,16 +1266,19 @@ public final class NormalformDELAConstruction
     }
 
     /**
-     * Tests whether the tracked components of the two states can be certified to lie in different
-     * strongly connected components.
+     * Tests whether the two states can be certified to lie in different strongly connected
+     * components.
      *
-     * <p>The states must track the same set of components and share their propositional skeleton;
-     * the components are then compared pairwise by {@link
+     * <p>States that track different components or whose skeletons differ are reported as
+     * different right away: the tracked indices and the variables of the skeleton only shrink
+     * along an edge, so such states cannot lie on a common cycle. Otherwise the components of
+     * the two states are compared pairwise by {@link
      * owl.translations.BlockingElements#surelyContainedInDifferentSccs}.
      *
      * @param otherState
      *     the state to compare to
-     * @return true if some tracked component is certainly in another strongly connected component
+     * @return true if the states differ in their tracked components or skeletons, or if some
+     *     tracked component is certainly in another strongly connected component
      */
     public boolean inDifferentSccs(State otherState) {
       if (!stateMapKeys.equals(otherState.stateMapKeys)) {

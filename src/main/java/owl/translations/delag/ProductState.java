@@ -64,7 +64,7 @@ public abstract class ProductState<T> {
    * <p>The derivative is refined on every step and dropped from this map once it evaluates to false
    * or to true, at which point the component turns into a decided value.
    *
-   * @return the current derivative of every undecided safety component
+   * @return the current derivative of every undecided safety and co-safety component
    */
   public abstract Map<Formula, EquivalenceClass> safety();
 

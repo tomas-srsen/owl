@@ -40,12 +40,19 @@ import owl.ltl.LabelledFormula;
 
 /**
  * Entry point of the translation from LTL to deterministic omega-automata whose Emerson-Lei
- * acceptance condition is read off the alternating cycles of the derived graph, as presented in
+ * acceptance condition is read off the skeleton of the formula's dependency tree, as presented in
  * {@value owl.Bibliography#GANDALF_17_CITEKEY}.
  *
  * <p>The formula is turned into a dependency tree whose leaves are handled either directly or by a
  * fallback translation, and the constructed automaton pairs the product of these leaves with the
  * finite history of the recently read letters.
+ *
+ * <p>Translate a formula with a fallback translation for the unsupported subformulas:
+ * <pre>{@code
+ * Automaton<State<Integer>, EmersonLeiAcceptance> automaton = new DelagBuilder(
+ *     LtlToDraTranslation.EKS20.translation(GeneralizedRabinAcceptance.class))
+ *     .apply(LtlParser.parse("F G p"));
+ * }</pre>
  */
 public class DelagBuilder
   implements Function<LabelledFormula, Automaton<State<Integer>, ? extends EmersonLeiAcceptance>> {
@@ -58,9 +65,9 @@ public class DelagBuilder
    *
    * @param fallback
    *     the translation used for subformulas that are neither safety, nor co-safety, nor of the
-   *     {@code FG} and {@code GF} fragment; the states of its automaton are relabelled by integers
-   *     and its acceptance sets are shifted into the Emerson-Lei condition of the constructed
-   *     automaton
+   *     {@code FG} and {@code GF} fragment; it has to return deterministic automata (the leaf
+   *     asserts this), whose states are numbered as integers and whose acceptance sets are
+   *     shifted into the Emerson-Lei condition of the constructed automaton
    */
   public DelagBuilder(Function<? super LabelledFormula, ? extends Automaton<?, ?>> fallback) {
     this.fallback = fallback;
@@ -70,8 +77,9 @@ public class DelagBuilder
    * Constructs a deterministic Emerson-Lei automaton for the given formula.
    *
    * <p>Constant formulas are answered by an empty automaton and by a single accepting state without
-   * running the construction. The resulting automaton explores its states lazily and drops the edge
-   * whenever the derived acceptance value is false, which stands for a rejecting sink.
+   * running the construction. The resulting automaton explores its states lazily and omits the edge
+   * whenever the construction derives the value {@code false} for the successor, so that no run
+   * continues on such a letter.
    *
    * @param inputFormula
    *     the formula to translate, which is rewritten into negation normal form
