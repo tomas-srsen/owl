@@ -380,3 +380,28 @@ on 64-AP formulas
   `present.length() <= 64` (a letter fitting into a single `long`), or reject formulas with too
   many atomic propositions upfront with a descriptive exception. The javadoc of `History` now
   states the behaviour as it is.
+
+## I-21: The constant-guard of the round-robin breakpoint state factories is a tautology
+
+- **Found:** 2026-11-05, by Claude (glm-5.3), while documenting
+  `owl.translations.canonical.DeterministicConstructions`
+- **Status:** open (verified by reading; the condition is a logical tautology, so there is no
+  runtime behaviour to probe)
+- **File:** `src/main/java/owl/translations/canonical/DeterministicConstructions.java`
+- **What:** `BreakpointStateAcceptingRoundRobin.of(EquivalenceClass, EquivalenceClass, Set)` and
+  `BreakpointStateRejectingRoundRobin.of(EquivalenceClass, EquivalenceClass, Set)` guard against
+  a constant second component with
+  `checkArgument(!accepting.isTrue() || !accepting.isFalse(), "Use of(EquivalenceClass all)")`
+  (dually `rejecting`). The disjunction is a tautology — an equivalence class is never both true
+  and false — so the check never throws and the intended rejection with its hint to use the
+  one-argument factory is dead. The intent shows in the message; the intended condition was
+  presumably `!(accepting.isTrue() || accepting.isFalse())`. No wrong behaviour is observable: a
+  constant class with a non-empty profile is still rejected by the subsequent
+  `support(false).containsAll(profile)` check, and an empty profile by the profile check, both
+  without the hinting message.
+- **Evidence:** case analysis of `!isTrue() || !isFalse()` over the four truth-value
+  combinations; a probe is impossible because the guarded situation (a class that is both true
+  and false) cannot be constructed.
+- **Suggested fix (for the owner, not for agents):** replace the disjunction with
+  `!(accepting.isTrue() || accepting.isFalse())` (dually for `rejecting`) so the check fires with
+  its message.
