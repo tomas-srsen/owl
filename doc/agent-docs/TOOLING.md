@@ -96,11 +96,18 @@ export JAVA_HOME=~/.gradle/jdks/adoptium-17-x64-hotspot-linux
 cd <scratch dir>
 CP="/home/tomas/owl/owl/build/classes/java/main"
 for g in 'de.tum.in/jbdd' 'com.google.guava/guava' \
-         'com.google.code.findbugs/jsr305' 'com.google.auto.value/auto-value-annotations'; do
+         'com.google.code.findbugs/jsr305' 'com.google.auto.value/auto-value-annotations' \
+         'org.antlr/antlr4-runtime'; do
   CP="$CP:$(find ~/.gradle/caches/modules-2/files-2.1/$g -name '*.jar' | head -1)"
 done
 "$JAVA_HOME/bin/javac" -cp "$CP" Probe.java && "$JAVA_HOME/bin/java" -cp "$CP:." Probe
 ```
+
+The `antlr4-runtime` jar is needed by every probe that parses a formula through `LtlParser`
+(without it the probe dies with `NoClassDefFoundError: org/antlr/v4/runtime/CharStream`,
+learned in unit 12). Note that `LtlParser.parse(String)` shrinks the alphabet to the
+propositions the formula mentions — pass the full proposition list to the two-argument
+`parse` when the probe depends on the indices of the atomic propositions.
 
 Notes learned in unit 3: `HashMapAutomaton.create(propositions, acceptance)` builds a mutable
 automaton without touching the BDD factories directly; call `trim()` before reading a
