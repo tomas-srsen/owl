@@ -26,9 +26,70 @@ Commit the claim/summary entries together with the work they describe.
 ## 2026-11-04 — Claude (glm-5.3) — unit 12
 
 **Claim:** unit 12 (`owl.translations.delag` + `owl.translations.ltl2dela`, 12 files)
-**Status:** in progress
+**Status:** done
+**Commits:** 08bf989f Report the History guard defect found while documenting unit 12;
+073531e0 Improve the javadoc of the delag and ltl2dela classes (unit 12)
 
-Starting accuracy/consistency/readability improvement of unit 12, phases 1–3.
+All three phases done. Every documented claim of the unit was re-read against the
+implementation; every citation was checked against the enum constants and `*_DESCRIPTION`
+strings of `LtlTranslationRepository` (GANDALF_17/MS17 for delag, UNDER_SUBMISSION_21/SLM21
+plus LICS_20 for the normal form of ltl2dela) and `owl.Bibliography`. Two of the 12 files
+(`State`, `RequiredHistory`) needed no change. One code defect is confirmed with a probe and
+reported as I-20 in `ISSUES.md`: `History.stepHistory` guards with
+`present.length() < 64`, so a letter in which the 64th atomic proposition is set is rejected
+although `History.get` and `RequiredHistory` allow atom indices below 64 — the delag
+translation of `G F X p63` over 64 atomic propositions crashes with a bare
+`IllegalArgumentException` on its first edge-tree computation; the `History` doc now states
+the real bound (indices below 63).
+
+The worst doc bug was `PropositionalFormulaHelper.findPartialAssignment`: the doc described
+the returned map exactly backwards — the variables absent from the refined formula are the
+ones the assignment picks and they carry the chosen truth value, while the refined formula's
+variables are not in the map at all (probe: pinning `a & b` to `a` yields `{1=true}`); it
+also claimed the map covers "every variable of formula". The delag package-info and
+`DelagBuilder` attributed to the construction a "delay-automaton", a history of "recently
+visited states" (the history stores letters), and an acceptance "read off the alternating
+cycles of the derived graph" — none of this is visible in the code, which reads the
+condition off the skeleton of the dependency tree; the docs now say so (the
+`MS17_DESCRIPTION` string of the repository likewise never mentions alternating cycles).
+`DelagBuilder.apply`'s "stands for a rejecting sink" became the no-successor semantics of
+the dropped edge, and the fallback `@param` now states the determinism requirement that
+`FallbackLeaf` asserts. `DependencyTreeFactory` no longer claims "one acceptance colour per
+leaf" (a fallback leaf reserves as many colours as its automaton has sets, a piggybacking
+leaf reuses another leaf's). `SatisfactionRelation.models` documented neither the `present`
+parameter nor the anchoring — the formula is evaluated at the position its `X`-depth steps
+before the present letter — nor that an `X`-depth above the history length yields false.
+
+In ltl2dela, `NormalformDELAConstruction` does not keep subformulas that are "already
+safety or co-safety": the converter keeps those in the `Pi_2` class or whose negation is
+(following the repository's own "not in Δ₂" phrasing); the components are tracked in a
+single shared deterministic Büchi automaton for the safety-co-safety fragment (a `Sigma_2`
+component through its negation), not in "the deterministic Büchi automaton for the GF
+fragment"; and `applyConstruction` returns the per-state acceptance information
+(`alpha`), not a "mapping from states to accepting components". `State.inDifferentSccs`
+claimed a precondition ("must track the same set of components and share their skeleton")
+that the code deliberately handles by returning true — the doc now describes both early
+returns (sound because the tracked indices only shrink along edges) plus the pairwise
+`BlockingElements` comparison; the record's canonical constructor documents its
+`NullPointerException` and `IllegalArgumentException`. `ProductState.safety` covers the
+co-safety components too. Phase 3 added compiling usage examples to `DelagBuilder` and
+`NormalformDELAConstruction`, both probe-compiled and executed (`F G p` yields a 1-state
+automaton with one acceptance set in both). The full gate including `Xdoclint:all,-missing`
+plus `reflow.py --dry`, `emptytags.py`, `blockcheck.py`, `spellown.py` and the terminology
+greps is green; the only over-100 lines the `awk` flags are pre-existing *code* lines
+(`NormalformDELAConstruction` imports and the commented-out self-assignment at line 529)
+and the known `ISSUES.md` line 216. No STYLE.md amendment was needed.
+
+Note for the owner (R7 — `LtlTranslationRepository` belongs to the closed unit 11, so I
+could not edit it): the repository's MS17 javadoc still says the translation "reads the
+acceptance condition off the alternating cycles of the derived graph", which I could not
+verify in the delag code; the owner may want to align it with the tree-skeleton description
+that the delag docs now carry. While fact-checking I read `DeterministicConstructions`
+(unit 14) — `SafetyCoSafety.initialState`'s warning that the returned state is not a state
+of that automaton is exactly what ltl2dela exploits, and its docs looked sound.
+
+Unit 13 (`owl.translations.nbadet` + `owl.translations.nba2ldba`, 15 files, phases 1–2) is
+next; note the unit-6 agent left a correction for its `nba2ldba` package-info there.
 
 ---
 
