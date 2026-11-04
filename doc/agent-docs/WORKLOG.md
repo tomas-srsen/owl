@@ -26,9 +26,56 @@ Commit the claim/summary entries together with the work they describe.
 ## 2026-11-04 — Claude (glm-5.3) — unit 8
 
 **Claim:** unit 8 (`owl.ltl.rewriter`, 13 files)
-**Status:** in progress
+**Status:** done
+**Commits:** 1ed980e6 Improve the javadoc of the LTL rewriter classes (unit 8)
 
-Starting accuracy/consistency improvement of unit 8, phases 1–2.
+Phases 1 and 2 done (the unit carries no phase-3 asterisk). Every documented claim of the unit was
+re-read against the implementation; three of the 13 files (`SyntacticFairnessSimplifier`,
+`PullUpXVisitor`, `PushDownXVisitor`) are package-private and carry no javadoc, so the work
+concentrated on the ten public files. No code defects found, so no new `ISSUES.md` entries. The
+worst doc bug was `SyntacticSimplifier.visitConjunction`: the doc claimed "{@code Fa} together with
+{@code bRa} becomes {@code bMa}", following a wrong code comment, but the rule fires when the F's
+operand equals the release's *left* (releasing) operand — `F a ∧ (a R b) → a M b`, which is sound
+because `a M b` is exactly `a R b` plus `F a`; the comment "Fa & bRa -> bMa" in the code (which I
+may not edit, R3) mislabels the operands and the owner may want to fix it. The rule list is also
+completed with the absorption rules it had omitted. Two more semantic claims were wrong:
+`PropositionalSimplifier` did not leave "the temporal structure untouched" (its unit propagation
+replaces temporal subformulas by constants and it factors shared disjuncts/conjuncts), and
+`SyntacticSimplifier` did not "subsume the propositional laws" of `PropositionalSimplifier` (the
+factoring rule has no counterpart). `SimplifierRepository`'s SYNTACTIC/SYNTACTIC_FAIRNESS/
+SYNTACTIC_FIXPOINT did not "put the formula into negation normal form":
+`substitute(Formula::nnf)` replaces every *maximal* temporal subformula by its nnf and keeps the
+propositional skeleton (`Negation`/`Biconditional` survive, and the pipeline output can still
+contain a biconditional); SYNTACTIC_FIXPOINT also failed to mention its initial nnf step.
+`NormalForms.toCnf`/`toDnf` now document that only inclusion-minimal clauses/terms are returned
+(verified against `UpwardClosedSet.representatives` and the subsumption-maintaining `insert` used
+by `union`/`intersection`), that the sets are unmodifiable, and that a negation or biconditional in
+the propositional skeleton throws `UnsupportedOperationException` (the visitors leave those cases
+to `Visitor`'s throwing defaults — previously undocumented). `DeduplicationRewriter`'s complexity
+claim was backwards: the traversal visits every occurrence, so it is linear in the syntax tree,
+and the cache only keeps each distinct subformula from being rebuilt. `LiteralMapper`'s mapping
+does not record "every original index" — it ends at the highest index the formula uses (trailing
+unused indices get no entry at all, not `UNDEFINED`). The package-info claimed
+`SyntacticSimplifier` rewrites "until it stabilizes" (it is a single bottom-up pass; only
+SYNTACTIC_FIXPOINT iterates), that the fairness simplifier works "under a syntactic fairness
+assumption" (it simplifies FG/GF formulas, no assumption involved), and that `NormalForms`
+computes "the negation normal form and the positive forms" (it computes CNF/DNF over temporal
+atoms). Smaller fixes: `CombineUntilVisitor`'s "as few U operators as possible" dropped,
+`apply(LabelledFormula)` states that trailing unused atomic propositions are dropped via
+`LabelledFormula.of`, the X visitors state where pushed X operators end up, and a malformed
+`{@param}` tag on a private constructor of `SyntacticSimplifier` was replaced. The full gate
+including `Xdoclint:all,-missing` plus `reflow.py --dry`, `emptytags.py`, `blockcheck.py`,
+`spellown.py` and the terminology greps is green. No STYLE.md amendment was needed.
+
+Notes for the owner (not filed in `ISSUES.md` because no behaviour is wrong):
+`DeduplicationRewriter.deduplicate` and `LiteralMapper.shiftLiterals` have no callers in
+`src/main` (dead public API — worth knowing before the site is pruned); the mapping of
+`ShiftedLabelledFormula` is shorter than the input's atomic-proposition list whenever the formula
+leaves trailing indices unused. Unit 9 (`owl.ltl.visitors`, 11 files) is next; while fact-checking
+this unit I read `Converter`, `PropositionalVisitor`, `BinaryVisitor`, and `Visitor` (their docs
+looked sound, and `PropositionalVisitor`'s "Boolean connectives are left to the implementation"
+plus `Visitor`'s throwing defaults are what the new `NormalForms` @throws rests on) but did not
+edit them.
 
 ---
 
