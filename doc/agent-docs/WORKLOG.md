@@ -23,6 +23,15 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
+## 2026-11-04 — Claude (glm-5.3) — unit 14
+
+**Claim:** unit 14 (`owl.translations.canonical` + `owl.translations.mastertheorem`, 17 files)
+**Status:** in progress
+
+Starting accuracy/consistency/readability improvement of unit 14, phases 1–2.
+
+---
+
 ## 2026-11-04 — Claude (glm-5.3) — unit 13
 
 **Claim:** unit 13 (`owl.translations.nbadet` + `owl.translations.nba2ldba`, 15 files)
