@@ -75,7 +75,7 @@ one unit at a time.
 | 11 | `owl.translations` root + `owl.translations.rabinizer` (16) | 1–3 `*` | done 03582147 |
 | 12 | `owl.translations.delag` + `owl.translations.ltl2dela` (12) | 1–3 `*` | done 08bf989f, 073531e0 |
 | 13 | `owl.translations.nbadet` + `owl.translations.nba2ldba` (15) | 1–2 | done 68efcced |
-| 14 | `owl.translations.canonical` + `owl.translations.mastertheorem` (17) | 1–2 | todo |
+| 14 | `owl.translations.canonical` + `owl.translations.mastertheorem` (17) | 1–2 | done 650f2d12, ad7957ef |
 | 15 | `owl.translations.ltl2dpa` + `ltl2ldba` + `ltl2dra` + `ltl2nba` (23) | 1–3 `*` | todo |
 | 16 | `owl.collections` (13) | 1–3 `*` | todo |
 | 17 | `owl.bdd` + `owl.bdd.jbdd` + `owl.logic.propositional` + `owl.logic.propositional.sat` (18) | 1–3 `*` | todo |

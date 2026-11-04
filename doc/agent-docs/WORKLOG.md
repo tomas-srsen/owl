@@ -23,12 +23,80 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
-## 2026-11-04 — Claude (glm-5.3) — unit 14
+## 2026-11-05 — Claude (glm-5.3) — unit 14
 
 **Claim:** unit 14 (`owl.translations.canonical` + `owl.translations.mastertheorem`, 17 files)
-**Status:** in progress
+**Status:** done
+**Commits:** 650f2d12 Report the vacuous constant guard of the round-robin states;
+ad7957ef Improve the javadoc of the canonical and mastertheorem classes (unit 14)
 
-Starting accuracy/consistency/readability improvement of unit 14, phases 1–2.
+Phases 1 and 2 done (the unit carries no phase-3 asterisk). Every documented claim of the unit was
+re-read against the implementation; the fragment glosses were verified against
+`SyntacticFragments` (isCoSafetySafety = SIGMA_2, isSafetyCoSafety = PI_2, the
+least/greatest-fixpoint markers against `owl.ltl.Fixpoint`), the citations of the mastertheorem
+package-info against `owl.Bibliography` (LICS_18/DISSERTATION_19 for the Master Theorem, LICS_20 for
+the normalisation, CAV_16 = the SEJK16 LDBA construction that `AsymmetricLDBAConstruction`
+implements), and the acceptance colours against `BuchiAcceptance`/`CoBuchiAcceptance` (Inf(0)
+accepting, Fin(0) rejecting). One code defect is reported as I-21 in `ISSUES.md`: the
+constant-guard `!isTrue() || !isFalse()` of the two three-argument round-robin breakpoint state
+factories is a tautology, so the intended rejection is dead — harmless, because the support and
+profile checks reject the case anyway; no probe is possible (the guarded situation cannot be
+constructed), so the status is open rather than confirmed. Two of the 17 files needed no change:
+`AbstractPortfolio` (its doc is accurate) and `ExtendedRewriter` (package-private, no javadoc —
+out of scope per R9). A throwaway probe (kept outside the repository per the TOOLING recipe) pinned
+down the component directions of the evaluated fixpoints and the shape of the two normal forms:
+`F G (a U b)` normalises to `GF b & FG (a | b)` under SE20_SIGMA_2_AND_GF_SIGMA_1 and to
+`GF b & FG (a W b)` under SE20_PI_2_AND_FG_PI_1 — both disjunctions of conjunctions, so the
+"conjunction of disjunctions" claim on the pi constant was wrong.
+
+The worst doc bugs: the canonical package-info claimed a portfolio "runs several translations
+concurrently and returns the automaton with the fewest states" — the portfolios dispatch by
+syntactic fragment and return the first match (the racing belongs to
+`LtlTranslationRepository.smallestAutomaton`); `SymmetricEvaluatedFixpoints` had the component
+directions inverted (least fixpoints yield GF-co-safety components in `infinitelyOften`, greatest
+fixpoints F G components in `almostAlways` — probe-confirmed on `G (F a | (b U c))`); `Rewriter`'s
+doc said `ToCoSafety` "turns every selected greatest fixpoint into a co-safety formula and returns
+the conjunction of the results" — selected fixpoints are replaced by `true` and only the
+*unselected* weak releases become their strong counterparts (M/U), dually for `ToSafety`;
+`Fixpoints.simplified` does not drop "fixpoints that are implied by others" but rewrites each to
+its F- or G-companion (`a U b` and `c M d` both map to the F of the operand they bind), which the
+LDBA constructions use to key their evaluation maps; the `Selector` does not keep "the minimal
+selections" but composes them per clause element, per-element subsets combined by union;
+`CoSafetySafety` was for "a formula that splits into two co-safety parts" and implemented "the
+breakpoint construction of the second author" — it targets the sigma-2 class and the attribution
+is dropped; the breakpoint state components held "fulfilled" / "already violated" obligations —
+they hold the safety, respectively co-safety, obligations extracted from the active ones whose
+fate the acceptance condition watches; `GfCoSafety` ran "an alternating cycle ... in the order
+recorded by RoundRobinState" with "the conjuncts lying in SINGLE_STEP" — it is the obligation
+under G and F that must be propositional, and the eager first step only reduces the chance of an
+unreachable initial state (the code comment hedges); the round-robin variants "avoid the
+exponential blow-up of the breakpoint construction" (unverifiable, dropped) and
+`explorationCompleted` claimed "a further query would rebuild the exploration" — the transition
+trees of explored states stay memoized (`AbstractMemoizingAutomaton.edgeTree`), only a query for
+an unexplored state would fail since the partition cache is nulled. Smaller fixes: the
+non-deterministic initial states are the clauses of the reduced DNF, not "the formula itself", and
+suspendable F/G operators are left folded rather than "obligations that have already been
+satisfied" being dropped; `FgSafety` is not "terminal with all states except the initial ones
+accepting" — a run stays in the initial state guessing that the obligation has yet to start;
+`delay` now states the shifted language (suffix after the given steps) and gained its missing
+`@param automaton`/`@return`; the `deactivateSuspensionCheckOnInitialFormula` switches do not
+"derive the blocking obligations from true" but drop the per-formula blocking set (the no-arg
+`SuspensionCheck` constructor); the `safety`/`coSafetySafety` construction-order lists in the
+portfolios now match the code (the X-unwrapping sits between the FG-safety and the breakpoint
+constructions, respectively before GF-co-safety); `GenericConstructions`' package-info mention,
+`RoundRobinState`'s `Integer.MAX_VALUE` edge, `Normalisation`'s enum glosses, the missing
+`@return`s on `deterministicAutomata`/`nonDeterministicAutomata`/`build`, the leftover generator
+text on `AsymmetricEvaluatedFixpoints.build`, and the closing `</p>` tags of the mastertheorem
+package-info. The full gate including `Xdoclint:all,-missing` plus `reflow.py --dry`,
+`emptytags.py`, `blockcheck.py`, `spellown.py` and the terminology greps is green; the only
+over-100 lines the `awk` flags are pre-existing *code* lines (the long `import static`s of the two
+touched files) and the known `ISSUES.md` line 216. No STYLE.md amendment was needed; prose keeps
+"normalisation" (the term of the class and parameter names) and uses "color" per the binding
+terminology rule.
+
+Unit 15 (`owl.translations.ltl2dpa` + `ltl2ldba` + `ltl2dra` + `ltl2nba`, 23 files, phases 1–3)
+is next; note the unit-11 agent left a correction for `NormalformDPAConstruction`'s lookahead
+wording there.
 
 ---
 
