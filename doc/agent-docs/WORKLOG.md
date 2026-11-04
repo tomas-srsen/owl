@@ -26,9 +26,47 @@ Commit the claim/summary entries together with the work they describe.
 ## 2026-11-04 — Claude (glm-5.3) — unit 9
 
 **Claim:** unit 9 (`owl.ltl.visitors`, 11 files)
-**Status:** in progress
+**Status:** done
+**Commits:** d4b59fe6 Improve the javadoc of the LTL visitor classes (unit 9)
 
-Starting accuracy/consistency improvement of unit 9, phases 1–2.
+Phases 1 and 2 done (the unit carries no phase-3 asterisk). Every documented claim of the unit was
+re-read against the implementation; `Visitor` and `IntVisitor` needed no change (their docs are
+accurate). No code defects found, so no new `ISSUES.md` entries. The worst doc bugs were in the
+package-info: `Converter` was said to rewrite into an "equisatisfiable" formula (its own class doc
+and every rewrite in the package produce *equivalent* formulas), `IntVisitor` was said to compute
+"the size of a formula" (no implementation in the tree does — `XDepthVisitor` is the integer
+visitor that exists, and the delag `RequiredHistory`/`SatisfactionRelation` extractors are the
+other `IntVisitor` implementors), and "the remaining classes print a formula" was false for
+`XDepthVisitor`, `UnabbreviateVisitor` and the two propositional skeletons, which the paragraph
+did not mention at all. `LatexPrintVisitor` claimed "subscripted indices" although `visit(Literal)`
+prints the alphabet's name, negated as `\overline{name}`. `PrintVisitor` claimed the
+`parenthesize` flag reaches "every operand" — the private binary-temporal `visit` wraps its
+operands unconditionally and never consults the flag — and that "the temporal operators" put their
+symbol in front of the operand, which the binary ones do not (symbol goes between).
+`XDepthVisitor`'s "number of X operators stacked in front of a subformula" became "the largest
+number of X operators on a path from the root of the syntax tree to one of its leaves", which is
+what the max-taking visit methods compute. `BinaryVisitor` does not carry its parameter "through
+the recursion": `apply` hands it to the root `accept` once, and any threading is the
+implementation's business.
+
+`UnabbreviateVisitor` now states the three concrete rewrite rules (`a W b → G a | (a U b)`,
+`a M b → b U (a & b)`, `a R b → G b | (b U (a & b))` — all verified sound via the W/M duality
+and the identity `a M b ≡ F a ∧ (a R b)`), the NNF input requirement (the super constructor gets
+`SyntacticFragment.NNF`, so a `Negation` or `Biconditional` root throws), and that only `W`, `M`
+and `R` in the constructor's set are consulted — other classes in the set are silently ignored.
+Smaller fixes: `Converter`'s class doc no longer says every operator is rebuilt "with `of`" (the
+negation has no factory; it uses `new Negation`) and states the unsupported-operator rejection;
+the propositional visitors call their atoms "maximal temporal subformulas" (an atom is the whole
+`F a`, not the `F` node) and note that constants are also left to the implementation;
+`PrintVisitor.toString`'s `@param parenthesize` said "every operator" where it parenthesizes
+operands. `PrintVisitor`'s "syntax that the parser accepts" claim was verified against
+`LTLLexer.g4` (`true`/`false`, `p0` as VARIABLE, `!`, `&`, `|`, `<->`, F/G/X/U/W/R/M all lex).
+The full gate including `Xdoclint:all,-missing` plus `reflow.py --dry`, `emptytags.py`,
+`blockcheck.py`, `spellown.py` and the terminology greps is green. No STYLE.md amendment was
+needed.
+
+Unit 10 (`owl.ltl.parser` + `owl.ltl.robust` + `owl.ltl.util` + `owl.ltl.algorithms`, 18 files,
+phases 1–3 with examples) is next.
 
 ---
 
