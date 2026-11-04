@@ -23,6 +23,16 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
+## 2026-11-04 — Claude (glm-5.3) — unit 13
+
+**Claim:** unit 13 (`owl.translations.nbadet` + `owl.translations.nba2ldba`, 15 files)
+**Status:** in progress
+
+Starting accuracy/consistency improvement of unit 13, phases 1–2 (no phase-3 asterisk).
+Will also apply the correction the unit-6 agent left for the `nba2ldba` package-info.
+
+---
+
 ## 2026-11-04 — Claude (glm-5.3) — unit 12
 
 **Claim:** unit 12 (`owl.translations.delag` + `owl.translations.ltl2dela`, 12 files)
