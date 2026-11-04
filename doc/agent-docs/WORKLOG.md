@@ -26,10 +26,60 @@ Commit the claim/summary entries together with the work they describe.
 ## 2026-11-04 — Claude (glm-5.3) — unit 13
 
 **Claim:** unit 13 (`owl.translations.nbadet` + `owl.translations.nba2ldba`, 15 files)
-**Status:** in progress
+**Status:** done
+**Commits:** 68efcced Improve the javadoc of the nbadet and nba2ldba classes (unit 13)
 
-Starting accuracy/consistency improvement of unit 13, phases 1–2 (no phase-3 asterisk).
-Will also apply the correction the unit-6 agent left for the `nba2ldba` package-info.
+Phases 1 and 2 done (the unit carries no phase-3 asterisk). Every documented claim of the unit was
+re-read against the implementation; the flag names (`--sep-rej`, `--sep-acc`, `--sep-acc-cycle`,
+`--sep-det`, `--sep-sccs` behind the `sepMix` getter, `--use-sim-external`, `--use-sim-internal`,
+`--use-smart-succ`, `--use-powersets`, `--verbosity`) were verified against
+`AutomatonConversionCommands.Nba2DpaCommand`, the citations against `owl.Bibliography`
+(ICALP_19_1/LP19b and ATVA_19/LP19a both match the packages), and the SimType descriptions
+against the unit-5 game classes. Two of the 15 files (`NbaDetStateFactory`, all `//` comments on a
+package-private class, and `NbaDet`'s `determinizeNbaTopo`/`determinizeNbaAlongScc` docs, which
+were already accurate) needed no change; `NbaDetStateFactory` was left untouched on purpose.
+No code defects found, so no new `ISSUES.md` entries; the full gate including
+`Xdoclint:all,-missing` plus `reflow.py --dry`, `emptytags.py`, `blockcheck.py`, `spellown.py`
+and the terminology greps is green, and a probe pinned down `RankedSlice.fullMerge` (kept outside
+the repository per the TOOLING recipe).
+
+The worst doc bugs: `NbaDetState.toTrieEncoding` claimed "the det. components are ignored here"
+while the code adds their unpruned slices to the encoding — the cache keys on exactly those, so
+the claim was not just wrong but inverted; the doc now lists what the word contains.
+`NbaDetConf.UpdateMode.MAX_MERGE` claimed to "merge as SAFRA does" plus a final full merge, but
+the scan performs neither the Müller-Schupp nor the Safra move for MAX_MERGE — only the
+afterwards `fullMerge` into the dominating rank runs (probe: `[0,2,3,1]` with dominating rank 1
+collapses to ranks `[0,1]`, while `[1,0,2]` stays untouched because a run must *start* above the
+dominating rank). `SmartSucc.kCutMask` described the second component as "the union of all
+entries from that level on" — the unions run the other way, from the cut *up to and including*
+each level; `notWorse`'s doc was garbled ("states of t2 that never appear >= k in t2") and now
+states the three checks the code makes; `NbaDetConf.filterExternalIncl`'s "an inclusion of b into
+a is usable only if b does not reach a back" was ambiguous about the direction — the doc now
+reads the pair as "a may be dropped once b is tracked, which requires b not to reach a".
+`NbaDetConfSets.dsccsStates` claimed the deterministic components are "neither accepting nor
+rejecting", but the code only skips SCCs the sep-rej/sep-acc switches actually claimed, so a
+deterministic rejecting component lands there when `--sep-rej` is off — now "that no other part
+claims". Smaller fixes: `NbaDetState`'s six accessors and the rank/priority helpers were
+telegraphic one-liners (one dropped the unverifiable "states with same powerSet are
+lang-equiv." claim), `NbaDet.determinize` gained the `@throws` for a bad `--verbosity` level
+name, `NbaDet.overrideLogLevel` no longer says "FINE and below" (the logger also uses CONFIG),
+and `extMask` now notes that the command hides `--use-sim-external` and describes the
+optimization as broken. `RankedSlice` carried an orphaned shadowed class doc above the real one
+(deleted, unit-5 precedent) and telegraphic factory docs; `NbaAdjMat.powerSucc` said "only that
+sink is returned" where the code returns the whole pseudo-sink set as both components.
+
+In nba2ldba, the unit-6 correction is applied: the package-info attributed the determinization to
+"the breakpoint construction of `owl.automaton.determinization.Determinization`, yielding a
+co-Büchi automaton" — the class runs its own nested `BreakpointAutomaton` with a Büchi condition,
+and the package-info also missed the subset-construction path for trivial acceptance and the fact
+that only Büchi (not generalized) inputs are offered the `ldbaSplit` shortcut. `NBA2LDBA`'s class
+doc repeated the co-Büchi claim (now: input states stay as the non-accepting initial component,
+breakpoint states form the deterministic accepting one), and `BreakpointState` described mx/nx
+as "universally/existentially tracked" — nx is the subset whose runs have passed an edge of the
+acceptance set currently checked since the round began, which the doc now states.
+
+Unit 14 (`owl.translations.canonical` + `owl.translations.mastertheorem`, 17 files, phases 1–2)
+is next.
 
 ---
 
