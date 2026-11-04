@@ -26,8 +26,10 @@ import java.util.Set;
 import javax.annotation.Nonnegative;
 
 /**
- * State of the breakpoint automaton: a set of universally tracked states, a subset of them that is
- * tracked existentially, and the round-robin index of the acceptance set currently being checked.
+ * State of the breakpoint automaton: the states of the input automaton the construction tracks,
+ * the subset of them whose runs have passed an edge of the acceptance set currently being checked
+ * since the round began, and the index of that set in the round-robin over the acceptance sets of
+ * the input.
  */
 @AutoValue
 public abstract class BreakpointState<S> {

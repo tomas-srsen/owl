@@ -32,16 +32,6 @@ import owl.collections.BitSet2;
 import owl.collections.Pair;
 
 /**
- * type/wrapper of ranked slices, which are just tuples of disjoint sets, with entries that are
- * additionally to the index order also ranked by some extra total order (i.e. numbers). Properties:
- * - all n bitsets should be pw. disjoint and non-empty (if not a pre-slice). - all rank values
- * should be distinct numbers. - the rank values should be {@code 0 <= p < n} (unless it is just a
- * component of a set of such slices). This class provides only functions that return a new slice,
- * i.e. do not modify the original one.
- */
-@AutoValue
-//@SuppressWarnings("PMD.LooseCoupling")
-/**
  * Ranked set of pairwise disjoint state sets: each set carries a rank and the sets appear in the
  * order in which the determinization reads them.
  *
@@ -50,6 +40,8 @@ import owl.collections.Pair;
  * up yet. Every method of this class returns a new slice and leaves the one it was called on
  * unchanged.
  */
+@AutoValue
+//@SuppressWarnings("PMD.LooseCoupling")
 public abstract class RankedSlice {
 
   //wrapped raw slice
@@ -59,14 +51,23 @@ public abstract class RankedSlice {
   public abstract List<Pair<BitSet, Integer>> slice();
 
   /**
-   * Wraps a slice (no deep copy).
+   * Wraps the given list into a slice without copying it.
+   *
+   * @param slice
+   *     the sets of the slice together with their ranks
+   * @return the slice holding {@code slice}
    */
   public static RankedSlice of(List<Pair<BitSet, Integer>> slice) {
     return new AutoValue_RankedSlice(slice);
   }
 
   /**
-   * Performs an actual copy (i.e. with copied BitSets) of the slice.
+   * Wraps deep copies of the given entries into a slice, i.e. the bit sets are copied and later
+   * changes to the originals do not show up in the result.
+   *
+   * @param slice
+   *     the sets of the slice together with their ranks
+   * @return a slice holding copies of the entries of {@code slice}
    */
   public static RankedSlice copy(List<Pair<BitSet, Integer>> slice) {
     var copy = new ArrayList<Pair<BitSet, Integer>>();
@@ -85,13 +86,21 @@ public abstract class RankedSlice {
 
   /**
    * Wraps a single ranked set into a slice.
+   *
+   * @param entry
+   *     the set together with its rank
+   * @return the slice holding only {@code entry}
    */
   public static RankedSlice singleton(Pair<BitSet, Integer> entry) {
     return new AutoValue_RankedSlice(new ArrayList<>(List.of(entry)));
   }
 
   /**
-   * This is to avoid general stream API, but still have convenience.
+   * Returns the slice whose entries are the given function applied to every entry of this one.
+   *
+   * @param fun
+   *     the function to apply to the entries
+   * @return the mapped slice
    */
   public RankedSlice map(Function<Pair<BitSet, Integer>, Pair<BitSet, Integer>> fun) {
     var sl = new ArrayList<Pair<BitSet, Integer>>();
@@ -102,7 +111,9 @@ public abstract class RankedSlice {
   }
 
   /**
-   * Returns copy with only leftmost occurrence of each state.
+   * Returns a copy of this slice keeping only the leftmost occurrence of each state.
+   *
+   * @return the slice holding each state of this one only in its leftmost set
    */
   public RankedSlice leftNormalized() {
     BitSet seen = new BitSet();
@@ -117,7 +128,9 @@ public abstract class RankedSlice {
   }
 
   /**
-   * Returns copy without empty sets.
+   * Returns a copy of this slice without the empty sets.
+   *
+   * @return the slice holding only the non-empty sets of this one
    */
   public RankedSlice withoutEmptySets() {
     var sl = new ArrayList<Pair<BitSet, Integer>>();

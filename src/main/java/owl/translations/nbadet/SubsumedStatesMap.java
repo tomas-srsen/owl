@@ -29,8 +29,8 @@ import owl.collections.Numbering;
 import owl.collections.Pair;
 
 /**
- * This module wraps some implementation details of how to apply known language inclusions
- * correctly during determinization.
+ * Holds the language inclusions between the states of an automaton as a map from every state to
+ * the states it subsumes, which is the shape the determinization applies them in.
  */
 final class SubsumedStatesMap {
   private final Map<Integer, BitSet> mask;
@@ -40,12 +40,12 @@ final class SubsumedStatesMap {
   }
 
   /**
-   * Given some present state (i.e. its corresponding bit), remove from provided bitset all
-   * states that are now useless according to the underlying inclusion map.
+   * Removes from the given bit set, in place, all states that the given state subsumes.
+   *
    * @param i
-   *   bit of state for which to remove subsumed
+   *     the bit of the subsuming state
    * @param bs
-   *   bitset in which to unset (inplace) the bits subsumed by state with bit i
+   *     the bit set to remove the subsumed states from
    */
   public void removeSubsumed(int i, BitSet bs) {
     if (!mask.containsKey(i)) {
@@ -54,7 +54,14 @@ final class SubsumedStatesMap {
     bs.andNot(mask.get(i));
   }
 
-  /** Given some state i and a bitset, mark all states subsumed by i in provided bitset. */
+  /**
+   * Adds to the given bit set, in place, all states that the given state subsumes.
+   *
+   * @param i
+   *     the bit of the subsuming state
+   * @param bs
+   *     the bit set to add the subsumed states to
+   */
   public void addSubsumed(int i, BitSet bs) {
     if (!mask.containsKey(i)) {
       return;
@@ -63,11 +70,20 @@ final class SubsumedStatesMap {
   }
 
   /**
-   * get a map from from each state to all different states considered "smaller".
-   * (i.e. which can be removed in some specific context)
-   * Be careful when the provided order includes equivalences!
-   * If 1<=2 and 2<=1, then careless use will mark both as "subsumed",
-   * but usually you want to keep one of them!
+   * Builds the map from the given inclusions between the states numbered by the given bijection.
+   *
+   * <p>Be careful when the given relation contains equivalences: if two states subsume each other,
+   * a careless use of the result marks both as subsumed, although usually one of them should be
+   * kept.
+   *
+   * @param <S>
+   *     the type of the states
+   * @param stateMap
+   *     the bijection between the states and their bit indices
+   * @param incls
+   *     the language inclusions between the states, where a pair {@code (a, b)} means that
+   *     {@code a} may be removed once {@code b} is present
+   * @return the map holding one entry per subsuming state
    */
   public static <S> SubsumedStatesMap of(Numbering<S> stateMap, Set<Pair<S, S>> incls) {
     final var mask = new HashMap<Integer, BitSet>();
@@ -85,7 +101,9 @@ final class SubsumedStatesMap {
   }
 
   /**
-   * get a dummy map with no relation encoded inside.
+   * Returns the map that encodes no inclusions.
+   *
+   * @return a map holding no entry
    */
   public static SubsumedStatesMap empty() {
     return new SubsumedStatesMap(new HashMap<>());

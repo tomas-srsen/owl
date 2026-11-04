@@ -54,29 +54,68 @@ public abstract class NbaDetState<S> {
 
   // --------
 
-  /** all states present in this macro-state (states with same powerSet are lang-equiv.). */
+  /**
+   * Returns every state of the input automaton this macro state tracks, regardless of which
+   * component holds it.
+   *
+   * @return the tracked states
+   */
   public abstract BitSet powerSet();
 
-  /** stores states in rej. SCCs (if sepRej enabled). */
+  /**
+   * Returns the tracked states that lie in a rejecting component of the input automaton, which the
+   * run tracks only when it separates the rejecting components.
+   *
+   * @return the tracked states of the rejecting components
+   */
   public abstract BitSet rSccs();
 
-  /** stores inactive states for acc. SCC state breakpoint construction (if sepAcc enabled). */
+  /**
+   * Returns the tracked states of the accepting components that the breakpoint construction
+   * currently keeps inactive, which the run tracks only when it separates the accepting
+   * components.
+   *
+   * @return the inactive states of the breakpoint construction
+   */
   public abstract BitSet aSccsBuffer();
 
-  /** stores active states + rank for acc. SCC state breakpoint construction (if sepAcc enabled). */
+  /**
+   * Returns the active states of the breakpoint construction over the accepting components
+   * together with their rank, if there are any.
+   *
+   * @return the active states of the breakpoint construction and their rank
+   */
   public abstract Optional<Pair<BitSet,Integer>> aSccs();
 
-  /** deterministic mixed SCC(s) that are handled separately (if sepDet enabled). */
+  /**
+   * Returns the ranked slices over the deterministic components of the input automaton, which the
+   * run tracks only when it separates the deterministic components.
+   *
+   * @return one ranked slice per deterministic component
+   */
   public abstract ArrayList<RankedSlice> dSccs();
 
-  /** (remaining, unhandled) mixed SCC(s) - simple ranked slices / Safra tree(s). */
+  /**
+   * Returns the ranked slices over the strongly connected components no other part claims.
+   *
+   * @return one ranked slice per remaining component
+   */
   public abstract ArrayList<RankedSlice> mSccs();
 
   // --------
 
   /**
-   * Given a set and a configuration, create a DetState to be used as an initial state.
-   * The states are distributed in the set into the right components according to the config.
+   * Creates the state tracking the given set of states of the input automaton, which the initial
+   * state of the determinized automaton is built from. The states are distributed into the
+   * components of the configuration.
+   *
+   * @param <S>
+   *     the type of the states of the input automaton
+   * @param conf
+   *     the configuration whose components the set is split into
+   * @param initialSet
+   *     the states of the input automaton the state tracks
+   * @return the state tracking {@code initialSet}
    */
   public static <S> NbaDetState<S> of(NbaDetConf<S> conf, Set<S> initialSet) {
     return of(conf, BitSet2.copyOf(initialSet, conf.aut().stateMap()::lookup));
@@ -146,8 +185,13 @@ public abstract class NbaDetState<S> {
   }
 
   /**
-   * Combined trieMap encoding
-   * (the det. components are ignored here and are fully determined by configuration)
+   * Returns the combined trie encoding of this state: the tracked set, the active states of the
+   * breakpoint construction and the unpruned ranked slices of every component, sorted by rank.
+   *
+   * <p>Use {@link SmartSucc#toTrieEncoding(RankedSlice)} for the encoding of a single slice; this
+   * method encodes the whole macro state, which is what the successor cache keys on.
+   *
+   * @return the encoding of this state as a word of bit sets
    */
   public List<BitSet> toTrieEncoding() {
     var unpruned = new ArrayList<Pair<BitSet,Integer>>();
@@ -166,7 +210,13 @@ public abstract class NbaDetState<S> {
   }
 
   /**
-   * Check finerOrEqual component-wise, assuming same configuration.
+   * Tests whether this state refines the given one component by component, assuming both were
+   * created with the same configuration: the tracked sets must agree, and every ranked slice must
+   * refine the corresponding one.
+   *
+   * @param o
+   *     the state this state is compared to
+   * @return true if this state refines {@code o}
    */
   public boolean finerOrEqual(NbaDetState<S> o) {
     if (!powerSet().equals(o.powerSet())
@@ -194,9 +244,10 @@ public abstract class NbaDetState<S> {
   // --------
 
   /**
-   * Prints the sets of the determinization components, where each bitset is expanded into the
-   * states of the underlying NBA, i.e., usually integers numbering the states of the input NBA
-   * (more complicated objects would work, but make this rather unreadable).
+   * Prints the sets of the determinization components, with each bit set expanded into the states
+   * of the underlying automaton.
+   *
+   * @return this state as a string
    */
   @Override
   public final String toString() {
@@ -212,27 +263,73 @@ public abstract class NbaDetState<S> {
 
   // --------
 
-  /** Transform a good/bad event for a rank into a min-even priority. */
+  /**
+   * Returns the priority a good or bad event on the given rank yields in the min-even parity
+   * condition of the determinization: a good event keeps the rank and yields the even priority
+   * {@code 2 * rank + 2}, a bad one kills the rank and yields the odd priority
+   * {@code 2 * rank + 1}.
+   *
+   * @param rank
+   *     the rank the event happened on
+   * @param isGood
+   *     whether the event is good, i.e. whether the rank survives it
+   * @return the priority of the event
+   */
   public static int rankToPriority(int rank, boolean isGood) {
     return 2 * (rank + 1) - (isGood ? 0 : 1);
   }
 
-  /** Inverse of rankToPriority. */
+  /**
+   * Returns the rank and the goodness of the event the given priority encodes, inverting {@link
+   * #rankToPriority(int, boolean)}.
+   *
+   * @param prio
+   *     the priority of the event
+   * @return the rank the event happened on and whether the rank survives it
+   */
   public static Pair<Integer, Boolean> priorityToRank(int prio) {
     return Pair.of((prio + 1) / 2 - 1, prio % 2 == 0);
   }
 
-  /** There are at most as many non-empty ranked sets as states. */
+  /**
+   * Returns the number of states of the input automaton, which bounds the ranks a slice can use:
+   * its sets are pairwise disjoint, so a slice holds at most as many non-empty sets as the input
+   * automaton has states.
+   *
+   * @param <S>
+   *     the type of the states of the input automaton
+   * @param c
+   *     the configuration of the determinization
+   * @return the number of states of the input automaton
+   */
   public static <S> int rankUpperBound(NbaDetConf<S> c) {
     return c.aut().original().states().size();
   }
 
-  /** Some weakly bad event that can not be caused by any real set with rank. */
+  /**
+   * Returns the priority of a bad event on a rank one above the upper bound, which is weaker than
+   * the priority any real ranked set can cause.
+   *
+   * @param <S>
+   *     the type of the states of the input automaton
+   * @param c
+   *     the configuration of the determinization
+   * @return the weakest bad priority
+   */
   public static <S> int weakestBadPrio(NbaDetConf<S> c) {
     return rankToPriority(rankUpperBound(c) + 1, false);
   }
 
-  /** Naive unoptimized parity acceptance (just uses upper bound of possible priorities). */
+  /**
+   * Returns the min-even parity condition of the determinization, which allows every priority up
+   * to the weakest bad one and thus every priority the construction can emit.
+   *
+   * @param <S>
+   *     the type of the states of the input automaton
+   * @param c
+   *     the configuration of the determinization
+   * @return the parity condition of the determinized automaton
+   */
   public static <S> ParityAcceptance getAcceptance(NbaDetConf<S> c) {
     return new ParityAcceptance(weakestBadPrio(c) + 1, ParityAcceptance.Parity.MIN_EVEN);
   }

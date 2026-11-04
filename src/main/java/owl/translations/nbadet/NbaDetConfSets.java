@@ -38,10 +38,10 @@ import owl.command.AutomatonConversionCommands;
  * rejecting components, the states of the accepting ones, and one set per deterministic and per
  * remaining strongly connected component of the input automaton.
  *
- * <p>Every strongly connected component contributes to exactly one of these parts, either by
- * getting a part of its own or by falling in with the remaining ones, so the components of a
- * determinization state partition the states it tracks. Which components get a part of their own
- * follows from the switches of the {@code nba2dpa} command.
+ * <p>Every strongly connected component contributes to exactly one of these parts, so the
+ * components of a determinization state partition the states it tracks. Whether a component is
+ * kept apart from its kind or merged with it follows from the switches of the {@code nba2dpa}
+ * command.
  */
 @AutoValue
 @SuppressWarnings("PMD.LooseCoupling")
@@ -73,14 +73,14 @@ public abstract class NbaDetConfSets {
    * The states of the accepting strongly connected components, one set per component.
    *
    * <p>The list is empty unless {@code --sep-acc} is set, and it holds a single set with all
-   * accepting states unless {@code --sep-acc-cycle} asks for the components to be cycled through
-   * one after another.
+   * accepting states unless {@code --sep-acc-cycle} asks for one set per component, which the
+   * breakpoint construction then visits in rotation.
    */
   public abstract List<BitSet> asccsStates();
 
   /**
-   * The states of the deterministic strongly connected components that are neither accepting nor
-   * rejecting, one set per component.
+   * The states of the deterministic strongly connected components that no other part claims, one
+   * set per component.
    *
    * <p>The list is empty unless {@code --sep-det} is set. These components are never merged with
    * one another because the construction handles each of them on its own.
@@ -99,10 +99,11 @@ public abstract class NbaDetConfSets {
    * Splits the states of the input automaton into the sets the determinization components are built
    * from.
    *
-   * <p>A rejecting, accepting or deterministic component contributes to its own part only when the
+   * <p>A rejecting, accepting or deterministic component is claimed by its part only when the
    * matching switch is set, and every component none of them claims becomes a mixed one. The
-   * accepting and the mixed parts hold one set per component, or a single merged set where the
-   * switches ask for less separation.
+   * claimed rejecting components always end up in a single merged set, the deterministic part holds
+   * one set per component, and the accepting and the mixed parts hold one set per component or a
+   * single merged set where the switches ask for less separation.
    *
    * @param args
    *     the switches selecting which components are handled separately

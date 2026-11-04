@@ -48,8 +48,8 @@ import owl.command.AutomatonConversionCommands;
 @AutoValue
 public abstract class NbaDetConf<S> {
   /**
-   * Selects how the determinization merges the components of a rank once a component becomes
-   * saturated, and how far it collapses the ranks afterwards.
+   * Selects how the determinization reacts when a component of a ranked slice saturates, and how
+   * far it collapses the ranks once the update is complete.
    */
   public enum UpdateMode {
     /**
@@ -63,8 +63,9 @@ public abstract class NbaDetConf<S> {
      */
     SAFRA,
     /**
-     * Merges as {@link #SAFRA} does and, once the update is complete, fully merges every component
-     * into the dominating rank.
+     * Merges nothing when a component saturates; once the update is complete, every run of
+     * components that starts above the dominating rank and continues over the ones at least at it
+     * is collapsed into a single component keeping all their states and their smallest rank.
      */
     MAX_MERGE
   }
@@ -99,12 +100,14 @@ public abstract class NbaDetConf<S> {
   public abstract BitSet accSinks();           //if non-empty, will be used to stop early
 
   /**
-   * Returns the language inclusions the construction uses to cut the powersets, namely the
-   * inclusions whose two states lie in different strongly connected components.
+   * Returns the language inclusions the construction uses to cut the tracked state sets, namely
+   * the inclusions between states of different strongly connected components in which the state
+   * doing the subsuming does not reach the one it subsumes.
    *
-   * <p>The map is empty unless {@code --use-sim-external} is set.
+   * <p>The map is empty unless {@code --use-sim-external} is set. The option is hidden and off by
+   * default; the {@code nba2dpa} command describes the optimization as broken.
    *
-   * @return the inclusions usable on the powersets
+   * @return the inclusions usable on the tracked state sets
    */
   public abstract SubsumedStatesMap extMask();  //stores inclusions used for powersets
 
@@ -174,9 +177,10 @@ public abstract class NbaDetConf<S> {
   /**
    * Returns the inclusions the pruning of the tracked state sets may use.
    *
-   * <p>An inclusion of {@code b} into {@code a} is usable only if {@code b} does not reach {@code
-   * a} back. The states the remaining inclusions make equivalent keep only the inclusions going
-   * from the smaller bit index to the larger one, so that the relation stays a partial order.
+   * <p>Read an inclusion {@code (a, b)} as "{@code a} may be dropped once {@code b} is tracked";
+   * it is usable only if {@code b} does not reach {@code a} back. The states the remaining
+   * inclusions make equivalent keep only the inclusions going from the smaller bit index to the
+   * larger one, so that the relation stays a partial order.
    *
    * @param incl
    *     the language inclusions between the states of the input automaton

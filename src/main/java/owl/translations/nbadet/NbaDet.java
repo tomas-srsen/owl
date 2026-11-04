@@ -48,7 +48,7 @@ import owl.collections.Pair;
 import owl.command.AutomatonConversionCommands;
 
 /**
- * This class provides the entry-point for the translation from non-deterministic Büchi automata to
+ * Provides the entry point of the translation from non-deterministic Büchi automata to
  * deterministic parity automata described in {@link Bibliography#ICALP_19_1} with
  * optimizations from {@link Bibliography#ATVA_19}.
  */
@@ -61,8 +61,8 @@ public final class NbaDet {
   /**
    * Sets the level of every handler of the global logger and of the determinization logger.
    *
-   * <p>The determinization logs at {@code FINE} and below, which the {@code --verbosity} option of
-   * the {@code nba2dpa} command selects.
+   * <p>The determinization logs at the {@code CONFIG}, {@code FINE}, {@code FINER} and {@code
+   * FINEST} levels, which the {@code --verbosity} option of the {@code nba2dpa} command selects.
    *
    * @param verbosity
    *     the level to log at
@@ -160,6 +160,8 @@ public final class NbaDet {
    * @return a deterministic parity automaton accepting the language of {@code aut}
    * @throws UnsupportedOperationException
    *     if {@code aut} uses more than 30 atomic propositions
+   * @throws IllegalArgumentException
+   *     if the verbosity of {@code args} names no level
    */
   public static <S> Automaton<?, ParityAcceptance> determinize(
     Automaton<S, ? extends BuchiAcceptance> aut,

@@ -25,32 +25,50 @@ import owl.automaton.acceptance.BuchiAcceptance;
 import owl.collections.Pair;
 
 /**
- * Interface that all pluggable language inclusion / simulation algorithms should implement.
+ * A simulation algorithm that computes language inclusions between the states of a Büchi
+ * automaton.
  *
- * @param <T> type of parsed CLI Argument
+ * @param <S>
+ *     the type of the states of the automaton
+ * @param <T>
+ *     the type of the parsed command-line argument of the algorithm
  */
 public interface NbaSimAlgorithm<S, T> {
 
   /**
-   * This method should parse the provided argument into the right type (e.g. as Integer).
-   * @param arg Argument provided to the simulation.
-   * @return An argument of the actual type that is required.
-   * @throws IllegalArgumentException if the argument can not be meaningfully parsed.
+   * Parses the given argument into the type the algorithm needs.
+   *
+   * @param arg
+   *     the argument provided to the simulation
+   * @return the argument in the type the algorithm requires
+   * @throws IllegalArgumentException
+   *     if the argument can not be meaningfully parsed
    */
   T parseArg(String arg);
 
   /**
-   * This method should be the actual main entry point into the algorithm.
-   * @param aut Input Büchi automaton
-   * @param parsedArg Argument provided to the simulation
-   * @return Set of obtained language inclusions (i.e., (a,b) means L(a) subset of L(b))
+   * Computes the language inclusions between the states of the given automaton.
+   *
+   * @param aut
+   *     the input Büchi automaton
+   * @param parsedArg
+   *     the argument provided to the simulation
+   * @return the obtained language inclusions, where a pair {@code (a, b)} means that the language
+   *     of {@code a} is contained in the language of {@code b}
    */
   Set<Pair<S, S>> compute(Automaton<S, ? extends BuchiAcceptance> aut, T parsedArg);
 
   /**
-   * This method just parses the argument provided by the user and runs the algorithm.
-   * @param aut input Büchi automaton
-   * @param cliArg provided argument from the user (as String, unparsed)
+   * Parses the given argument and runs the algorithm with it.
+   *
+   * @param aut
+   *     the input Büchi automaton
+   * @param cliArg
+   *     the argument provided by the user, unparsed
+   * @return the obtained language inclusions, where a pair {@code (a, b)} means that the language
+   *     of {@code a} is contained in the language of {@code b}
+   * @throws IllegalArgumentException
+   *     if the argument can not be meaningfully parsed
    */
   default Set<Pair<S, S>> run(Automaton<S, ? extends BuchiAcceptance> aut, String cliArg) {
     try {

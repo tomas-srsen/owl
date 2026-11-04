@@ -44,8 +44,8 @@ import owl.collections.TrieMap;
  * <p>Every built state is stored under the word its ranked slices encode to. When a successor is
  * asked for, the cache first computes the successor with the plainest merge mode and then looks
  * among the states stored under the same k-equivalent prefix for one that the plain successor
- * refines and that agrees with it up to the rank the transition saturates; the edge to it carries
- * the priorities of the plain successor. {@link #sanityCheckSuccessor} checks exactly that
+ * refines and that agrees with it up to the rank of the transition's dominant event; the edge to it
+ * carries the priorities of the plain successor. {@link #sanityCheckSuccessor} checks exactly that
  * condition. With {@code --use-smart-succ} turned off, the cache only passes the computed successor
  * through.
  */
@@ -129,11 +129,11 @@ public class SmartSucc<S> {
   /**
    * Returns the edges the cache can offer in place of the successor of the given state.
    *
-   * <p>The successor computed with the plainest merge mode fixes the rank the transition saturates
-   * and therefore how far down the encoded slices of a state may still differ. Among the states
-   * stored under the matching prefix, the search returns those the plain successor refines and in
-   * which no state dropped below the level the cut allows. Each of them comes back on an edge
-   * carrying the priorities of the plain successor.
+   * <p>The successor computed with the plainest merge mode fixes the rank of the transition's
+   * dominant event and therefore how far down the encoded slices of a state may still differ. Among
+   * the states stored under the matching prefix, the search returns those the plain successor
+   * refines and in which no state dropped below the level the cut allows. Each of them comes back
+   * on an edge carrying the priorities of the plain successor.
    *
    * @param cur
    *     the state whose successor is sought
@@ -253,10 +253,15 @@ public class SmartSucc<S> {
   // --------
 
   /**
-   * Takes content of a ranked slice, returns a "unpruned" version,
-   * i.e., labels contain states of whole subtree
-   * unpruned nodes in rank order uniquely determine a rank slice and are useful for
-   * storing ranked slices in k-equiv-aware lookup table (trieMap)
+   * Returns the unpruned version of the given slice, in which every set holds the states of the
+   * whole subtree it roots, so that a parent's set contains those of its children.
+   *
+   * <p>The unpruned entries, kept in the order of the slice, uniquely determine the slice and are
+   * what the trie encoding of a slice stores.
+   *
+   * @param pruned
+   *     the entries of a ranked slice, whose sets are pairwise disjoint
+   * @return the entries with the sets inflated to their subtrees
    */
   public static List<Pair<BitSet, Integer>> unprune(List<Pair<BitSet,Integer>> pruned) {
     var ret = new ArrayList<Pair<BitSet, Integer>>();
@@ -278,7 +283,14 @@ public class SmartSucc<S> {
     return ret;
   }
 
-  /** Take unpruned tuple, reverse operation of unprune. */
+  /**
+   * Returns the pruned version of the given entries, undoing {@link #unprune(List)}: every set
+   * gives up the states of the subtrees below it, so that the sets become pairwise disjoint.
+   *
+   * @param unpruned
+   *     the entries of an unpruned slice, whose sets are nested along the subtree order
+   * @return the entries with the states of their subtrees removed
+   */
   public static List<Pair<BitSet, Integer>> prune(List<Pair<BitSet,Integer>> unpruned) {
     var ret = new ArrayList<Pair<BitSet, Integer>>();
     var s = new Stack<Pair<BitSet, Integer>>();
@@ -299,8 +311,16 @@ public class SmartSucc<S> {
     return ret;
   }
 
-  /** Notice that this is only for a single slice. For the optimization
-   * the corresponding method for NbaDetState is used.
+  /**
+   * Returns the trie encoding of a single ranked slice: its unpruned entries, sorted by rank and
+   * reduced to their sets.
+   *
+   * <p>This ignores the components the slice belongs to; for the encoding a whole macro state keys
+   * on, use {@link NbaDetState#toTrieEncoding()}.
+   *
+   * @param rs
+   *     the slice to encode
+   * @return the encoding of {@code rs} as a word of bit sets
    */
   public static List<BitSet> toTrieEncoding(RankedSlice rs) {
     var unpruned = unprune(new ArrayList<>(rs.slice()));
@@ -308,8 +328,16 @@ public class SmartSucc<S> {
     return unpruned.stream().map(Pair::fst).collect(Collectors.toCollection(ArrayList::new));
   }
 
-  /** Reverses the trieMap encoding. But this works correctly
-   *  only for individually encoded RankedSlices.
+  /**
+   * Reverses the trie encoding of a single ranked slice, reconstructing the slice from its word of
+   * nested bit sets.
+   *
+   * <p>This works only for words that encode one slice on its own, not for the combined encoding
+   * of a whole macro state.
+   *
+   * @param word
+   *     the encoding of a single slice, as produced by {@link #toTrieEncoding(RankedSlice)}
+   * @return the slice encoded by {@code word}
    */
   public static RankedSlice fromTrieEncoding(List<BitSet> word) {
     var wordWithIdx = new ArrayList<Pair<BitSet, Integer>>();
@@ -368,7 +396,16 @@ public class SmartSucc<S> {
     return RankedSlice.of(prune(res));
   }
 
-  /** Returns true if second slice is a neighbor-merged version of the first, ignoring ranks. */
+  /**
+   * Tests whether the second slice is a neighbor-merged version of the first, ignoring the ranks:
+   * every set of the second must be the union of a run of neighboring sets of the first.
+   *
+   * @param rs1
+   *     the slice that may be finer
+   * @param rs2
+   *     the slice that may be a merging of {@code rs1}
+   * @return true if {@code rs2} merges neighboring sets of {@code rs1}
+   */
   public static boolean finerOrEqual(RankedSlice rs1, RankedSlice rs2) {
     if (rs1.slice().isEmpty() && rs2.slice().isEmpty()) { //both empty
       return true;
@@ -400,7 +437,18 @@ public class SmartSucc<S> {
     return ((i == rs1.slice().size()) == (j == rs2.slice().size()));
   }
 
-  /** Two trieMap-encoded slices are k-equiv. if have same k prefix in trieMap branch. */
+  /**
+   * Tests whether two trie encodings are k-equivalent, i.e. whether both have more than k entries
+   * and agree on the first k+1 of them.
+   *
+   * @param th1
+   *     the first encoding
+   * @param th2
+   *     the second encoding
+   * @param k
+   *     the number of entries after the shared first one
+   * @return true if both words agree on their first k+1 entries
+   */
   public static boolean kEquiv(List<BitSet> th1, List<BitSet> th2, int k) {
     if (k >= th1.size() || k >= th2.size()) {
       return false;
@@ -414,11 +462,12 @@ public class SmartSucc<S> {
   }
 
   /**
-   * Returns what a trieMap-encoded slice must not contain above the cut and must contain below it.
+   * Returns what a trie-encoded slice must not contain from the cut on, and what it must contain
+   * by each level.
    *
    * <p>The first component holds the states of the leading powerset entry that no entry from the
-   * cut on contains, and the second holds one set per level from the cut downwards: the union of
-   * all entries from that level on.
+   * cut on contains, and the second holds one set per level from the cut on: the states that must
+   * have appeared by that level, the union of all entries from the cut up to and including it.
    *
    * @param th
    *     the slice as a word, its first entry being the powerset
@@ -437,9 +486,19 @@ public class SmartSucc<S> {
   }
 
   /**
-   * Returns whether k-cut not worse in t1 compared to t2. This means:
-   * if in trieMap nodes >= k never appear states of t2 that never appear >= k in t2
-   * and all states in t1 appear in nodes >= k not later than in t2
+   * Tests whether the first encoding is not worse than the second above the given cut.
+   *
+   * <p>The two must be k-equivalent, no state that in the second word appears only above the cut
+   * may appear from the cut on in the first, and every state that in the second word appears by
+   * some level from the cut on must appear by that level in the first one as well.
+   *
+   * @param th1
+   *     the encoding that may be better
+   * @param th2
+   *     the encoding {@code th1} is compared to
+   * @param k
+   *     the index of the level the comparison starts at
+   * @return true if {@code th1} is at least as good as {@code th2} from the cut on
    */
   public static boolean notWorse(List<BitSet> th1, List<BitSet> th2, int k) {
     if (!kEquiv(th1, th2, k)) {

@@ -18,14 +18,16 @@
  */
 
 /**
- * Contains the translation from nondeterministic Büchi automata to limit-deterministic Büchi
+ * Contains the translation from non-deterministic Büchi automata to limit-deterministic Büchi
  * automata.
  *
- * <p>{@link owl.translations.nba2ldba.NBA2LDBA} first tries to split the automaton into a
- * deterministic and a universal part, which yields a limit-deterministic automaton without
- * enlarging the state space whenever possible. Otherwise the automaton is determinized by the
- * breakpoint construction of {@link owl.automaton.determinization.Determinization}, yielding a
- * co-Büchi automaton that is turned into a limit-deterministic one.
+ * <p>An input with trivial acceptance is already handled by the subset construction of {@link
+ * owl.automaton.determinization.Determinization}. A Büchi automaton that splits into a
+ * non-deterministic initial and a semi-deterministic accepting component is only split by {@link
+ * owl.automaton.AutomatonUtil#ldbaSplit}, which does not enlarge the state space. Every other
+ * input is determinized by the breakpoint construction of the nested automaton of {@link
+ * owl.translations.nba2ldba.NBA2LDBA}, which yields a Büchi automaton that is read as a
+ * limit-deterministic one.
  */
 @EverythingIsNonnullByDefault
 package owl.translations.nba2ldba;

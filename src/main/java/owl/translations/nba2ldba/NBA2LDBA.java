@@ -54,11 +54,12 @@ import owl.collections.Either;
 /**
  * Transforms a non-deterministic Büchi automaton into a limit-deterministic one.
  *
- * <p>Whenever the input admits it, the automaton is split into a deterministic and a universal part
- * by {@link owl.automaton.AutomatonUtil#ldbaSplit}, which does not enlarge the state space.
- * Otherwise the automaton is determinized by the breakpoint construction of the nested {@code
- * BreakpointAutomaton}, which yields a co-Büchi automaton that is read as a limit-deterministic
- * one.
+ * <p>A Büchi input that admits a split into a non-deterministic initial and a semi-deterministic
+ * accepting component is only split by {@link owl.automaton.AutomatonUtil#ldbaSplit}, which does
+ * not enlarge the state space. Every other input is determinized by the breakpoint construction of
+ * the nested {@code BreakpointAutomaton}: the states of the input stay as the non-accepting
+ * initial component, the breakpoint states form the deterministic accepting one, and the
+ * resulting automaton carries a Büchi condition.
  */
 public final class NBA2LDBA
   implements Function<Automaton<?, ?>, Automaton<?, ? extends BuchiAcceptance>> {
@@ -80,9 +81,10 @@ public final class NBA2LDBA
    * Constructs a limit-deterministic automaton and reports the states belonging to its initial
    * component.
    *
-   * <p>An automaton with trivial acceptance is first determinized by a subset construction. A Büchi
-   * automaton is then tried to be split without enlarging the state space, and only if this fails
-   * the breakpoint construction is explored exhaustively.
+   * <p>An automaton with trivial acceptance is first determinized by a subset construction, which
+   * already yields a deterministic one. A Büchi automaton is next tried to be split without
+   * enlarging the state space, and only if this fails — or the acceptance is a generalized Büchi
+   * condition with several sets — the breakpoint construction runs over the whole automaton.
    *
    * @param automaton
    *     the automaton to transform

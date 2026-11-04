@@ -34,8 +34,9 @@ import owl.bdd.BddSet;
 import owl.collections.Pair;
 
 /**
- * This class glues available algorithms that can underapprox. or compute NBA language inclusions
- * to the determinization procedure, which can use (a part of) the pairs for optimizations.
+ * Collects the algorithms that compute or under-approximate language inclusions between the states
+ * of a Büchi automaton, and hands the pairs they find to the determinization, which uses a part of
+ * them as optimizations.
  */
 public final class NbaLangInclusions {
   private static final Logger logger = Logger.getLogger(NbaDet.class.getName());
@@ -61,7 +62,8 @@ public final class NbaLangInclusions {
     DELAYED_SIM,
 
     /**
-     * The forward fair simulation, in which Spoiler is penalized for crossing accepting edges.
+     * The forward fair simulation, in which Spoiler is penalized for crossing an accepting edge
+     * that the pebbles of Duplicator have not matched since their last reset.
      */
     FAIR_SIM,
 
@@ -78,7 +80,11 @@ public final class NbaLangInclusions {
     DIRECT_REFINEMENT_SIM
   }
 
-  /** The following ones are safe for performing a naive quotient using provided equivalences. */
+  /**
+   * Returns the simulation types whose inclusions the automaton may be quotiented by.
+   *
+   * @return the simulation types safe for a naive quotient
+   */
   public static Set<SimType> getQuotientable() {
     return Set.of(
       SimType.NULL_SIM,
@@ -88,7 +94,13 @@ public final class NbaLangInclusions {
     );
   }
 
-  /** Returns list of available algorithms to get language inclusion pairs. */
+  /**
+   * Returns the available simulation algorithms, keyed by their type.
+   *
+   * @param <S>
+   *     the type of the states of the automata the algorithms work on
+   * @return one algorithm per simulation type
+   */
   public static <S> Map<SimType,NbaSimAlgorithm<S,?>> getAlgos() {
     return Map.of(
       SimType.NULL_SIM, new NbaSimNull<>(),
@@ -100,7 +112,11 @@ public final class NbaLangInclusions {
     );
   }
 
-  /** Register new simulation algorithms for argument parsing here. */
+  /**
+   * Returns the command-line names of the simulation algorithms, mapped to their type.
+   *
+   * @return one entry per selectable simulation
+   */
   public static Map<String, SimType> getAlgoArgs() {
     return Map.of(
       "null", NbaLangInclusions.SimType.NULL_SIM,
@@ -112,7 +128,20 @@ public final class NbaLangInclusions {
     );
   }
 
-  /** Calls all selected algorithms and takes the usion of their results. */
+  /**
+   * Runs every selected algorithm on the given automaton and returns the union of the inclusions
+   * they find.
+   *
+   * @param <S>
+   *     the type of the states of the automaton
+   * @param aut
+   *     the automaton to compute the language inclusions of
+   * @param algset
+   *     the simulations to run
+   * @return the union of the computed language inclusions
+   * @throws IllegalArgumentException
+   *     if a selected simulation has no implementation
+   */
   public static <S> Set<Pair<S,S>> computeLangInclusions(
       Automaton<S, ? extends BuchiAcceptance> aut, List<SimType> algset) {
     final var algos = getAlgos();
@@ -131,8 +160,16 @@ public final class NbaLangInclusions {
   // --------------------------------
 
   /**
-   * Returns set of states with accepting loops on any symbol (i.e. on [t] marked with {0}).
-   * Such states are universally accepting and hence this is a simple language inclusion to exploit.
+   * Returns the states of the given automaton that have an accepting loop on every valuation.
+   *
+   * <p>Such a state accepts every word once it is reached, which makes it a pseudo-sink the
+   * determinization can collapse the tracked set into.
+   *
+   * @param <S>
+   *     the type of the states of the automaton
+   * @param aut
+   *     the automaton to collect the pseudo-sinks of
+   * @return the states with an accepting loop on every valuation
    */
   public static <S> Set<S> getNbaAccPseudoSinks(Automaton<S, ? extends BuchiAcceptance> aut) {
     return aut.states().stream()

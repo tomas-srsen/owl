@@ -53,6 +53,8 @@ public final class NbaAdjMat<S> {
   //underlying NBA
   /**
    * Returns the automaton this matrix was built from.
+   *
+   * @return the underlying automaton
    */
   public Automaton<S, ? extends BuchiAcceptance> original() {
     return this.aut;
@@ -61,6 +63,8 @@ public final class NbaAdjMat<S> {
   //bijection between bits and states
   /**
    * Returns the bijection between states and the bit indices used by the matrix.
+   *
+   * @return the numbering of the states of the underlying automaton
    */
   public Numbering<S> stateMap() {
     return this.stateMap;
@@ -124,7 +128,6 @@ public final class NbaAdjMat<S> {
    *     the index of the state
    * @param sym
    *     the valuation encoded as an integer
-   *
    * @return the set of all successors and the subset of them reached acceptingly
    */
   public Pair<BitSet,BitSet> succ(int st, int sym) {
@@ -135,9 +138,10 @@ public final class NbaAdjMat<S> {
    * Returns the successors of a whole set of states under one valuation, shrunk by the
    * optimizations this matrix was built with.
    *
-   * <p>If the set reaches an accepting pseudo-sink, only that sink is returned. Otherwise every
-   * successor whose language is contained in the language of another successor is dropped, which is
-   * only sound because the given inclusions form a partial order.
+   * <p>If the set reaches an accepting pseudo-sink, the pseudo-sinks are returned as both the
+   * successors and the accepting ones. Otherwise every successor whose language is contained in
+   * the language of another successor is dropped, which is only sound because the given inclusions
+   * form a partial order.
    *
    * @param state
    *     the set of states to take the successors of
