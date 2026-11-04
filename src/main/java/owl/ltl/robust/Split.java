@@ -29,18 +29,22 @@ import owl.ltl.Formula;
 /**
  * An immutable quadruple of LTL formulas that represents a formula of robust linear temporal logic.
  *
- * <p>An rLTL formula is evaluated in four truth values, and the split of a formula {@code phi}
- * collects the four LTL formulas {@code G phi}, {@code FG phi}, {@code GF phi} and {@code F phi}
- * that express that the value of {@code phi} is at least the corresponding value. The four
- * components are obtained componentwise for the propositional operators and by the classical rules
- * for the temporal operators, e.g., the components of the robust {@code G phi} are {@code G G phi},
- * {@code F G FG phi}, {@code G F GF phi} and {@code F F phi}.
+ * <p>An rLTL formula is evaluated in the five truth values of {@link Robustness}, and the split of
+ * a formula {@code phi} collects the four LTL formulas {@code G phi}, {@code FG phi}, {@code GF
+ * phi} and {@code F phi} that express that the value of {@code phi} is at least the corresponding
+ * value; the least value is witnessed by the negation of the last component. The components are
+ * obtained componentwise for the constants, the literals, the conjunction, the disjunction and
+ * the operators {@code X} and {@code F}, and by the rules of robust LTL for the robust {@code G}:
+ * over a split with the components {@code phi_G}, {@code phi_FG}, {@code phi_GF} and {@code
+ * phi_F}, the robust {@code G phi} has the components {@code G phi_G}, {@code F G phi_FG}, {@code
+ * G F phi_GF} and {@code F phi_F}. The negation and the implication combine all four components
+ * of their operands whenever an operand involves the robust {@code G}.
  *
  * <p>Apart from the four components, a split carries a package-private flag that records whether
- * the split was obtained without an occurrence of the robust {@code G} operator, in which case all
- * four components coincide and the classical LTL translation rules can be used. Equality and hash
- * code of two splits take the flag into account, whereas {@link #all()} and {@link #toString()}
- * report the components only.
+ * its four components coincide, so that the split can be read as one ordinary LTL formula and the
+ * classical translation rules apply. Every split obtained without an occurrence of the robust
+ * {@code G} operator carries the flag. Equality and hash code of two splits take the flag into
+ * account, whereas {@link #all()} and {@link #toString()} report the components only.
  */
 @AutoValue
 public abstract class Split {
@@ -91,10 +95,9 @@ public abstract class Split {
 
   /**
    * Creates a binary operator that applies the given formula constructor to the components of two
-   * splits that have the same position.
+   * splits that occupy the same position.
    *
-   * <p>The flag of the result records whether both operands were obtained without an occurrence of
-   * the robust {@code G} operator.
+   * <p>The result carries the flag if both operands do.
    *
    * @param formulaCombiner
    *     the operator combining the two formulas that occupy one position
@@ -127,8 +130,7 @@ public abstract class Split {
    * @param map
    *     the function applied to every component
    * @param grFree
-   *     the flag recording whether the split was obtained without an occurrence of the robust
-   *     {@code G} operator
+   *     the flag recording whether the four components of the result coincide
    * @return the split over the mapped components, carrying the given flag
    */
   public Split map(UnaryOperator<Formula> map, boolean grFree) {

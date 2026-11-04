@@ -20,10 +20,12 @@
 /**
  * Contains the parsers for the textual representations of LTL formulas.
  *
- * <p>{@link owl.ltl.parser.LtlParser} accepts the notation used by owl itself and {@link
- * owl.ltl.parser.LtlfParser} the ltlf inputs accepted by the LTL Syntax Competition. Both are
- * generated from an ANTLR grammar and translate the resulting parse tree into a {@link
- * owl.ltl.LabelledFormula}.
+ * <p>{@link owl.ltl.parser.LtlParser} and {@link owl.ltl.parser.LtlfParser} read the same
+ * Spot-style notation through the same ANTLR-generated lexer and parser; they differ in the
+ * semantics of the operators, which {@code LtlParser} reads over infinite words and {@code
+ * LtlfParser} over finite words, i.e., over traces that end in a last position. Both translate the
+ * parse tree into a {@link owl.ltl.LabelledFormula}, and {@link owl.ltl.parser.LtlfToLtlTranslator}
+ * rewrites such a finite-word reading into a formula over infinite words.
  */
 @EverythingIsNonnullByDefault
 package owl.ltl.parser;

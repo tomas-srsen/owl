@@ -20,6 +20,13 @@
 /**
  * Implements parsing of rLTL and conversion to LTL. Details on the semantics can be found in the
  * <a href="https://arxiv.org/pdf/1510.08970.pdf">paper</a>.
+ *
+ * <p>An rLTL formula is evaluated in the five truth values of {@link owl.ltl.robust.Robustness}.
+ * {@link owl.ltl.robust.RobustLtlParser} parses a formula and translates it into a {@link
+ * owl.ltl.robust.Split} of four LTL formulas, one per truth value above the least one, and pairs
+ * the split with the names of the atomic propositions in a {@link owl.ltl.robust.LabelledSplit};
+ * {@link owl.ltl.robust.LabelledSplit#toLtl} extracts the LTL formula expressing that the formula
+ * attains at least one of a given set of robustness levels.
  */
 @EverythingIsNonnullByDefault
 package owl.ltl.robust;

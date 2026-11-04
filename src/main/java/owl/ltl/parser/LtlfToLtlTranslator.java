@@ -44,16 +44,18 @@ import owl.ltl.visitors.Visitor;
  * finite run: the result is the conjunction of the translated formula with the axiom {@code tail &&
  * (tail W G !tail) && F !tail}, which requires {@code tail} to hold on a finite prefix of the word
  * that contains the first position. Every temporal operator of the input is relativized to that
- * prefix, e.g., {@code F phi} becomes {@code F (phi && tail)}, {@code G phi} becomes {@code phi U
- * !tail}, {@code X phi} becomes {@code X (phi && tail)} and dually for the until and release
- * operators, so that the positions outside of the prefix satisfy the formula irrespective of their
- * valuation.
+ * prefix, so that the positions outside of the prefix satisfy the formula irrespective of their
+ * valuation: {@code F phi} becomes {@code F (phi && tail)}, {@code G phi} becomes {@code phi U
+ * !tail} and {@code X phi} becomes {@code X (phi && tail)}, each over the translated operand, and
+ * the binary operators are rewritten as {@code a U b} into {@code a U (b && tail)}, {@code a W b}
+ * into {@code a U (b || !tail)}, {@code a M b} into {@code (a && tail) M b} and {@code a R b} into
+ * {@code (a || X !tail) M b}, each over the translated operands.
  *
  * <p>Where the shape of a subformula allows it, the visitor uses further rewritings: adjacent
- * occurrences of the same unary operator are contracted, a subformula of the shape {@code F G phi}
- * or {@code G F phi} is shifted to the last position of the run as {@code F (tail && X !tail &&
- * phi)}, {@code G X phi} becomes unsatisfiable and {@code F !X phi} becomes valid, and a negated
- * {@code X} is read as a weak next by adding {@code !tail} to the operand.
+ * occurrences of {@code F} and of {@code G} are contracted, a subformula of the shape {@code F G
+ * phi} or {@code G F phi} is shifted to the last position of the run as {@code F (tail && X !tail
+ * && phi)}, {@code G X phi} becomes unsatisfiable and {@code F !X phi} becomes valid, and a
+ * negated {@code X} is read as a weak next by adding {@code !tail} to the operand.
  */
 public final class LtlfToLtlTranslator {
 
@@ -66,7 +68,7 @@ public final class LtlfToLtlTranslator {
    * @param in
    *     the formula over finite words to translate
    * @param tailAtomicProposition
-   *     the index of the proposition marking the last position of the run
+   *     the index of the proposition that is true exactly on the positions of the finite run
    * @return the conjunction of the axiom on the tail proposition and the translated formula
    */
   public static Formula translate(Formula in, int tailAtomicProposition) {
@@ -92,9 +94,10 @@ public final class LtlfToLtlTranslator {
    * proposition.
    *
    * <p>The cases of the rewritings are given in the documentation of the {@code visit} methods of
-   * this class. The propositional operators are translated componentwise; the biconditional is
-   * expected to have been eliminated beforehand by {@link PreprocessorVisitor}, since a subformula
-   * below a temporal operator must not be evaluated outside of the finite run.
+   * this class. The propositional operators are translated componentwise. The biconditional is
+   * expected to have been eliminated beforehand by {@link PreprocessorVisitor}, which {@link
+   * #translate} does; a biconditional handed to this visitor directly is nevertheless translated
+   * componentwise like the other propositional operators.
    */
   public static class LtlfToLtlVisitor implements Visitor<Formula> {
 
@@ -104,12 +107,17 @@ public final class LtlfToLtlTranslator {
      * Creates the visitor that uses the given literal as the marker of the finite run.
      *
      * @param tail
-     *     the literal marking the last position of the run
+     *     the literal that is true exactly on the positions of the finite run
      */
     public LtlfToLtlVisitor(Literal tail) {
       this.tail = tail;
     }
 
+    /**
+     * Translates the biconditional componentwise over the translated operands.
+     *
+     * @return the translated biconditional
+     */
     @Override
     public Formula visit(Biconditional biconditional) {
       return Biconditional.of(
@@ -131,6 +139,15 @@ public final class LtlfToLtlTranslator {
       return Disjunction.of(disjunction.map(x -> x.accept(this)));
     }
 
+    /**
+     * Translates {@code F phi} into {@code F (phi && tail)} over the translated operand, with the
+     * following rewritings: a subformula of the shape {@code F G phi} or {@code F !F phi} is
+     * shifted to the last position of the run as {@code F (tail && X !tail && phi)} over the
+     * translated operand, a tower of {@code F} operators is contracted to its innermost one, and
+     * {@code F !X phi} is valid over finite words and becomes the constant {@code true}.
+     *
+     * @return the translated formula
+     */
     @Override
     public Formula visit(FOperator fOperator) {
       if (fOperator.operand() instanceof GOperator gOperand) {
@@ -165,6 +182,15 @@ public final class LtlfToLtlTranslator {
     }
 
 
+    /**
+     * Translates {@code G phi} into {@code phi U !tail} over the translated operand, with the
+     * following rewritings: a subformula of the shape {@code G F phi} or {@code G !G phi} is
+     * shifted to the last position of the run as {@code F (tail && X !tail && phi)} over the
+     * translated operand, a tower of {@code G} operators is contracted to its innermost one, and
+     * {@code G X phi} is unsatisfiable over finite words and becomes the constant {@code false}.
+     *
+     * @return the translated formula
+     */
     @Override
     public Formula visit(GOperator gOperator) {
       if (gOperator.operand() instanceof FOperator fOperand) {
@@ -204,12 +230,26 @@ public final class LtlfToLtlTranslator {
       return literal;
     }
 
+    /**
+     * Translates {@code a M b} into {@code (a && tail) M b} over the translated operands, so that
+     * the position discharging the strong release lies within the finite run.
+     *
+     * @return the translated formula
+     */
     @Override
     public Formula visit(MOperator mOperator) {
       return MOperator.of(Conjunction.of(tail, mOperator.leftOperand().accept(this)),
         mOperator.rightOperand().accept(this));
     }
 
+    /**
+     * Translates {@code a R b} into {@code (a || X !tail) M b} over the translated operands: the
+     * weak release turns into a strong one, whose discharge point either satisfies the translated
+     * {@code a} or lies at or after the last position of the run, which the disjunct {@code X
+     * !tail} witnesses.
+     *
+     * @return the translated formula
+     */
     @Override
     public Formula visit(ROperator rOperator) {
       // t(a R b) --> (t(a)|X(!tail)) M (t(b)) transformation to co-Safety
@@ -218,12 +258,24 @@ public final class LtlfToLtlTranslator {
           rOperator.rightOperand().accept(this));
     }
 
+    /**
+     * Translates {@code a U b} into {@code a U (b && tail)} over the translated operands, so that
+     * the until is discharged within the finite run.
+     *
+     * @return the translated formula
+     */
     @Override
     public Formula visit(UOperator uOperator) {
       return UOperator.of(uOperator.leftOperand().accept(this),
         Conjunction.of(tail, uOperator.rightOperand().accept(this)));
     }
 
+    /**
+     * Translates {@code a W b} into {@code a U (b || !tail)} over the translated operands: the
+     * weak until is discharged by the translated {@code b} or at a position outside of the run.
+     *
+     * @return the translated formula
+     */
     @Override
     public Formula visit(WOperator wOperator) {
       // t(a W b) --> (t(a)) U (t(b)|!tail) transformation to co-Safety
@@ -247,6 +299,16 @@ public final class LtlfToLtlTranslator {
       return XOperator.of(Conjunction.of(tail, xOperator.operand().accept(this)));
     }
 
+    /**
+     * Translates a negation by case on the negated operator: {@code !X phi} is read as the weak
+     * next {@code X (!phi || !tail)}, which also holds at the last position of the run, where
+     * there is no successor to evaluate {@code phi} on; a negation in front of a tower of {@code
+     * X} operators keeps the tower and leaves the addition of {@code !tail} to its innermost
+     * position; every other negation is pushed one operator down by {@link
+     * PushNegOneDownVisitor} and the translation recurses.
+     *
+     * @return the translated formula
+     */
     @Override
     public Formula visit(Negation negation) {
       // if operand is X, read it as weak next, so either operand is false or tail is not true.

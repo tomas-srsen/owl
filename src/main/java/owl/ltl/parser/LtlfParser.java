@@ -35,16 +35,23 @@ import owl.ltl.LabelledFormula;
  * Parses a string into a formula read with the semantics over finite words and, optionally,
  * translates the result into a formula over infinite words.
  *
- * <p>The accepted input is the Spot-style notation of {@link LtlParser}, which is the notation used
- * for the LTL fragment of the SYNTCOMP syntax competition; see {@link LtlParser} for the operators,
+ * <p>The accepted input is exactly the notation of {@link LtlParser}; see there for the operators,
  * the literals and the precedence rules. The obtained syntax tree is an ordinary {@link
  * owl.ltl.Formula} whose operators have to be read over finite words, i.e., a trace has to end in a
  * last position.
  *
  * <p>In contrast to {@link LtlParser}, the syntax tree is built with the syntactic constructors of
- * the operator classes, so no operator is simplified away and the shape of the tree follows the
- * written formula. The rewriting into formulas that are meaningful over infinite words is performed
- * by {@link LtlfToLtlTranslator}.
+ * the operator classes instead of their factories, so that no simplification is applied: a
+ * negation, for example, remains a negation node instead of being pushed into its operand. Only
+ * repeated conjuncts and disjuncts are collected into a set and thus deduplicated. The rewriting
+ * into formulas that are meaningful over infinite words is performed by {@link
+ * LtlfToLtlTranslator}.
+ *
+ * <p>Parse a formula over finite words and obtain its translation over infinite words, whose list
+ * of atomic propositions ends in the name of the tail proposition:
+ * <pre>{@code
+ * LabelledFormula ltl = LtlfParser.parseAndTranslateToLtl("G (p -> X q)");
+ * }</pre>
  */
 public final class LtlfParser {
 
@@ -55,7 +62,12 @@ public final class LtlfParser {
    *
    * @param formula
    *     the string containing the formula
-   * @return the syntax tree of the formula annotated with the names of its atomic propositions
+   * @return the syntax tree of the formula, annotated with the names of its atomic propositions
+   *     in order of first appearance
+   * @throws org.antlr.v4.runtime.RecognitionException
+   *     if the input cannot be tokenized
+   * @throws org.antlr.v4.runtime.misc.ParseCancellationException
+   *     if the input is not a formula, since the parser gives up on the first syntax error
    */
   public static LabelledFormula parse(String formula) {
     return parse(formula, null);
@@ -67,8 +79,18 @@ public final class LtlfParser {
    * @param formula
    *     the string containing the formula
    * @param atomicPropositions
-   *     the names of the literal indices, or {@code null} to take them from the input
-   * @return the syntax tree of the formula annotated with the names of its atomic propositions
+   *     the names of the literal indices, or {@code null} to collect the names from the input in
+   *     order of first appearance
+   * @return the syntax tree of the formula, annotated with the names of its atomic propositions;
+   *     trailing names that the formula does not use are dropped
+   * @throws IllegalArgumentException
+   *     if {@code atomicPropositions} names one proposition twice
+   * @throws IllegalStateException
+   *     if the input mentions a proposition that {@code atomicPropositions} does not name
+   * @throws org.antlr.v4.runtime.RecognitionException
+   *     if the input cannot be tokenized
+   * @throws org.antlr.v4.runtime.misc.ParseCancellationException
+   *     if the input is not a formula, since the parser gives up on the first syntax error
    */
   public static LabelledFormula parse(String formula, @Nullable List<String> atomicPropositions) {
     // Tokenize the stream
@@ -98,9 +120,9 @@ public final class LtlfParser {
    * Parses the given string as a formula over finite words and translates it into a formula over
    * infinite words.
    *
-   * @return the translated formula together with its atomic propositions, which are the
-   *     propositions of the input followed by the freshly introduced tail proposition of the
-   *     translation and possibly by further fresh propositions of that name
+   * @return the translated formula together with the names of its atomic propositions, which are
+   *     the propositions of the input followed by the name of the freshly introduced tail
+   *     proposition of the translation
    * @throws org.antlr.v4.runtime.RecognitionException
    *     if the input cannot be tokenized
    * @throws org.antlr.v4.runtime.misc.ParseCancellationException
@@ -122,9 +144,9 @@ public final class LtlfParser {
    *     the string containing the formula
    * @param atomicPropositions
    *     the names of the literal indices, or {@code null} to take them from the input
-   * @return the translated formula together with its atomic propositions, which are the
-   *     propositions of the input followed by the freshly introduced tail proposition of the
-   *     translation and possibly by further fresh propositions of that name
+   * @return the translated formula together with the names of its atomic propositions, which are
+   *     the propositions of the input followed by the name of the freshly introduced tail
+   *     proposition of the translation
    * @throws IllegalArgumentException
    *     if {@code atomicPropositions} names one proposition twice
    * @throws IllegalStateException

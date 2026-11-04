@@ -61,7 +61,7 @@ import owl.ltl.XOperator;
  * Builds the {@link owl.ltl.Formula} of a parse tree of the LTL grammar, resolving identifiers into
  * {@link owl.ltl.Literal}s over the collected list of atomic propositions. In contrast to {@link
  * LtlParseTreeVisitor}, the operators are constructed syntactically and no simplification is
- * applied.
+ * applied; only repeated conjuncts and disjuncts are collected into a set and thus deduplicated.
  */
 final class LtlfParseTreeVisitor extends LTLParserBaseVisitor<Formula> {
 

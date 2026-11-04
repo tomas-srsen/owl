@@ -33,9 +33,15 @@ import owl.translations.LtlTranslationRepository;
  * Decides basic properties of the language of a formula by translating it and testing the resulting
  * automaton for emptiness.
  *
- * <p>The analysis is complete but expensive: every call runs a translation, so it should not be
- * used
- * <p>inside a construction loop.
+ * <p>Every deciding call runs a translation of the formula, so the analysis is exact but
+ * expensive and should not be used inside a construction loop.
+ *
+ * <p>Decide properties of a formula:
+ * <pre>{@code
+ * Formula formula = LtlParser.parse("F G p").formula();
+ * boolean satisfiable = LanguageAnalysis.isSatisfiable(formula);
+ * boolean universal = LanguageAnalysis.isUniversal(formula);
+ * }</pre>
  */
 public final class LanguageAnalysis {
 
@@ -43,6 +49,10 @@ public final class LanguageAnalysis {
 
   /**
    * Tests whether some omega-word satisfies the given formula.
+   *
+   * <p>A disjunction is decided operand by operand, so that the translation can stop at the first
+   * satisfiable operand; every other formula is translated into a non-deterministic automaton
+   * with a generalized Büchi acceptance condition, whose language is then tested for emptiness.
    *
    * @param formula
    *     the formula to test

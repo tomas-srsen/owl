@@ -45,8 +45,8 @@ import owl.ltl.visitors.BinaryVisitor;
  * equal, if such a bijection exists.
  *
  * <p>Formulas that differ in the number of their propositions or in their height are rejected
- * before
- * <p>the search starts.
+ * before the search starts. The search itself enumerates every bijection between the propositions
+ * of the two formulas, so its cost grows factorially with their number.
  */
 public final class FormulaIsomorphism {
 
@@ -59,8 +59,9 @@ public final class FormulaIsomorphism {
    *     the first formula
    * @param formula2
    *     the second formula
-   * @return an array mapping every index of the first formula to the index of its image, or {@code
-   *     null} if the formulas are not isomorphic
+   * @return an array that maps every index used by the first formula to the index of its image
+   *     and holds {@code -1} at every other index, or {@code null} if the formulas are not
+   *     isomorphic
    */
   @SuppressWarnings("PMD.ReturnEmptyArrayRatherThanNull")
   @Nullable

@@ -33,17 +33,23 @@ import owl.ltl.parser.TokenErrorListener;
  * LabelledSplit}.
  *
  * <p>The input is lexed and parsed by the same ANTLR grammars that {@link owl.ltl.parser.LtlParser}
- * uses, so the operators are written as in the ordinary LTL notation and the robust interpretation
- * of the {@code G} operator is the one of robust LTL; see {@code doc/FORMATS.md} for the notation
- * and {@link owl.ltl.robust} for the semantics. The parse tree is translated immediately by {@link
- * RobustLtlVisitor}, which represents the four truth values of rLTL by a {@link Split} of four LTL
- * formulas.
+ * uses, so the operators are written as in the ordinary LTL notation, but they are read with the
+ * robust semantics, under which a formula is evaluated in the five truth values of {@link
+ * Robustness}; see {@code doc/FORMATS.md} for the notation and {@link owl.ltl.robust} for the
+ * semantics. The parse tree is translated immediately by {@link RobustLtlVisitor}, which represents
+ * the truth values by a {@link Split} of four LTL formulas.
  *
- * <p>Only the operators with a implemented translation are accepted, i.e., the constants, the
+ * <p>Only the operators with an implemented translation are accepted, i.e., the constants, the
  * atomic propositions, the negation, the conjunction, the disjunction, the implication and the
  * operators {@code X}, {@code F} and the robust {@code G}. Every other operator of the grammar, in
  * particular the until and the release operators, the equivalence and the exclusive disjunction, is
- * rejected; the equivalence is not even present in the grammar.
+ * rejected with an exception while the parse tree is translated.
+ *
+ * <p>Parse an rLTL formula and read off one of its truth-value components:
+ * <pre>{@code
+ * LabelledSplit split = RobustLtlParser.parse("G p");
+ * LabelledFormula alwaysP = split.always();
+ * }</pre>
  */
 public final class RobustLtlParser {
 

@@ -45,16 +45,24 @@ import owl.ltl.LabelledFormula;
  *
  * <p>An atomic proposition is an identifier that starts with a lower-case letter, the capital
  * {@code L} or an underscore and continues with letters, digits and underscores, as in {@code p},
- * {@code my_var} or {@code Lab}; an identifier that starts with another capital letter is lexed as
- * an operator. Any other name has to be written single-quoted or double-quoted, as in {@code 'my
- * var'} or {@code "p[0]"}.
+ * {@code my_var} or {@code Lab}. An identifier that starts with another capital letter cannot name
+ * a proposition: the letters naming an operator are lexed as such and any other input is rejected
+ * when the token stream is parsed. Such a name has to be written single-quoted or double-quoted,
+ * as in {@code 'my var'} or {@code "p[0]"}.
  *
  * <p>The operators bind as {@code OR} &lt; {@code AND} &lt; binary operators &lt; unary operators
  * &lt; atoms, and a chain of binary operators without parentheses associates to the right, so that
- * {@code a -> b U c} is read as {@code a -> (b U c)}. The implication, the equivalence and the
- * exclusive disjunction are not operators of {@link owl.ltl.Formula} and are expanded while
- * parsing; the remaining operators are built through the factories of the operator classes, so the
- * obtained syntax tree may be simpler than the written formula.
+ * {@code a -> b U c} is read as {@code a -> (b U c)}. The implication is not an operator of {@link
+ * owl.ltl.Formula} and is expanded while parsing into a disjunction, and the equivalence and the
+ * exclusive disjunction are read as a {@link owl.ltl.Biconditional}, where {@code a ^ b} becomes
+ * {@code !a <-> b}; the remaining operators are built through the factories of the operator
+ * classes, so the obtained syntax tree may be simpler than the written formula.
+ *
+ * <p>Parse a formula and read off its atomic propositions:
+ * <pre>{@code
+ * LabelledFormula formula = LtlParser.parse("G (p -> X q)");
+ * List<String> propositions = formula.atomicPropositions();
+ * }</pre>
  */
 public final class LtlParser {
   private LtlParser() {}
@@ -62,8 +70,14 @@ public final class LtlParser {
   /**
    * Parses the LTL formula of the given string as an LTL formula on infinite words.
    *
-   * @param formula the string containing the formula.
-   * @return the syntax tree of the formula annotated with a list of atomic propositions.
+   * @param formula
+   *     the string containing the formula
+   * @return the syntax tree of the formula, annotated with the names of its atomic propositions
+   *     in order of first appearance
+   * @throws org.antlr.v4.runtime.RecognitionException
+   *     if the input cannot be tokenized
+   * @throws org.antlr.v4.runtime.misc.ParseCancellationException
+   *     if the input is not a formula, since the parser gives up on the first syntax error
    */
   public static LabelledFormula parse(String formula) {
     return parse(formula, null);
@@ -72,10 +86,21 @@ public final class LtlParser {
   /**
    * Parses the LTL formula of the given string as an LTL formula on infinite words.
    *
-   * @param formula the string containing the formula.
-   * @param atomicPropositions the list of atomic propositions. If null is passed, then the list
-   *     of atomic propositions is extracted from the formula string.
-   * @return the syntax tree of the formula annotated with a list of atomic propositions.
+   * @param formula
+   *     the string containing the formula
+   * @param atomicPropositions
+   *     the names of the literal indices, or {@code null} to collect the names from the input in
+   *     order of first appearance
+   * @return the syntax tree of the formula, annotated with the names of its atomic propositions;
+   *     trailing names that the formula does not use are dropped
+   * @throws IllegalArgumentException
+   *     if {@code atomicPropositions} names one proposition twice
+   * @throws IllegalStateException
+   *     if the input mentions a proposition that {@code atomicPropositions} does not name
+   * @throws org.antlr.v4.runtime.RecognitionException
+   *     if the input cannot be tokenized
+   * @throws org.antlr.v4.runtime.misc.ParseCancellationException
+   *     if the input is not a formula, since the parser gives up on the first syntax error
    */
   public static LabelledFormula parse(String formula, @Nullable List<String> atomicPropositions) {
     // Tokenize the stream

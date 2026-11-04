@@ -39,10 +39,9 @@ import owl.ltl.visitors.Visitor;
  * Rewrites a formula over finite words into a formula that {@link LtlfToLtlTranslator} translates
  * well.
  *
- * <p>The visitor eliminates the biconditional, in which a subformula below a temporal operator
- * would otherwise be evaluated differently on the finite run and outside of it, and it contracts
- * adjacent occurrences of the same unary temporal operator, which is required for the optimization
- * of the last position performed by the translation.
+ * <p>The visitor eliminates the biconditional, so that the translation never sees one, and it
+ * contracts adjacent occurrences of the {@code F} and {@code G} operators. Towers of {@code X}
+ * operators are passed on unchanged, since the translation optimizes them itself.
  */
 public class PreprocessorVisitor implements Visitor<Formula> {
 
@@ -50,7 +49,8 @@ public class PreprocessorVisitor implements Visitor<Formula> {
    * Rewrites the biconditional into the conjunction of the two implications in both directions, so
    * that the translation never sees a biconditional.
    *
-   * @return the formula {@code (!left || right) && (left || !right)} over the translated operands
+   * @return the formula {@code (!left || right) && (left || !right)} over the preprocessed
+   *     operands
    */
   @Override
   public Formula visit(Biconditional biconditional) {
@@ -89,6 +89,11 @@ public class PreprocessorVisitor implements Visitor<Formula> {
   }
 
 
+  /**
+   * Contracts a tower of {@code F} operators to its innermost one and preprocesses its operand.
+   *
+   * @return the preprocessed formula
+   */
   @Override
   public Formula visit(FOperator fOperator) {
     if (fOperator.operand() instanceof FOperator) {
@@ -98,6 +103,11 @@ public class PreprocessorVisitor implements Visitor<Formula> {
     return new FOperator(fOperator.operand().accept(this));
   }
 
+  /**
+   * Contracts a tower of {@code G} operators to its innermost one and preprocesses its operand.
+   *
+   * @return the preprocessed formula
+   */
   @Override
   public Formula visit(GOperator gOperator) {
     if (gOperator.operand() instanceof GOperator) {
@@ -132,8 +142,8 @@ public class PreprocessorVisitor implements Visitor<Formula> {
   }
 
   /**
-   * Rebuilds the {@code X} operator around the preprocessed operand, leaving towers of {@code X}
-   * untouched.
+   * Rebuilds the {@code X} operator around the preprocessed operand; in contrast to {@code F} and
+   * {@code G}, towers of {@code X} operators are not contracted.
    *
    * @return {@code X phi} for the preprocessed operand {@code phi}
    */
