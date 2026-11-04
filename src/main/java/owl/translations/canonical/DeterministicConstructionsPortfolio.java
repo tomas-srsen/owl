@@ -50,9 +50,11 @@ import owl.ltl.XOperator;
  * Selects a deterministic canonical construction according to the syntactic fragment of the
  * formula.
  *
- * <p>Safety and co-safety formulas are handed to the matching construction, conjunctions and
- * disjunctions of such formulas to the composed round-robin variants. The nested methods expose the
- * individual choices for direct use.
+ * <p>Safety and co-safety formulas are handed to the matching construction, conjunctions of
+ * GF-co-safety formulas and disjunctions of FG-safety formulas to the round-robin construction and
+ * its complement, and a formula of the co-safety-safety or safety-co-safety fragment that is
+ * itself a temporal operator to the matching round-robin breakpoint construction. The nested
+ * methods expose the individual choices for direct use.
  */
 public final class DeterministicConstructionsPortfolio<A extends EmersonLeiAcceptance>
   extends AbstractPortfolio<A> {
@@ -73,11 +75,13 @@ public final class DeterministicConstructionsPortfolio<A extends EmersonLeiAccep
    *
    * <p>The constructions are tried in a fixed order, and one is only used when its acceptance
    * condition is allowed by the bound of this portfolio and the formula lies in the fragment it
-   * requires: the safety construction, the co-safety construction, the GF-co-safety construction
-   * applied to the conjuncts of the formula, the FG-safety construction applied to its disjuncts,
-   * and the two round-robin breakpoint constructions applied to a single temporal operator. A
-   * formula that starts with next operators is handed to the same procedure without them and the
-   * automaton is delayed by {@link GenericConstructions#delay}.
+   * requires: first the safety and the co-safety construction, then the GF-co-safety construction
+   * applied to the conjuncts of the formula and, dually, the FG-safety construction applied to its
+   * disjuncts, each in a generalized and a plain variant. A formula that starts with next
+   * operators is handed to the same procedure without them and the result is delayed by {@link
+   * GenericConstructions#delay}. The two round-robin breakpoint constructions are tried last, for a
+   * formula that is itself a temporal operator of the co-safety-safety or the safety-co-safety
+   * fragment.
    *
    * @param formula
    *     the formula to translate
@@ -182,7 +186,7 @@ public final class DeterministicConstructionsPortfolio<A extends EmersonLeiAccep
   }
 
   /**
-   * Returns the deterministic automaton for the sum of the conjuncts of a formula.
+   * Returns the deterministic round-robin automaton for the conjuncts of a formula.
    *
    * <p>The factories of the automaton are taken from {@link FactorySupplier#defaultSupplier()}.
    *
@@ -204,14 +208,15 @@ public final class DeterministicConstructionsPortfolio<A extends EmersonLeiAccep
   }
 
   /**
-   * Returns the deterministic co-Büchi automaton for the sum of the disjuncts of a formula.
+   * Returns the deterministic co-Büchi automaton for the disjuncts of a formula.
    *
-   * <p>The construction is dual to {@link #gfCoSafety(LabelledFormula, boolean)}: the automaton of
-   * the negated formula is complemented, which requires it to be deterministic and complete.
+   * <p>The construction is dual to {@link #gfCoSafety(LabelledFormula, boolean)}: the round-robin
+   * automaton of the conjuncts of the negated formula is complemented, which requires it to be
+   * deterministic and complete with a single initial state.
    *
    * @param formula
-   *     the formula whose disjuncts become the summands, or the formula itself if it is not a
-   *     disjunction
+   *     the formula whose disjuncts become the summands of the negated formula, or the formula
+   *     itself if it is not a disjunction
    * @param generalized
    *     whether the single-step disjuncts are pulled out of the summands
    * @return the complemented automaton accepting the models of {@code formula}

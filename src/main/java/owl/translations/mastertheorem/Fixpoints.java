@@ -75,6 +75,10 @@ public abstract class Fixpoints implements Comparable<Fixpoints> {
   /**
    * Creates the selection consisting of the given temporal operators, split according to their
    * fixpoint type.
+   *
+   * <p>Every given operator must be one of {@code F}, {@code U}, {@code M}, {@code G}, {@code R},
+   * or {@code W}: the next-time operator is no fixpoint, and it is only rejected by an assertion,
+   * silently landing among the greatest fixpoints otherwise.
    */
   public static Fixpoints of(Collection<? extends Formula.TemporalOperator> fixpoints) {
     Set<Fixpoint.LeastFixpoint> leastFixpoints = new HashSet<>();
@@ -97,7 +101,7 @@ public abstract class Fixpoints implements Comparable<Fixpoints> {
    * Returns true if the given collection contains every fixpoint of this selection.
    *
    * @param formulas
-   *     the fixpoints obtained from a formula, typically after a rewrite
+   *     the temporal operators to search, e.g. the ones occurring in the state of a construction
    */
   public boolean allFixpointsPresent(
     Collection<? extends Formula.TemporalOperator> formulas) {
@@ -150,9 +154,13 @@ public abstract class Fixpoints implements Comparable<Fixpoints> {
   public abstract int hashCode();
 
   /**
-   * Returns an equivalent selection in which the fixpoints that are implied by others are dropped.
+   * Returns the selection with every fixpoint replaced by its F- or G-companion: {@code F a} and
+   * {@code a M b} map to {@code F a}, and {@code a U b} to {@code F b}, while {@code G b} and
+   * {@code a R b} map to {@code G b}, and {@code a W b} to {@code G a}.
    *
-   * <p>Avoids constructing automata for selections that provably yield the same or a larger result.
+   * <p>Two selections that differ only in the operator binding the same operand have the same
+   * simplified form, and a construction keyed by the simplified selection builds the automaton of
+   * both only once.
    */
   @Memoized
   public Fixpoints simplified() {

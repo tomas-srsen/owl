@@ -47,10 +47,12 @@ import owl.translations.canonical.DeterministicConstructions;
 /**
  * Result of evaluating one asymmetric fixpoint selection in the canonical limit.
  *
- * <p>The selected greatest fixpoints are partitioned according to the fragment they fall into:
- * safety, co-safety, and GF-co-safety. The first two parts are conjoined into a safety formula, the
- * third one drives a generalized Büchi automaton, and the combination of both describes the
- * language of the formula. A selection whose parts are inconsistent evaluates to no object at all.
+ * <p>The selected greatest fixpoints are rewritten and partitioned according to the fragment they
+ * fall into: safety, G-co-safety, and GF-co-safety. The conjunction of all three parts describes
+ * the language of the selection, which {@link #deterministicAutomata} realizes as a safety
+ * automaton over the first part, tracked co-safety obligations for the second, and a generalized
+ * Büchi automaton for the single-step conjuncts of the third. A selection whose parts are
+ * inconsistent evaluates to no object at all.
  */
 public final class AsymmetricEvaluatedFixpoints
     implements Comparable<AsymmetricEvaluatedFixpoints>, LtlLanguageExpressible {
@@ -65,7 +67,7 @@ public final class AsymmetricEvaluatedFixpoints
    */
   public final Set<GOperator> gSafety;
   /**
-   * The selected greatest fixpoints that are co-safety formulas.
+   * The selected greatest fixpoints that are G-co-safety formulas.
    */
   public final Set<GOperator> gCoSafety;
   /**
@@ -95,9 +97,21 @@ public final class AsymmetricEvaluatedFixpoints
   }
 
   /**
-   * Construct the recurring gCosafety for a G-set.
+   * Evaluates the given asymmetric selection.
    *
-   * @return This methods returns null, if the G-set is inconsistent.
+   * <p>Every selected greatest fixpoint is rewritten relative to the selection, and the
+   * rewritten fixpoints are partitioned into the safety, the G-co-safety, and the GF-co-safety
+   * part.
+   *
+   * @param fixpoints
+   *     the asymmetric selection to evaluate, which must contain greatest fixpoints only
+   * @param factories
+   *     the equivalence-class and valuation factories to evaluate the selection on
+   * @return the evaluated selection, or {@code null} if the selection is inconsistent: a
+   *     rewritten fixpoint unfolds to {@code false}, no fixpoint survives the rewrite, or the
+   *     conjunction of the parts is {@code false}
+   * @throws IllegalArgumentException
+   *     if {@code fixpoints} contains a least fixpoint
    */
   @Nullable
   public static AsymmetricEvaluatedFixpoints build(Fixpoints fixpoints, Factories factories) {
@@ -262,10 +276,11 @@ public final class AsymmetricEvaluatedFixpoints
    * Builds the deterministic automata witnessing the language of this selection.
    *
    * @param factories
-   *     the factories providing variables and sets
+   *     the equivalence-class and valuation factories to build the automata on
    * @param generalized
    *     whether the GF-co-safety automaton may use a generalized Büchi condition
-   * @return the safety and, if needed, GF-co-safety automaton to be intersected
+   * @return the safety and, if needed, GF-co-safety automaton of the selection, together with the
+   *     co-safety obligations that are tracked as classes
    */
   public AsymmetricEvaluatedFixpoints.DeterministicAutomata deterministicAutomata(
       Factories factories, boolean generalized) {
@@ -314,15 +329,17 @@ public final class AsymmetricEvaluatedFixpoints
    * The deterministic automata obtained from a selection, together with the co-safety obligations
    * the limit-deterministic construction tracks directly.
    *
-   * <p>The language of the selection is the intersection of {@link #safetyAutomaton} and, if
-   * present, {@link #gfCoSafetyAutomaton}. The two lists express the remaining obligations as
-   * equivalence classes rather than as automata.
+   * <p>The safety automaton recognizes the safety part of the selection; the GF-co-safety
+   * automaton, if present, its GF-co-safety conjuncts whose obligation is a single-step formula;
+   * and the two lists express the remaining obligations as equivalence classes rather than as
+   * automata.
    */
   public static final class DeterministicAutomata {
 
     /**
-     * The automaton recognizing the GF-co-safety part of the selection, or {@code null} if the
-     * selection has no liveness part that is not covered by {@link #fCoSafety}.
+     * The automaton recognizing the GF-co-safety conjuncts of the selection whose obligation is a
+     * single-step formula, or {@code null} if there is none or the selection was built without
+     * the generalized switch.
      */
     @Nullable
     public final DeterministicConstructions.GfCoSafety gfCoSafetyAutomaton;
@@ -333,13 +350,14 @@ public final class AsymmetricEvaluatedFixpoints
 
     // Legacy
     /**
-     * The co-safety part of the selection, one equivalence class per greatest fixpoint, in
-     * increasing order.
+     * The co-safety part of the selection: the unfolded operands of the G-co-safety fixpoints, one
+     * equivalence class per fixpoint, in increasing order.
      */
     public final List<EquivalenceClass> coSafety;
     /**
-     * The GF-co-safety operators that {@link #gfCoSafetyAutomaton} does not recognize, one
-     * equivalence class per operator, in increasing order.
+     * The GF-co-safety conjuncts that {@link #gfCoSafetyAutomaton} does not recognize, as one
+     * unfolded obligation each, in increasing order; with the generalized switch unset this holds
+     * all of them.
      */
     public final List<EquivalenceClass> fCoSafety;
 

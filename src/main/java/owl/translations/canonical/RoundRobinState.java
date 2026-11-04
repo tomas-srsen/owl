@@ -48,7 +48,7 @@ public abstract class RoundRobinState<E> {
    * @param state
    *     the state of that summand
    * @throws IndexOutOfBoundsException
-   *     if the index is negative
+   *     if the index is negative or {@code Integer.MAX_VALUE}
    */
   public static <E> RoundRobinState<E> of(int index, E state) {
     Objects.checkIndex(index, Integer.MAX_VALUE);

@@ -46,9 +46,14 @@ import owl.ltl.visitors.Visitor;
 /**
  * Enumerates the fixpoint selections the master theorem has to consider for a formula.
  *
- * <p>With {@code all} set, every subset of the fixpoints occurring in the formula is returned.
- * Otherwise the formula is decomposed into a disjunction of clauses and only the minimal selections
- * contributing to each clause are kept, which is usually far fewer.
+ * <p>With {@code all} set, every subset of the fixpoints occurring in the formula is returned,
+ * restricted to the greatest fixpoints for the asymmetric selections. Otherwise the formula is
+ * put into a disjunction of clauses whose elements are co-safety formulas or temporal operators,
+ * and only the selections that pick, for every element of a clause, a subset of the fixpoints
+ * under that element are returned: all greatest fixpoints under the element for an asymmetric
+ * selection, and the fixpoints in the scope of a greatest fixpoint for a symmetric one, which
+ * additionally skips the elements that are co-safety formulas. The choices of the elements of a
+ * clause are combined by union.
  */
 public final class Selector {
 
@@ -57,11 +62,12 @@ public final class Selector {
   /**
    * Returns the asymmetric selections for the given formula.
    *
-   * <p>An asymmetric selection contains greatest fixpoints only; the safety part of the
-   * construction is fixed by the formula itself.
+   * <p>An asymmetric selection contains greatest fixpoints only; the remainder of the formula is
+   * tracked directly by the construction instead of being selected.
    *
    * @param all
-   *     whether to return all subsets rather than the minimal ones
+   *     whether to return every subset of the occurring greatest fixpoints rather than only the
+   *     selections composed per clause
    */
   public static Set<Fixpoints> selectAsymmetric(Formula formula, boolean all) {
     if (all) {
@@ -85,7 +91,8 @@ public final class Selector {
    * construction are contributed by the selection.
    *
    * @param all
-   *     whether to return all subsets rather than the minimal ones
+   *     whether to return every subset of the occurring fixpoints rather than only the selections
+   *     composed per clause
    */
   public static Set<Fixpoints> selectSymmetric(Formula formula, boolean all) {
     if (all) {

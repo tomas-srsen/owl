@@ -24,14 +24,14 @@
  * <p>The Master Theorem is described in {@value owl.Bibliography#DISSERTATION_19_CITEKEY}
  * ({@link owl.Bibliography#DISSERTATION_19}) and has been presented before in the preceding
  * conference publication {@value owl.Bibliography#LICS_18_CITEKEY}
- * ({@link owl.Bibliography#LICS_18}).</p>
+ * ({@link owl.Bibliography#LICS_18}).
  *
  * <p>The normalisation procedure is described in {@value owl.Bibliography#LICS_20_CITEKEY}
- * ({@link owl.Bibliography#LICS_20}).</p>
+ * ({@link owl.Bibliography#LICS_20}).
  *
- * <p>Classes containing 'Asymmetric' in their name implement the supporting material for the
- * LDBA-construction described in {@value owl.Bibliography#CAV_16_CITEKEY}
- * ({@link owl.Bibliography#CAV_16}).</p>
+ * <p>{@link owl.translations.mastertheorem.AsymmetricEvaluatedFixpoints} and the asymmetric
+ * selections of {@link owl.translations.mastertheorem.Selector} support the limit-deterministic
+ * construction of {@value owl.Bibliography#CAV_16_CITEKEY} ({@link owl.Bibliography#CAV_16}).
  */
 @EverythingIsNonnullByDefault
 package owl.translations.mastertheorem;

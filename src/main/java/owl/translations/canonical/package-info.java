@@ -18,15 +18,18 @@
  */
 
 /**
- * Contains the portfolio constructions that search for the smallest automaton for a given formula.
+ * Contains the canonical automata constructions for the fragments of linear temporal logic and the
+ * portfolios that pick among them.
  *
- * <p>A portfolio runs several translations concurrently and returns the automaton with the fewest
- * states as soon as every remaining candidate is known to be larger. {@link
- * owl.translations.canonical.DeterministicConstructionsPortfolio} collects the deterministic
- * constructions and {@link owl.translations.canonical.NonDeterministicConstructionsPortfolio} the
- * nondeterministic ones; the individual constructions are exposed by {@link
+ * <p>A portfolio examines the syntactic fragment of the formula and hands it to the first matching
+ * construction, returning an empty optional when none applies. {@link
+ * owl.translations.canonical.DeterministicConstructionsPortfolio} selects among the deterministic
+ * constructions and {@link owl.translations.canonical.NonDeterministicConstructionsPortfolio} among
+ * the non-deterministic ones; the individual constructions are exposed by {@link
  * owl.translations.canonical.DeterministicConstructions} and {@link
- * owl.translations.canonical.NonDeterministicConstructions}.
+ * owl.translations.canonical.NonDeterministicConstructions}, and {@link
+ * owl.translations.canonical.GenericConstructions} modifies a built automaton independently of the
+ * fragment.
  */
 @EverythingIsNonnullByDefault
 package owl.translations.canonical;

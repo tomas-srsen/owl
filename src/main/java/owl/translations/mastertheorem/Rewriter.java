@@ -41,10 +41,14 @@ import owl.ltl.visitors.Visitor;
  * Rewrites a formula relative to a fixpoint selection into the formula describing one side of the
  * master-theorem construction.
  *
- * <p>{@link ToCoSafety} turns every selected greatest fixpoint into a co-safety formula and returns
- * the conjunction of the results, {@link ToSafety} dually turns every selected least fixpoint into
- * a safety formula. Both propagate constants eagerly instead of using a general converter, since
- * introducing fresh variables makes the BDDs of the subsequent construction blow up.
+ * <p>{@link ToCoSafety} rewrites the formula into its co-safety side: every selected greatest
+ * fixpoint is replaced by {@code true} and every unselected weak release by its strong
+ * counterpart, while an unselected {@code G} operator blocks the branch it occurs in. {@link
+ * ToSafety} dually rewrites the formula into its safety side: a selected {@code F} operator is
+ * replaced by {@code true}, a selected until or strong release by its weak counterpart, and an
+ * unselected least fixpoint blocks the branch it occurs in. Both rebuild a node only when its
+ * operands changed, instead of running a general converter over the whole formula — a general
+ * rewrite would introduce fresh variables and blow up the BDDs of the subsequent construction.
  */
 public class Rewriter {
 
@@ -80,8 +84,13 @@ public class Rewriter {
   }
 
   /**
-   * Rewrites a formula into the conjunction of co-safety formulas obtained from its selected
+   * Rewrites a formula into the co-safety side of the master-theorem construction for the given
    * greatest fixpoints.
+   *
+   * <p>A selected {@code G}, {@code R}, or {@code W} operator is replaced by {@code true}, an
+   * unselected {@code a R b} by {@code a M b} and an unselected {@code a W b} by {@code a U b},
+   * and an unselected {@code G} blocks the branch it occurs in; {@code F} operators are kept.
+   * The result is a co-safety formula.
    */
   public static final class ToCoSafety extends ConstantPropagatingConverter {
     private final Set<GOperator> gOperators;
@@ -221,8 +230,13 @@ public class Rewriter {
   }
 
   /**
-   * Rewrites a formula into the conjunction of safety formulas obtained from its selected least
-   * fixpoints.
+   * Rewrites a formula into the safety side of the master-theorem construction for the given
+   * least fixpoints.
+   *
+   * <p>A selected {@code F} operator is replaced by {@code true}, a selected {@code a U b} by
+   * {@code a W b} and a selected {@code a M b} by {@code a R b}, and an unselected least fixpoint
+   * blocks the branch it occurs in; {@code G} operators are kept. The result is a safety
+   * formula.
    */
   public static final class ToSafety extends ConstantPropagatingConverter {
     private final Set<FOperator> fOperators;

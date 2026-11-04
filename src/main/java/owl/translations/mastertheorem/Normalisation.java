@@ -49,8 +49,13 @@ import owl.ltl.visitors.PropositionalVisitor;
 import owl.ltl.visitors.Visitor;
 
 /**
- * Δ₂-Normalisation according to {@link owl.Bibliography#LICS_20} with minor tweaks skipping
+ * Δ₂-normalisation according to {@link owl.Bibliography#LICS_20} with a tweak that skips
  * unnecessary rewrite steps.
+ *
+ * <p>A temporal operator that already lies in the delta-2 class — or, in strict mode, in the
+ * fragments of the selected {@link NormalisationMethod} — is left unchanged; every other one is
+ * rewritten into a disjunction of conjunctions whose conjuncts are the normal form of the operator
+ * and the {@code G F}- and {@code F G}-components of the selected fixpoints.
  */
 public final class Normalisation implements UnaryOperator<LabelledFormula> {
 
@@ -65,8 +70,9 @@ public final class Normalisation implements UnaryOperator<LabelledFormula> {
      */
     SE20_SIGMA_2_AND_GF_SIGMA_1,
     /**
-     * Rewrites into a conjunction of disjunctions of Π₂-formulas and of FG-formulas over
-     * Π₁-formulas, the dual of {@link #SE20_SIGMA_2_AND_GF_SIGMA_1}.
+     * Rewrites into a disjunction of conjunctions of Π₂-formulas and of FG-formulas over
+     * Π₁-formulas, using the weak release forms where {@link #SE20_SIGMA_2_AND_GF_SIGMA_1} uses
+     * the strong until forms.
      */
     SE20_PI_2_AND_FG_PI_1
   }

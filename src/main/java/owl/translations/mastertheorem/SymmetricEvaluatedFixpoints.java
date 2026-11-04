@@ -53,9 +53,11 @@ import owl.translations.canonical.NonDeterministicConstructions;
  * Result of evaluating one symmetric fixpoint selection in the canonical limit.
  *
  * <p>Unlike the asymmetric case both sides are contributed by the selection: every selected least
- * fixpoint yields a safety component of the form {@code F phi}, and every selected greatest
- * fixpoint yields a GF-co-safety component. Evaluating a selection may produce several results,
- * since a single selection can split into different combinations of components.
+ * fixpoint yields a GF-co-safety component, collected in {@link #infinitelyOften}, and every
+ * selected greatest fixpoint an FG-safety component of the form {@code F G phi}, collected in
+ * {@link #almostAlways}. Evaluating a selection may produce several results, since the FG-safety
+ * component of each greatest fixpoint is put into disjunctive normal form and every combination of
+ * clauses — one per fixpoint — yields one result.
  */
 public final class SymmetricEvaluatedFixpoints
     implements Comparable<SymmetricEvaluatedFixpoints>, LtlLanguageExpressible {
@@ -66,12 +68,14 @@ public final class SymmetricEvaluatedFixpoints
   public final Fixpoints fixpoints;
 
   /**
-   * Corresponds to safetyAutomaton.
+   * The almost-always components of the selection: the {@code F G phi} formulas obtained from the
+   * selected greatest fixpoints, which the safety automaton runs on.
    */
   public final Set<FOperator> almostAlways;
 
   /**
-   * Corresponds to gfCoSafetyAutomaton.
+   * The infinitely-often components of the selection: the GF-co-safety formulas obtained from
+   * the selected least fixpoints, which the GF-co-safety automaton runs on.
    */
   public final Set<GOperator> infinitelyOften;
 
@@ -91,14 +95,20 @@ public final class SymmetricEvaluatedFixpoints
   /**
    * Evaluates the given selection on the given formula.
    *
+   * <p>Every selected least fixpoint contributes a GF-co-safety component and every selected
+   * greatest fixpoint one or several FG-safety alternatives. Every fixpoint of the selection must
+   * be used by the rewrite, which visits it nested under the fixpoints of the formula; otherwise
+   * the selection does not evaluate.
+   *
    * @param formula
    *     the formula to evaluate the selection on
    * @param fixpoints
    *     the selection to evaluate
    * @param factories
-   *     the factories providing variables and sets
-   *
-   * @return every combination of safety and GF-co-safety components the selection yields
+   *     the equivalence-class and valuation factories to evaluate the selection on
+   * @return every combination of almost-always and infinitely-often components the selection
+   *     yields, or an empty set if the selection is inconsistent or one of its fixpoints is not
+   *     used by the rewrite
    */
   public static Set<SymmetricEvaluatedFixpoints> build(
       Formula formula, Fixpoints fixpoints, Factories factories) {
@@ -230,7 +240,8 @@ public final class SymmetricEvaluatedFixpoints
 
   /**
    * Compares two selections by the size of their parts, putting the selections with a large
-   * infinitely-often part first and those with a large almost-always part later.
+   * infinitely-often part first and those with a large almost-always part later, and falling back
+   * to the fixpoints they were built from.
    *
    * @param that
    *     the selection to compare this one to
@@ -301,14 +312,16 @@ public final class SymmetricEvaluatedFixpoints
   }
 
   /**
-   * Returns true if the selection denotes a safety language.
+   * Returns true if the selection contributes almost-always components only, so its deterministic
+   * automata consist of the safety automaton alone.
    */
   public boolean isSafety() {
     return infinitelyOften.isEmpty();
   }
 
   /**
-   * Returns true if the selection denotes a liveness language.
+   * Returns true if the selection contributes infinitely-often components only, so its safety
+   * automaton runs over the trivially true formula.
    */
   public boolean isLiveness() {
     return almostAlways.isEmpty();
@@ -336,9 +349,11 @@ public final class SymmetricEvaluatedFixpoints
    * Builds the deterministic automata witnessing the language of this selection.
    *
    * @param factories
-   *     the factories providing variables and sets
+   *     the equivalence-class and valuation factories to build the automata on
    * @param generalized
    *     whether the GF-co-safety automaton may use a generalized Büchi condition
+   * @return the safety automaton of the almost-always part and, if there is an infinitely-often
+   *     part, the GF-co-safety automaton
    */
   public DeterministicAutomata deterministicAutomata(Factories factories, boolean generalized) {
     var safetyAutomaton = DeterministicConstructions.Safety.of(factories,
@@ -357,9 +372,11 @@ public final class SymmetricEvaluatedFixpoints
    * Builds the non-deterministic automata witnessing the language of this selection.
    *
    * @param factories
-   *     the factories providing variables and sets
+   *     the equivalence-class and valuation factories to build the automata on
    * @param generalized
    *     whether the GF-co-safety automaton may use a generalized Büchi condition
+   * @return the safety automaton of the almost-always part and, if there is an infinitely-often
+   *     part, the GF-co-safety automaton
    */
   public NonDeterministicAutomata nonDeterministicAutomata(
       Factories factories, boolean generalized) {

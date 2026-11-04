@@ -85,12 +85,16 @@ import owl.translations.BlockingElements;
 /**
  * Canonical deterministic automata for the fragments of LTL that admit them.
  *
- * <p>States are {@link owl.ltl.EquivalenceClass}es of formulas in canonical form, and transitions
- * are obtained by taking the temporal step of a class with respect to a valuation and unfolding the
- * result. Each nested construction targets one fragment and chooses the acceptance condition that
- * keeps the automaton small: {@code Safety} and {@code CoSafety} for the respective fragments,
- * breakpoint and round-robin variants for formulas that decompose into a safety and a co-safety
- * part.
+ * <p>Each nested construction targets one fragment and chooses the acceptance condition that keeps
+ * the automaton small: {@link Safety} and {@link CoSafety} translate the safety and the co-safety
+ * fragment with a trivial and a Büchi condition, {@link GfCoSafety} conjunctions of GF-co-safety
+ * formulas with a (generalized) Büchi condition, {@link CoSafetySafety} and {@link
+ * CoSafetySafetyRoundRobin} a formula of the sigma-2 class with a co-Büchi condition, and {@link
+ * SafetyCoSafety} and {@link SafetyCoSafetyRoundRobin} dually one of the pi-2 class with a Büchi
+ * condition. The states are built from equivalence classes of the formula: a successor class is
+ * obtained by taking the temporal step under a valuation and unfolding the result, and {@link
+ * Tracking} follows a formula without imposing any acceptance, which the other constructions use
+ * as a component.
  */
 public final class DeterministicConstructions {
 
@@ -238,9 +242,10 @@ public final class DeterministicConstructions {
   /**
    * Deterministic Büchi automaton for a co-safety formula.
    *
-   * <p>The only accepting state is the class implying {@code true}, and that class is a sink: a run
-   * accepts exactly the words that reach a good prefix of the formula and then stay in it. The sink
-   * for {@code false} is omitted, so a run that violates the formula gets stuck instead.
+   * <p>The only accepting transitions are the ones leading to the class implying {@code true},
+   * which is a sink with an accepting self-loop: a run accepts exactly if it reaches a good prefix
+   * of the formula. The sink for {@code false} is omitted, so a run that violates the formula gets
+   * stuck instead.
    */
   public static final class CoSafety extends Looping<BuchiAcceptance> {
 
@@ -251,9 +256,9 @@ public final class DeterministicConstructions {
     /**
      * Creates the deterministic Büchi automaton for a co-safety formula.
      *
-     * <p>The formula is simplified before its initial class is created, and the operands of its
-     * {@code G} and {@code F} operators that occur only once are merged. The states are explored
-     * lazily.
+     * <p>The X operators of the formula are pulled up and the operands of its {@code G} and {@code
+     * F} operators that occur only once are merged under a single operator before the initial
+     * class is created. The states are explored lazily.
      *
      * @param factories
      *     the equivalence-class and valuation factories to build the automaton on
@@ -292,8 +297,8 @@ public final class DeterministicConstructions {
   /**
    * Deterministic automaton with trivial acceptance for a safety formula.
    *
-   * <p>The construction is complete apart from the sink for false, which is omitted: a word is
-   * accepted if the run over it never gets stuck.
+   * <p>The automaton omits the sink for {@code false}: the unique run over a word gets stuck as
+   * soon as the formula is violated, and a word is accepted exactly if its run never gets stuck.
    */
   public static final class Safety extends Looping<AllAcceptance> {
 
@@ -330,8 +335,8 @@ public final class DeterministicConstructions {
      * @param formula
      *     the safety formula to translate
      * @param normalise
-     *     whether to simplify the formula and to merge the operands of its singly occurring {@code
-     *     G} and {@code F} operators
+     *     whether to pull up the X operators of the formula and to merge the operands of its
+     *     singly occurring {@code G} and {@code F} operators
      * @return a freshly created automaton accepting the models of {@code formula}
      * @throws IllegalArgumentException
      *     if {@code formula} is not a safety formula
@@ -464,11 +469,15 @@ public final class DeterministicConstructions {
   }
 
   /**
-   * Deterministic automaton for an alternating cycle of GF-co-safety formulas.
+   * Deterministic automaton for a conjunction of GF-co-safety formulas.
    *
-   * <p>The construction runs the sum of the conjuncts in the order recorded by {@link
-   * RoundRobinState} and accepts with a generalized Büchi condition once every summand has been
-   * visited. States carry the unfolding of one formula, plus an index into the set of conjuncts.
+   * <p>The conjuncts become the summands of a round-robin construction: a state records, in {@link
+   * RoundRobinState}, the index of the summand currently scheduled and the unfolded co-safety
+   * obligation of that summand. The automaton advances to the next summand whose obligation is not
+   * yet satisfied and marks the shared Büchi set on the edges that complete a pass over the
+   * summands in which every summand was satisfied; with the generalized switch, every summand
+   * whose obligation is propositional contributes one further set, marked on the edges whose
+   * valuation satisfies it.
    */
   public static class GfCoSafety
       extends Base<RoundRobinState<EquivalenceClass>, GeneralizedBuchiAcceptance> {
@@ -490,12 +499,16 @@ public final class DeterministicConstructions {
      * Creates the deterministic automaton for a set of GF-co-safety formulas, accepting their
      * conjunction.
      *
-     * <p>The formulas become the summands of an alternating cycle that the automaton advances in
-     * the order recorded by {@link RoundRobinState}, and it accepts once every summand has been
-     * satisfied; with {@code generalized} set, the conjuncts lying in {@link
-     * SyntacticFragment#SINGLE_STEP} are handled by a common tree of single-step obligations and
-     * each of them adds one Büchi set to the acceptance condition. The initial state is obtained by
-     * performing one step over the empty valuation, which avoids an unreachable initial state.
+     * <p>The conjuncts become the summands of a round-robin construction that the automaton
+     * advances one summand at a time, wrapping around; each summand tracks the co-safety
+     * obligation under the {@code F} of its conjunct, and an edge is accepting once every summand
+     * has been satisfied in the current pass over the summands. With {@code generalized} set, the
+     * conjuncts whose obligation — the formula under {@code G} and {@code F} — lies in {@link
+     * SyntacticFragment#SINGLE_STEP} are handled by a common tree of single-step obligations, and
+     * each of them adds one Büchi set to the acceptance condition, marked on the edges whose
+     * valuation satisfies it. The initial state is obtained by performing one step over the empty
+     * valuation, which the construction uses to avoid, or at least make unlikely, an unreachable
+     * initial state.
      *
      * @param factories
      *     the equivalence-class and valuation factories to build the automaton on
@@ -627,10 +640,14 @@ public final class DeterministicConstructions {
   }
 
   /**
-   * Deterministic co-Büchi automaton for a formula that splits into two co-safety parts.
+   * Deterministic co-Büchi automaton for a co-safety-safety formula, i.e., one of the sigma-2
+   * class of the Chrobak hierarchy.
    *
-   * <p>Implements the breakpoint construction of the second author: the state stores the set of
-   * active obligations together with those that have already been fulfilled.
+   * <p>The state pairs the active obligations with the safety obligations that the co-Büchi
+   * condition watches, extracted from the active ones by keeping their safety subformulas. When
+   * all watched obligations are satisfied or the run switches components, the watch restarts on an
+   * edge carrying the rejecting color {@code 0}, and so do the edges that suspend a state blocked
+   * by a co-safety formula or by a transient one.
    */
   public static final class CoSafetySafety
       extends Base<BreakpointStateAccepting, CoBuchiAcceptance> {
@@ -668,9 +685,11 @@ public final class DeterministicConstructions {
     /**
      * Creates the deterministic co-Büchi automaton for a co-safety-safety formula.
      *
-     * <p>The initial state pairs the unfolding of the formula with the obligations the acceptance
-     * condition follows, unless that unfolding is already blocked for one of the components, in
-     * which case the initial state is suspended from the start.
+     * <p>The X operators of the formula are pulled up and the operands of its singly occurring
+     * {@code G} and {@code F} operators are merged before the initial state is built. The initial
+     * state pairs the unfolding of the formula with the obligations the acceptance condition
+     * watches, unless that unfolding is already blocked for one of the components, in which case
+     * the initial state is suspended from the start.
      *
      * @param factories
      *     the equivalence-class and valuation factories to build the automaton on
@@ -680,8 +699,8 @@ public final class DeterministicConstructions {
      *     whether to keep a rejecting sink for the classes implying {@code false} instead of
      *     omitting the edges into them
      * @param deactivateSuspensionCheckOnInitialFormula
-     *     whether to derive the blocking obligations from {@code true} instead of from the formula,
-     *     which leaves only the obligations the fragment imposes on every class
+     *     whether to drop the blocking obligations derived from the initial formula, so that only
+     *     the structural checks on a class itself decide its suspension
      * @return a freshly created automaton accepting the models of {@code formula}
      * @throws IllegalArgumentException
      *     if {@code formula} is not a co-safety-safety formula
@@ -799,8 +818,8 @@ public final class DeterministicConstructions {
   }
 
   /**
-   * State of {@link CoSafetySafety}: the obligations that are still active and those that have been
-   * fulfilled.
+   * State of {@link CoSafetySafety}: the obligations that are still active and the safety
+   * obligations that the acceptance condition watches.
    */
   @AutoValue
   public abstract static class BreakpointStateAccepting {
@@ -813,12 +832,13 @@ public final class DeterministicConstructions {
     public abstract EquivalenceClass all();
 
     /**
-     * Returns the obligations whose fulfilment the acceptance condition follows.
+     * Returns the obligations whose fate the acceptance condition watches.
      *
-     * <p>The constant {@code true} means that this component was {@linkplain #suspend() dropped},
-     * so the state imposes no obligation on the run to be accepted.
+     * <p>The class holds the safety subformulas extracted from the active obligations, and the
+     * constant {@code true} means that this component was {@linkplain #suspend() dropped}, so the
+     * state watches no obligations.
      *
-     * @return the fulfilled obligations, or {@code true} if this state is suspended
+     * @return the watched obligations, or {@code true} if this state is suspended
      */
     public abstract EquivalenceClass accepting();
 
@@ -838,12 +858,12 @@ public final class DeterministicConstructions {
      * Creates a state with the given obligations.
      *
      * <p>A state whose active obligations are {@code true} has nothing left to do and is therefore
-     * suspended, which this factory expresses by dropping the fulfilled obligations.
+     * suspended, which this factory expresses by dropping the watched obligations.
      *
      * @param all
      *     the obligations that are still active
      * @param accepting
-     *     the obligations whose fulfilment the acceptance condition follows
+     *     the obligations whose fate the acceptance condition watches
      * @return a state carrying {@code all} and {@code accepting}
      * @throws IllegalArgumentException
      *     if {@code all} is {@code true} while {@code accepting} is not
@@ -882,16 +902,20 @@ public final class DeterministicConstructions {
   }
 
   /**
-   * Deterministic Büchi automaton for a formula that splits into a safety and a co-safety part.
+   * Deterministic Büchi automaton for a safety-co-safety formula, i.e., one of the pi-2 class of
+   * the Chrobak hierarchy.
    *
-   * <p>Dual to {@link CoSafetySafety}: states store the obligations of the safety component that
-   * could still be violated together with the ones already violated.
+   * <p>Dual to {@link CoSafetySafety}: the state pairs the active obligations with the co-safety
+   * obligations extracted from them by keeping their co-safety subformulas, whose repeated
+   * satisfaction the Büchi condition watches. An edge on which the watched obligations are all
+   * satisfied carries the accepting color {@code 0}, and so does an edge that suspends a state
+   * blocked by a safety formula or by a transient one.
    */
   public static final class SafetyCoSafety extends Base<BreakpointStateRejecting, BuchiAcceptance> {
 
     /**
-     * The check that decides which classes may extend an obligation of one of the two components,
-     * and that therefore prunes the states of this automaton.
+     * The check that decides which classes are blocked by one of the two components, and that
+     * therefore prunes the states of this automaton.
      */
     public final SuspensionCheck suspensionCheck;
     private final boolean complete;
@@ -945,9 +969,11 @@ public final class DeterministicConstructions {
     /**
      * Creates the deterministic Büchi automaton for a safety-co-safety formula.
      *
-     * <p>The initial state pairs the unfolding of the formula with the obligations that have
-     * already been violated, unless that unfolding is already blocked for one of the components, in
-     * which case the initial state is suspended from the start.
+     * <p>The X operators of the formula are pulled up and the operands of its singly occurring
+     * {@code G} and {@code F} operators are merged before the initial state is built. The initial
+     * state pairs the unfolding of the formula with the obligations whose satisfaction the
+     * acceptance condition watches, unless that unfolding is already blocked for one of the
+     * components, in which case the initial state is suspended from the start.
      *
      * @param factories
      *     the equivalence-class and valuation factories to build the automaton on
@@ -957,8 +983,8 @@ public final class DeterministicConstructions {
      *     whether to keep a sink for the classes implying {@code false} instead of omitting the
      *     edges into them
      * @param deactivateSuspensionCheckOnInitialFormula
-     *     whether to derive the blocking obligations from {@code true} instead of from the formula,
-     *     which leaves only the obligations the fragment imposes on every class
+     *     whether to drop the blocking obligations derived from the initial formula, so that only
+     *     the structural checks on a class itself decide its suspension
      * @return a freshly created automaton accepting the models of {@code formula}
      * @throws IllegalArgumentException
      *     if {@code formula} is not a safety-co-safety formula
@@ -1110,8 +1136,8 @@ public final class DeterministicConstructions {
   }
 
   /**
-   * State of {@link SafetyCoSafety}: the obligations that are still active and those that have
-   * already been violated.
+   * State of {@link SafetyCoSafety}: the obligations that are still active and the co-safety
+   * obligations whose satisfaction the acceptance condition watches.
    */
   @AutoValue
   public abstract static class BreakpointStateRejecting {
@@ -1124,12 +1150,13 @@ public final class DeterministicConstructions {
     public abstract EquivalenceClass all();
 
     /**
-     * Returns the obligations that have already been violated.
+     * Returns the obligations whose satisfaction the acceptance condition watches.
      *
-     * <p>The constant {@code false} means that this component was {@linkplain #suspend() dropped},
-     * so the state has seen no violation to remember.
+     * <p>The class holds the co-safety subformulas extracted from the active obligations, and the
+     * constant {@code false} means that this component was {@linkplain #suspend() dropped}, so the
+     * state watches no obligations.
      *
-     * @return the violated obligations, or {@code false} if this state is suspended
+     * @return the watched obligations, or {@code false} if this state is suspended
      */
     public abstract EquivalenceClass rejecting();
 
@@ -1149,12 +1176,12 @@ public final class DeterministicConstructions {
      * Creates a state with the given obligations.
      *
      * <p>A state whose active obligations are {@code false} cannot be satisfied any more and is
-     * therefore suspended, which this factory expresses by dropping the violated obligations.
+     * therefore suspended, which this factory expresses by dropping the watched obligations.
      *
      * @param all
      *     the obligations that are still active
      * @param rejecting
-     *     the obligations that have already been violated
+     *     the obligations whose satisfaction the acceptance condition watches
      * @return a state carrying {@code all} and {@code rejecting}
      * @throws IllegalArgumentException
      *     if {@code all} is {@code false} while {@code rejecting} is not
@@ -1202,8 +1229,9 @@ public final class DeterministicConstructions {
   }
 
   /**
-   * Decides whether a canonical limit class may extend an obligation of a given component, and is
-   * therefore used to prune states of the breakpoint constructions.
+   * Decides whether a class of the canonical limit construction is blocked by its transient, its
+   * co-safety, or its safety component, which the breakpoint constructions use to suspend the
+   * states they need not track any further.
    */
   public static final class SuspensionCheck {
 
@@ -1239,10 +1267,11 @@ public final class DeterministicConstructions {
     /**
      * Returns whether a class may not extend an obligation of the co-safety component.
      *
-     * <p>This is the case if the class mentions one of the blocking obligations of the initial
-     * formula, or if all of its successors that stay in the same strongly connected component are
-     * blocked by a co-safety obligation. The answer is remembered for every class this check was
-     * asked about.
+     * <p>This is the case if the class itself is a co-safety formula, if it mentions one of the
+     * blocking obligations of the initial formula, or if every successor that stays in the same
+     * strongly connected component carries a blocking co-safety formula in each clause of its
+     * disjunctive normal form. The answer is remembered for every class this check was asked
+     * about.
      *
      * @param clazz
      *     the class to check, which is assumed to be unfolded
@@ -1257,9 +1286,10 @@ public final class DeterministicConstructions {
     /**
      * Returns whether a class may not extend an obligation of the safety component.
      *
-     * <p>This is the case if the class mentions one of the blocking obligations of the initial
-     * formula, or if all of its successors that stay in the same strongly connected component are
-     * blocked by a safety obligation. The answer is remembered for every class this check was asked
+     * <p>This is the case if the class itself is a safety formula, if it mentions one of the
+     * blocking obligations of the initial formula, or if every successor that stays in the same
+     * strongly connected component carries a blocking safety formula in each clause of its
+     * conjunctive normal form. The answer is remembered for every class this check was asked
      * about.
      *
      * @param clazz
@@ -1288,11 +1318,12 @@ public final class DeterministicConstructions {
   }
 
   /**
-   * Deterministic co-Büchi automaton for two co-safety parts, scheduled round-robin.
+   * Deterministic co-Büchi automaton for a co-safety-safety formula, scheduled round-robin.
    *
-   * <p>Same language as {@link CoSafetySafety}, but the obligations of both summands are advanced
-   * in a round-robin fashion, which avoids the exponential blow-up of the breakpoint construction
-   * at the cost of carrying the profile of currently pending operators in the state.
+   * <p>Accepts the same language as {@link CoSafetySafety}, but keeps the obligations of both
+   * components in a single class and lets the acceptance condition watch them one profile of
+   * pending operators at a time, advancing to the next larger profile and wrapping around to the
+   * smallest.
    */
   public static final class CoSafetySafetyRoundRobin
       extends Base<BreakpointStateAcceptingRoundRobin, CoBuchiAcceptance> {
@@ -1389,9 +1420,9 @@ public final class DeterministicConstructions {
      * Releases the caches this construction needed while it explored its states.
      *
      * <p>The partitions of the accepting runs and the caches of the equivalence-class factory are
-     * dropped, so the automaton must not be queried afterwards. The automaton does not remember
-     * that it was asked for all its states, so a further query would rebuild the exploration
-     * without those caches.
+     * dropped, so a query for the successors of a state that was not explored would fail: the
+     * partition such a computation consults is gone. The transition trees of the explored states
+     * remain memoized and keep answering queries.
      */
     @Override
     protected void explorationCompleted() {
@@ -1711,12 +1742,13 @@ public final class DeterministicConstructions {
     public abstract EquivalenceClass all();
 
     /**
-     * Returns the obligations whose fulfilment the acceptance condition follows.
+     * Returns the obligations whose fate the acceptance condition watches.
      *
      * <p>The class is a safety formula over the combined encoding of the atomic propositions, and
-     * {@code true} means that this component was {@linkplain #suspend() dropped}.
+     * {@code true} means that this component was {@linkplain #suspend() dropped}, so the state
+     * watches no obligations.
      *
-     * @return the fulfilled obligations, or {@code true} if this state is suspended
+     * @return the watched obligations, or {@code true} if this state is suspended
      */
     public abstract EquivalenceClass accepting();
 
@@ -1817,7 +1849,7 @@ public final class DeterministicConstructions {
   }
 
   /**
-   * Deterministic Büchi automaton for a safety and a co-safety part, scheduled round-robin.
+   * Deterministic Büchi automaton for a safety-co-safety formula, scheduled round-robin.
    *
    * <p>Dual to {@link CoSafetySafetyRoundRobin}.
    */
@@ -1916,9 +1948,9 @@ public final class DeterministicConstructions {
      * Releases the caches this construction needed while it explored its states.
      *
      * <p>The partitions of the rejecting runs and the caches of the equivalence-class factory are
-     * dropped, so the automaton must not be queried afterwards. The automaton does not remember
-     * that it was asked for all its states, so a further query would rebuild the exploration
-     * without those caches.
+     * dropped, so a query for the successors of a state that was not explored would fail: the
+     * partition such a computation consults is gone. The transition trees of the explored states
+     * remain memoized and keep answering queries.
      */
     @Override
     protected void explorationCompleted() {
@@ -2242,12 +2274,13 @@ public final class DeterministicConstructions {
     public abstract EquivalenceClass all();
 
     /**
-     * Returns the obligations that have already been violated.
+     * Returns the obligations whose satisfaction the acceptance condition watches.
      *
      * <p>The class is a co-safety formula over the combined encoding of the atomic propositions,
-     * and {@code false} means that this component was {@linkplain #suspend() dropped}.
+     * and {@code false} means that this component was {@linkplain #suspend() dropped}, so the
+     * state watches no obligations.
      *
-     * @return the violated obligations, or {@code false} if this state is suspended
+     * @return the watched obligations, or {@code false} if this state is suspended
      */
     public abstract EquivalenceClass rejecting();
 

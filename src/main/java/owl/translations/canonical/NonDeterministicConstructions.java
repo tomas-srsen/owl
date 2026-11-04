@@ -67,12 +67,15 @@ import owl.ltl.visitors.Converter;
 import owl.ltl.visitors.PropositionalVisitor;
 
 /**
- * Canonical alternating and non-deterministic automata for the fragments of LTL that admit them.
+ * Canonical non-deterministic automata for the fragments of LTL that admit them.
  *
- * <p>States are formulas: the initial state is the formula itself and a successor is obtained by
- * unfolding and taking the temporal step, keeping the disjuncts as separate states. As in the
- * deterministic case, the acceptance condition is chosen per fragment; unfolding with suspension
- * drops obligations that have already been satisfied.
+ * <p>States are formulas. The initial states are the clauses of the reduced disjunctive normal
+ * form of the formula — except for {@link FgSafety}, which starts from the formula itself, and
+ * {@link GfCoSafety}, which advances its initial states by one step — and a successor is obtained
+ * by unfolding and taking the temporal step, again keeping the clauses of the result as separate
+ * successor states. As in the deterministic case, the acceptance condition is chosen per fragment;
+ * the unfolding leaves suspendable {@code F} and {@code G} operators folded instead of expanding
+ * them.
  */
 public final class NonDeterministicConstructions {
 
@@ -308,9 +311,9 @@ public final class NonDeterministicConstructions {
   /**
    * Non-deterministic Büchi automaton for a co-safety formula, accepting via the good prefixes.
    *
-   * <p>The only accepting transitions are the ones reaching the clause {@code true}, which carry
-   * the accepting index {@code 0}; a run that never reaches a good prefix therefore visits it only
-   * finitely often.
+   * <p>The only accepting transitions are the ones leading to the clause {@code true}, which
+   * carry the accepting index {@code 0}; that clause is a sink with an accepting self-loop, so a
+   * run accepts exactly if it reaches a good prefix of the formula.
    */
   public static final class CoSafety extends NonLooping<BuchiAcceptance> {
 
@@ -437,8 +440,10 @@ public final class NonDeterministicConstructions {
   /**
    * Non-deterministic Büchi automaton for an FG-safety formula.
    *
-   * <p>The automaton is terminal: all states except the initial ones are accepting, so it accepts
-   * words whose suffix satisfies the safety obligation.
+   * <p>From the initial state — the formula itself — a run either stays in it, guessing that the
+   * safety obligation has yet to start, or moves to a successor of the obligation, and every edge
+   * after the move is accepting: the automaton accepts a word exactly if the safety obligation
+   * holds from some position on.
    */
   public static final class FgSafety extends Terminal<BuchiAcceptance> {
 
@@ -455,8 +460,9 @@ public final class NonDeterministicConstructions {
     /**
      * Creates the non-deterministic Büchi automaton for an FG-safety formula.
      *
-     * <p>The initial state is the formula itself, and every state reached from it is accepting, so
-     * a run accepts as soon as the safety obligation of the formula is satisfied.
+     * <p>From the initial state — the formula itself — a run may stay or move to a successor of
+     * the safety obligation; every edge after the move carries the accepting index {@code 0}, so
+     * the automaton accepts a word exactly if the safety obligation holds from some position on.
      *
      * @param factories
      *     the equivalence-class and valuation factories to build the automaton on
@@ -495,8 +501,11 @@ public final class NonDeterministicConstructions {
   }
 
   /**
-   * Non-deterministic automaton for an alternating cycle of GF-co-safety formulas, with a
-   * generalized Büchi condition and states of the form {@link RoundRobinState}.
+   * Non-deterministic automaton for a conjunction of GF-co-safety formulas.
+   *
+   * <p>As in the deterministic case, the conjuncts become the summands of a round-robin
+   * construction whose states record, in {@link RoundRobinState}, the scheduled summand together
+   * with one clause of its obligation; a step may split the clause into several successors.
    */
   public static final class GfCoSafety
       extends Base<RoundRobinState<Formula>, GeneralizedBuchiAcceptance> {
@@ -518,12 +527,16 @@ public final class NonDeterministicConstructions {
      * Creates the non-deterministic automaton for a set of GF-co-safety formulas, accepting their
      * conjunction.
      *
-     * <p>The formulas become the summands of an alternating cycle that the automaton advances in
-     * the order recorded by {@link RoundRobinState}, and it accepts once every summand has been
-     * satisfied; with {@code generalized} set, the conjuncts lying in {@link
-     * SyntacticFragment#SINGLE_STEP} are handled by a common tree of single-step obligations and
-     * each of them adds one Büchi set to the acceptance condition. The initial states are obtained
-     * by performing one step over the empty valuation, which avoids unreachable initial states.
+     * <p>The conjuncts become the summands of a round-robin construction that the automaton
+     * advances one summand at a time, wrapping around; each summand tracks the co-safety
+     * obligation under the {@code F} of its conjunct, and an edge is accepting once every summand
+     * has been satisfied in the current pass over the summands. With {@code generalized} set, the
+     * conjuncts whose obligation — the formula under {@code G} and {@code F} — lies in {@link
+     * SyntacticFragment#SINGLE_STEP} are handled by a common tree of single-step obligations, and
+     * each of them adds one Büchi set to the acceptance condition, marked on the edges whose
+     * valuation satisfies it. The initial states are obtained by performing one step over the
+     * empty valuation, which the construction uses to avoid, or at least make unlikely,
+     * unreachable initial states.
      *
      * @param factories
      *     the equivalence-class and valuation factories to build the automaton on

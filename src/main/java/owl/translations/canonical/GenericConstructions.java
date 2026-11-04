@@ -45,14 +45,20 @@ public final class GenericConstructions {
   }
 
   /**
-   * Returns an automaton accepting the same language, but only after the given number of extra
-   * initial steps.
+   * Returns an automaton accepting exactly the words whose suffix after the given number of steps
+   * is accepted by the given automaton.
    *
    * <p>The delaying prefix is represented by the left projections of the state type, the states of
-   * the original automaton by the right ones.
+   * the original automaton by the right ones: the automaton starts in the last delaying state and
+   * passes through one delaying state per letter before it enters an initial state of the given
+   * automaton. The delaying edges carry no acceptance, and the acceptance condition is shared with
+   * the given automaton.
    *
+   * @param automaton
+   *     the automaton to delay
    * @param steps
    *     the number of steps to prepend, at least one
+   * @return the delayed automaton, sharing the acceptance condition of {@code automaton}
    * @throws IllegalArgumentException
    *     if {@code steps} is not positive
    */

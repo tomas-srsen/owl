@@ -57,8 +57,9 @@ public final class NonDeterministicConstructionsPortfolio<A extends EmersonLeiAc
    * <p>The constructions are tried in a fixed order, and one is only used when its acceptance
    * condition is allowed by the bound of this portfolio and the formula lies in the fragment it
    * requires: the safety construction, the co-safety construction, the GF-co-safety construction
-   * applied to the conjuncts of the formula, and the FG-safety construction. A formula that starts
-   * with next operators is handed to the same procedure without them and the automaton is delayed
+   * applied to the conjuncts of the formula, and the FG-safety construction applied to the formula
+   * itself. A formula that starts with next operators is unwrapped and handed to the same
+   * procedure before the GF-co-safety construction is tried, and the resulting automaton is delayed
    * by {@link GenericConstructions#delay}.
    *
    * @param formula
@@ -145,7 +146,7 @@ public final class NonDeterministicConstructionsPortfolio<A extends EmersonLeiAc
   }
 
   /**
-   * Returns the non-deterministic automaton for the sum of the conjuncts of a formula.
+   * Returns the non-deterministic round-robin automaton for the conjuncts of a formula.
    *
    * <p>The factories of the automaton are taken from {@link FactorySupplier#defaultSupplier()}.
    *
