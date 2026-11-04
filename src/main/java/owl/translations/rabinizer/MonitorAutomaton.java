@@ -36,7 +36,7 @@ import owl.ltl.GOperator;
  * subformulas, viewed as an automaton with trivial acceptance.
  *
  * <p>The transition structure is shared by all of them and only the acceptance differs, so the view
- * only has to drop the colours of the underlying automaton.
+ * only has to drop the colors of the underlying automaton.
  */
 class MonitorAutomaton
   extends AbstractMemoizingAutomaton.EdgeMapImplementation<MonitorState, AllAcceptance> {

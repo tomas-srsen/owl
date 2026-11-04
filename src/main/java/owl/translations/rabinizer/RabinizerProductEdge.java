@@ -23,11 +23,17 @@ import java.util.Arrays;
 import owl.bdd.BddSet;
 
 /**
- * This class is used to represent one edge in the Rabinizer product automaton. This way, we can
- * first compute the transition system and then successively compute the acceptance condition, i.e.
- * we determine for each pair which edges belong to it instead of determining which pairs belong to
- * a particular edge. This way of "looping" is cheaper, since there is some information that can be
+ * Represents one edge of the Rabinizer product automaton, together with the acceptance sets
+ * accumulated for it.
+ *
+ * <p>The edge defers the computation of the acceptance: the transition system is computed first,
+ * and then the acceptance condition is computed pair by pair, i.e., for every Rabin pair the
+ * valuations belonging to it are added to the affected edges, instead of determining for every
+ * edge the pairs it belongs to. This way of "looping" is cheaper, since some information can be
  * cached globally.
+ *
+ * <p>Two edges are equal if they have the same successor state; the accumulated acceptance is not
+ * part of the identity.
  */
 final class RabinizerProductEdge {
   private static final BddSet[] EMPTY = new BddSet[0];

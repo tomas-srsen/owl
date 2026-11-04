@@ -84,6 +84,14 @@ import owl.util.ParallelEvaluation;
  * branching mode and an acceptance condition, {@link #smallestAutomaton(BranchingMode, Class)}
  * evaluates several of them and keeps the smallest automaton. Both return lazy functions; nothing
  * is computed before they are applied to a formula.
+ *
+ * <p>Translate a formula to a deterministic parity automaton:
+ * <pre>{@code
+ * LabelledFormula formula = LtlParser.parse("F G p");
+ * Automaton<?, ? extends ParityAcceptance> automaton = LtlTranslationRepository
+ *     .defaultTranslation(BranchingMode.DETERMINISTIC, ParityAcceptance.class)
+ *     .apply(formula);
+ * }</pre>
  */
 @CContext(CInterface.CDirectives.class)
 public final class LtlTranslationRepository {
@@ -114,9 +122,15 @@ public final class LtlTranslationRepository {
    * Returns the recommended translation for the given branching mode and acceptance condition.
    *
    * <p>The {@code DEFAULT} constant of the enum for the branching mode is used, except for a
-   * deterministic translation with a generalized Rabin or an Emerson-Lei condition, which is
-   * provided by {@link LtlToDraTranslation} and {@link LtlToDelaTranslation} respectively. The
-   * produced automaton is cast to the requested acceptance condition.
+   * deterministic translation, where the requested acceptance condition selects the enum: a parity
+   * condition is translated by {@link LtlToDpaTranslation}, a (generalized) Rabin condition by
+   * {@link LtlToDraTranslation}, and an Emerson-Lei condition by {@link LtlToDelaTranslation},
+   * each with its own {@code DEFAULT} constant. The produced automaton is cast to the requested
+   * acceptance condition.
+   *
+   * <p>A non-deterministic or a limit-deterministic translation requires a (generalized) Büchi
+   * condition; a deterministic translation requires exactly a parity condition, a (generalized)
+   * Rabin condition, or exactly an Emerson-Lei condition.
    *
    * @param translationOptions
    *     the options enabling preprocessing, postprocessing, and alternative constructions
@@ -187,11 +201,15 @@ public final class LtlTranslationRepository {
    * Returns a translation that evaluates several translations and returns the automaton with the
    * fewest states among their results.
    *
-   * <p>Which translations are evaluated depends on the branching mode and on how specific the
-   * requested acceptance condition is; they are the translations of the enum for that combination
-   * together with the portfolio of fragment-specific constructions. All but the first of them run
-   * on a separate thread, and a tie in the number of states is broken in favor of the automaton
-   * with fewer acceptance sets.
+   * <p>For a limit-deterministic or a deterministic translation with a parity or a (generalized)
+   * Rabin condition, the {@code SMALLEST_AUTOMATON} constant of the respective enum is used, which
+   * races the other constants of the enum together with the portfolio of fragment-specific
+   * constructions. A non-deterministic translation with a (generalized) Büchi condition uses only
+   * {@link LtlToNbaTranslation#EKS20}, whose options include the portfolio, and races it against
+   * the portfolio only when a more general condition is requested. A deterministic translation
+   * with an Emerson-Lei condition uses only {@link LtlToDelaTranslation#MS17}. All but the first
+   * of the raced translations run on a separate thread, and a tie in the number of states is
+   * broken in favor of the automaton with fewer acceptance sets.
    *
    * @param branchingMode
    *     the branching mode of the resulting automata
@@ -326,10 +344,12 @@ public final class LtlTranslationRepository {
     }
 
     /**
-     * Returns the citation key of the paper presenting this translation.
+     * Returns the citation key of this translation.
      *
-     * <p>By convention this is the name of the constant, which is a key of {@link
-     * owl.Bibliography#INDEX} for every constant that implements a published construction.
+     * <p>The key is the name of this constant, which by convention ends with the citation key of
+     * the paper presenting the translation; that suffix indexes {@link owl.Bibliography#INDEX}
+     * for every constant that implements a published construction, which the constructors of the
+     * enums in this repository assert.
      *
      * @return the citation key of this translation
      */
@@ -399,9 +419,10 @@ public final class LtlTranslationRepository {
      * @param translationOptions
      *     the options enabling preprocessing, postprocessing, and alternative constructions
      * @param lookahead
-     *     the number of states the exploration of one component may visit while the acceptance
-     *     condition is transformed, or {@link java.util.OptionalInt#empty()} to explore without a
-     *     bound; ignored by the translations that do not transform an acceptance condition
+     *     the budget of states shared by the component searches triggered while computing the
+     *     successors of one state during the transformation of the acceptance condition, or {@link
+     *     java.util.OptionalInt#empty()} to explore without a bound; ignored by the translations
+     *     that do not transform an acceptance condition
      * @return a function mapping a formula to an automaton with the given acceptance condition
      * @throws IllegalArgumentException
      *     if {@code acceptanceClass} lies outside the bounds of this translation
@@ -433,7 +454,7 @@ public final class LtlTranslationRepository {
   /**
    * Options enabling preprocessing, postprocessing, and alternative constructions of a translation.
    *
-   * <p>Every translation honours {@link #SIMPLIFY_FORMULA}, {@link #SIMPLIFY_AUTOMATON}, {@link
+   * <p>Every translation honors {@link #SIMPLIFY_FORMULA}, {@link #SIMPLIFY_AUTOMATON}, {@link
    * #USE_PORTFOLIO_FOR_SYNTACTIC_LTL_FRAGMENTS} and {@link #COMPLETE}, whereas the remaining
    * options enable a feature of a single construction.
    */
@@ -447,8 +468,8 @@ public final class LtlTranslationRepository {
     SIMPLIFY_FORMULA,
 
     /**
-     * Simplify the automaton, e.g. remove non-accepting states. Note that this causes a full
-     * exploration of the automaton.
+     * Simplify the automaton, e.g. remove the states that cannot lie on an infinite accepting
+     * path. Note that this causes a full exploration of the automaton.
      */
     @CEnumConstant("OWL_SIMPLIFY_AUTOMATON")
     SIMPLIFY_AUTOMATON,

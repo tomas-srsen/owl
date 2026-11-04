@@ -58,8 +58,10 @@ import owl.ltl.SyntacticFragments;
  *
  * <p>For every set of {@code G} subformulas the monitor has to be able to decide, a parity
  * automaton over {@link MonitorState} tracking the validity of {@code F G psi} is built by a
- * breadth-first search over the rankings of the operand; the operand decides whether the cheaper
- * {@code EVENTUAL} or {@code FINITE} fragment suffices. The automata are collected into a {@link
+ * breadth-first search over the rankings of the operand. The fragment of the operand decides the
+ * shape of the search: a co-safety operand whose top operator is {@code F} allows the cheaper
+ * {@code EVENTUAL} variant, a finite operand the {@code FINITE} variant, and any other operand
+ * the full ranking-based construction. The automata are collected into a {@link
  * MonitorAutomaton}.
  */
 final class MonitorBuilder {

@@ -46,8 +46,8 @@ import owl.ltl.visitors.Visitor;
  * propositions a state is sensitive to.
  *
  * <p>Whether a class is unfolded before its atoms are collected follows from the {@code eager}
- * mode; the nested classes derive the successor structure of the master automaton, of a monitor,
- * and of the product from it.
+ * mode; the nested classes derive the initial and the successor states of the master automaton and
+ * of a monitor from it, and the sensitive alphabet of a product state.
  */
 class RabinizerStateFactory {
 

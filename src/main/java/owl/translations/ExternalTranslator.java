@@ -78,8 +78,8 @@ public class ExternalTranslator implements Function<LabelledFormula, Automaton<I
    * @param inputMode
    *     how the formula reaches the process
    * @throws IllegalArgumentException
-   *     if the input mode is {@link InputMode#REPLACE} but the command contains no {@code %f}
-   *     placeholder
+   *     if the input mode is {@link InputMode#REPLACE} but no argument of the command is exactly
+   *     {@code %f}
    */
   public ExternalTranslator(List<String> command, InputMode inputMode) {
     this.inputMode = inputMode;

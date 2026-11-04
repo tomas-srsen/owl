@@ -84,7 +84,21 @@ import owl.translations.rabinizer.RabinizerStateFactory.MasterStateFactory;
 import owl.translations.rabinizer.RabinizerStateFactory.ProductStateFactory;
 
 /**
- * Central class handling the Rabinizer construction.
+ * Builds the deterministic generalized Rabin automaton of the Rabinizer construction.
+ *
+ * <p>The construction decomposes the master automaton of the formula into its strongly connected
+ * components, determines the {@code G} subformulas relevant in each of them, builds a monitor for
+ * every relevant subformula, and connects the per-component products of master and monitors; see
+ * the package documentation for the idea behind the construction and {@value
+ * owl.Bibliography#FMSD_16_CITEKEY} ({@link owl.Bibliography#FMSD_16}) for the full
+ * construction.
+ *
+ * <p>Translate a formula to a deterministic generalized Rabin automaton:
+ * <pre>{@code
+ * LabelledFormula formula = LtlParser.parse("F G p");
+ * MutableAutomaton<RabinizerState, GeneralizedRabinAcceptance> automaton
+ *     = RabinizerBuilder.build(formula, RabinizerConfiguration.of(true, true, true));
+ * }</pre>
  *
  * @see owl.translations.rabinizer
  */
@@ -202,7 +216,7 @@ public final class RabinizerBuilder {
    *
    * <p>The formula is rewritten into negation normal form and its {@code W} and {@code R} operators
    * are unabbreviated before the master automaton, the monitors, and their product are constructed.
-   * The returned automaton is a mutable copy with all unreachable states removed.
+   * The returned automaton is mutable and cleared of unreachable states.
    *
    * @param formula
    *     the formula to translate

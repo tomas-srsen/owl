@@ -28,7 +28,9 @@ import com.google.auto.value.AutoValue;
 public abstract class RabinizerConfiguration {
   /**
    * Returns whether the master and the monitor automata keep their states unfolded, i.e., whether
-   * unfolding is applied before the temporal step instead of after it.
+   * the temporal step is applied to the unfolded state and the successor is unfolded before it is
+   * stored, instead of unfolding a state on the fly for each step. The unfolding of a monitor
+   * state leaves the {@code G} operators folded, since they are the object being monitored.
    */
   public abstract boolean eager();
 

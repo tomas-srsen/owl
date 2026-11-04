@@ -34,6 +34,10 @@ import owl.ltl.EquivalenceClass;
 /**
  * The strongly connected component decomposition of the master automaton, together with its
  * transient states and the valuations of all transitions leaving a component.
+ *
+ * <p>The components in {@code sccs} are the non-transient ones only; each transient component is
+ * collapsed into its single state, collected in {@code transientStates}, and never tracked by a
+ * monitor.
  */
 final class MasterStatePartition {
   final List<Set<EquivalenceClass>> sccs;

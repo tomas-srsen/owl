@@ -34,11 +34,11 @@ import owl.ltl.Literal;
 import owl.ltl.SyntacticFragments;
 
 /**
- * Recognises equivalence classes whose language is blocked by a safety or a co-safety formula.
+ * Recognizes equivalence classes whose language is blocked by a safety or a co-safety formula.
  *
  * <p>A class is blocked if it implies a formula of the corresponding fragment, since the words
  * satisfying it are then decided by a finite prefix. A deterministic construction expands a class
- * according to its infinite behaviour and can stop at a blocked class, so the checks are applied on
+ * according to its infinite behavior and can stop at a blocked class, so the checks are applied on
  * the fly, to the classes a construction actually reaches.
  *
  * <p>Where the fragment of the class itself does not decide the question, the checks look at the

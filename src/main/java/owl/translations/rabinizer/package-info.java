@@ -18,43 +18,54 @@
  */
 
 /**
- * A translation from LTL to tDGRA.
+ * A translation from LTL to deterministic generalized Rabin automata with transition-based
+ * acceptance.
  *
- * <p>Rabinizer is a construction to translate LTL formulas to deterministic (generalized) Rabin
- * automata, additionally providing semantic information for all states, compared to {@code
- * LTL->NBA->DRA} approaches using Safra trees, which lose any reasonable state space information in
- * the determinization process. It is the conceptual father to most other LTL translations in
- * owl.</p>
+ * <p>Rabinizer translates an LTL formula to a deterministic (generalized) Rabin automaton, as
+ * presented in {@value owl.Bibliography#FMSD_16_CITEKEY} ({@link owl.Bibliography#FMSD_16}).
+ * Unlike an approach that first builds a non-deterministic automaton and then determinizes it,
+ * every state of the result carries the semantic information of the master and the monitor states
+ * it combines. The construction is the conceptual father to most other LTL translations in owl.
  *
  * <p>The basic idea of Rabinizer is as follows. The resulting automaton consists of two different
  * building blocks, the "master automaton" and the "monitors", which then are connected by a
- * non-trivial product construction.</p> <ul> <li>The master tracks the evolution of the formula as
- * implied by the finite prefix read so far by simple unfolding. For example, the formula {@code phi
- * = "a U b | X a"} would induce a master automaton with states {@code (phi)}, @{code a U b}, {@code
- * false}, and {@code true}. This is sufficient for formulas without a "G" operator in them (or any
- * similar temporal operator requiring infinite horizon), since a state like {@code G a} will never
- * unfold to {@code tt} but still might hold for a word.</li> <li> The monitors are designed to
- * provide this information. For each {@code G<psi>} in the given formula, a monitor is constructed
- * which tracks the validity of {@code F G<psi>}. This, of course is not the same as the original
- * sub-formula. The product construction takes care of connecting the provided information as
- * needed. </li> </ul> <p>The central idea of the product construction is the following. The state
- * of the master automaton gives us a "safety" condition - it tracks what was definitely satisfied
- * and definitely violated by the finite prefix. If we now "stabilize" to certain non-false states
- * in the master, we now use the monitors to decide the infinite time behaviour. Consider the
- * following setting. We remain in state {@code G<psi>} in the master, hence we know that no finite
- * prefix violates {@code G<psi>}. If the monitor for {@code <psi>} accepts, we also know that
- * {@code F G<psi>} holds. Together, we can deduce that the word satisfies {@code G<psi>}.</p>
+ * non-trivial product construction.
+ *
+ * <ul>
+ *   <li>The master tracks the evolution of the formula as implied by the finite prefix read so
+ *   far by simple unfolding. For example, after a letter in which neither {@code a} nor {@code b}
+ *   holds, the master automaton of {@code a U b | X a} moves to a state holding only the
+ *   obligation {@code a}, the remainder of {@code X a}; a state that unfolds to {@code ff} is
+ *   never created, since the prefix then already violates the formula. This is sufficient for
+ *   formulas without a {@code G} operator in them (or any similar temporal operator requiring
+ *   infinite horizon), since a state like {@code G a} will never unfold to {@code tt} but still
+ *   might hold for a word.
+ *   <li>The monitors are designed to provide this information. For each {@code G psi} in the given
+ *   formula, a monitor is constructed which tracks the validity of {@code F G psi}. This, of
+ *   course, is not the same as the original subformula. The product construction takes care of
+ *   connecting the provided information as needed.
+ * </ul>
+ *
+ * <p>The central idea of the product construction is the following. The state of the master
+ * automaton gives us a "safety" condition: it tracks what was definitely satisfied and definitely
+ * violated by the finite prefix. If we now "stabilize" to certain non-false states in the master,
+ * we use the monitors to decide the infinite time behavior. Consider the following setting. We
+ * remain in state {@code G psi} in the master, hence we know that no finite prefix violates
+ * {@code G psi}. If the monitor for {@code psi} accepts, we also know that {@code F G psi} holds.
+ * Together, we can deduce that the word satisfies {@code G psi}.
  *
  * <p>This concept is encoded into the acceptance condition. We use a big disjunction of conditions
- * which allows the automaton to "guess" which G sub-formulas will accept. This is called the
- * "active set" |G|. Consider, for example, the formula {@code G a XOR G b}. There, {@code |G|
- * = {G a}} and {@code |G| = {G b}} would accept, but not {@code {G a, G b}}. The first part of each
- * condition therefore is a check if the chosen set entails the current master state, the
- * second part checks if all monitors satisfy this "promise".</p>
+ * which allows the automaton to "guess" which {@code G} subformulas will accept; this guess is
+ * called the "active set". The first part of each condition is a check whether the chosen set,
+ * together with the monitor states, entails the current master state; the second part checks that
+ * all monitors satisfy this "promise".
  *
- * <p>Unfortunately, the actual construction is more complicated as soon as nested G formulae are
- * involved. Explaining these technicalities is beyond the scope of this documentation and the
- * interested reader is referred to actual paper defining the construction.</p>
+ * <p>The actual construction is more complicated than this outline as soon as nested {@code G}
+ * subformulas are involved: every monitor is itself parameterized by the set of {@code G}
+ * subformulas assumed to hold, the entailment of the master state depends on a rank chosen per
+ * monitor, and one Rabin pair is created for every combination of an active set and a ranking of
+ * its monitors. Explaining these technicalities is beyond the scope of this documentation; the
+ * interested reader is referred to {@value owl.Bibliography#FMSD_16_CITEKEY}.
  *
  * @see owl.translations.rabinizer.RabinizerBuilder
  * @see owl.translations.rabinizer.MonitorBuilder

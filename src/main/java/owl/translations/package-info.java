@@ -22,11 +22,12 @@
  * omega-automata implemented in the subpackages.
  *
  * <p>{@link owl.translations.LtlTranslationRepository} lists every available translation together
- * with a description of the construction and of the paper it follows, and resolves a command-line
- * specification of a construction into a function from a {@link owl.ltl.LabelledFormula} to an
- * automaton. {@link owl.translations.ExternalTranslator} runs an external tool instead, and {@link
- * owl.translations.BlockingElements} provides the syntactic checks that let a construction shortcut
- * on formulas whose language is already known to be empty or universal.
+ * with a description of the construction and of the paper it follows, and turns a selected
+ * translation into a function from a {@link owl.ltl.LabelledFormula} to an automaton; its
+ * constants are also the choices the command-line tool and the C interface expose. {@link
+ * owl.translations.ExternalTranslator} delegates to an external tool instead, and {@link
+ * owl.translations.BlockingElements} provides the checks with which the constructions in the
+ * subpackages stop expanding a state whose remaining behavior is decided by a finite prefix.
  */
 @EverythingIsNonnullByDefault
 package owl.translations;

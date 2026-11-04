@@ -23,8 +23,12 @@ import java.util.Iterator;
 import java.util.NoSuchElementException;
 
 /**
- * This iterator yields all elements of the cartesian product. It is guaranteed that the iteration
- * always follows the same order.
+ * Iterates over all tuples of the Cartesian product of the ranges from zero to the given maximal
+ * elements, in the order of an odometer whose first component varies fastest.
+ *
+ * <p>Each component {@code i} of a tuple ranges over the values {@code 0} to {@code
+ * domainMaximalElements[i]}, both inclusive; the number of tuples is the product of the sizes of
+ * these ranges, as computed by {@link #numberOfElements(int[])}.
  *
  * <p><strong>Warning</strong>: For performance, the returned array is edited in-place.
  *
