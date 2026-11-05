@@ -23,6 +23,16 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
+## 2026-11-05 — Claude (glm-5.3) — unit 15
+
+**Claim:** unit 15 (`owl.translations.ltl2dpa` + `ltl2ldba` + `ltl2dra` + `ltl2nba`, 22 files)
+**Status:** in progress
+
+Starting accuracy/consistency/readability improvement of unit 15, phases 1–3. Will apply the
+unit-11 correction for `NormalformDPAConstruction`'s lookahead wording.
+
+---
+
 ## 2026-11-05 — Claude (glm-5.3) — unit 14
 
 **Claim:** unit 14 (`owl.translations.canonical` + `owl.translations.mastertheorem`, 17 files)
