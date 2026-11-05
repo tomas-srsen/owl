@@ -26,6 +26,72 @@ Commit the claim/summary entries together with the work they describe.
 ## 2026-11-05 — Claude (glm-5.3) — unit 15
 
 **Claim:** unit 15 (`owl.translations.ltl2dpa` + `ltl2ldba` + `ltl2dra` + `ltl2nba`, 22 files)
+**Status:** done
+**Commits:** 1e5a7336 Claim unit 15 in the work log;
+af38b736 Improve the javadoc of the ltl2dpa, ltl2ldba, ltl2dra, and ltl2nba classes (unit 15)
+
+All three phases done. Every documented claim of the unit was re-read against the
+implementation; every citation was checked against the enum constants of
+`LtlTranslationRepository` (SEJK16_EKRS17/EKS20_EKRS17 = TACAS_17_1 for the ranking-state DPA
+constructions, SLM21 = UNDER_SUBMISSION_21 with ICALP_21 depending on the lookahead for
+`NormalformDPAConstruction`, SYMBOLIC_SE20_BKS10 = LICS_20 + FSTTCS_10 for `SymbolicDPAConstruction`,
+EKS20 = JACM_20 for every symmetric construction, SEJK16 = CAV_16 asymmetric, SE20 = LICS_20 for
+the normal-form DRA constructions) and `owl.Bibliography`. No code defects found, so no new
+`ISSUES.md` entries. Five of the 22 files needed no change (`AsymmetricDPAConstruction`,
+`AsymmetricRankingState`, `AsymmetricProductState`, `SymmetricProductState`, `AnnotatedLDBA`).
+
+The worst doc bugs: `NormalformDPAConstruction`'s class doc and constructor `@param` said the
+lookahead bounds "the number of letters the transformation of the acceptance condition may look
+ahead", contradicting the budget-of-states contract of `ZielonkaTreeTransformations.transform` —
+the correction the unit-11 agent left for this unit is applied (both spots now state the budget of
+states shared by the component searches triggered while computing the successors of one state).
+`SymmetricNBAConstruction` claimed to run "the resulting deterministic safety and co-safety
+components in parallel" — `NonDeterministicAutomata` builds both components from
+`NonDeterministicConstructions`, and the initial component has one initial state per clause of the
+reduced DNF (`NonLooping`'s constructor), so the doc now says non-deterministic and states the
+initial states. `SymmetricDPAConstruction`'s ranking was "pruned and saturated by language
+inclusion" — the code prunes by component availability (`allowedComponents.remove`) and run
+termination, with no implication check (that is the asymmetric construction's pruning). The
+`ltl2dra` package-info attributed the whole package to DISSERTATION_19/LICS_18 although
+`NormalformDRAConstruction` is SE20/LICS_20 per the repository; the `ltl2dpa` package-info said
+`NormalformDPAConstruction` "rewrites the formula into a normal form first" and juxtaposed it with
+"a symbolic variant" — the symbolic construction is a variant of the *normal-form Rabin* path
+(ltl2dra), not of the DELA path, and both package-infos now describe the two paths with their
+citations. `SymmetricLDBAConstruction` "tracks the left derivative" — the macro state holds one
+class per group of the partitioned DNF; `applyWithShortcuts` now states the singleton-bucket-0
+condition the contraction actually tests (`successor.size() == 1 && containsKey(0)` plus a
+liveness-free accepting-component state with the same safety class). Smaller fixes: both symmetric
+ranking-state docs no longer describe the ranking index as "the position of the initial-component
+state that was left when it was added"; `LTL2DPAFunction`'s complement option returns the smaller
+automaton instead of "combining" the two; `SymmetricDRAConstruction`'s pairs are per macro-state
+index plus one further pair reserved for the blocked-state edges, and `scoringFunction` describes
+the trueness-based computation (levels discounted by `2^-(i+1)`, colors active at one level only)
+instead of the unverifiable "how soon the next acceptance event" claim, with the rounding slack of
+its `@return`; `AbstractNormalformDRAConstruction` states that the dual keeps the normal form with
+fewer relevant level-two temporal operators rather than "optionally" normalizing by the dual;
+`SymbolicNormalformDRAConstruction` names the round-robin co-safety-safety/safety-co-safety
+constructions instead of a "round-robin breakpoint automaton", replaces the "contradictory
+formulas" of the empty grouping by the pair of `false` constants the code builds, and mentions the
+negation-normal-form step; `NormalformDRAConstruction` splits the portfolio description into the
+Sigma_2/Pi_2 parts with the round-robin fallbacks and the alone/intersect split of the pairs.
+Terminology: "nondeterministic" → "non-deterministic" (ltl2nba), one stray prose "colour" →
+"color", closing `</p>` tags dropped from three package-infos, and the symmetric constructions now
+cite JACM_20 as the preferred reference per the repository's own description strings. Phase 3 added
+compiling usage examples to the eight public construction classes, all probe-compiled *and*
+executed (`F G p` yields 1–2 states in each; the probe lives outside the repository per the TOOLING
+recipe). The full gate including `Xdoclint:all,-missing` plus `reflow.py --dry`, `emptytags.py`,
+`blockcheck.py`, `spellown.py` and the terminology greps is green; the only over-100 lines the
+`awk` flags are pre-existing *code* lines (the long imports of `NormalformDPAConstruction`,
+`SymmetricDPAConstruction` line 120, and `AbstractNormalformDRAConstruction`'s static imports) and
+the known `WORKLOG.md`/`ISSUES.md` long lines. No STYLE.md amendment was needed.
+
+Unit 16 (`owl.collections`, 13 files, phases 1–3) is next.
+
+---
+
+## 2026-11-05 — Claude (glm-5.3) — unit 15
+
+**Claim:** unit 15 (`owl.translations.ltl2dpa` + `ltl2ldba` + `ltl2dra` + `ltl2nba`, 22 files)
 **Status:** in progress
 
 Starting accuracy/consistency/readability improvement of unit 15, phases 1–3. Will apply the
