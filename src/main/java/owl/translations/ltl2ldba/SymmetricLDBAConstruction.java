@@ -77,10 +77,16 @@ import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
  * following the translation of {@value owl.Bibliography#DISSERTATION_19_CITEKEY} that was sketched
  * in {@value owl.Bibliography#LICS_18_CITEKEY}.
  *
- * <p>The initial component tracks the left derivative of the formula in negation normal form and
- * jumps into an accepting component that checks a guessed set of greatest fixed-point operators
- * holding almost everywhere and a guessed set of least fixed-point operators holding infinitely
- * often.
+ * <p>The initial component tracks the left derivatives of the formula in negation normal form,
+ * one per group of its partitioned disjunctive normal form, and jumps into an accepting component
+ * that checks a guessed set of greatest fixed-point operators holding almost everywhere and a
+ * guessed set of least fixed-point operators holding infinitely often.
+ *
+ * <p>Translate a formula:
+ * <pre>{@code
+ * AnnotatedLDBA<Map<Integer, EquivalenceClass>, SymmetricProductState, BuchiAcceptance, ?, ?>
+ *     ldba = SymmetricLDBAConstruction.of(BuchiAcceptance.class).apply(LtlParser.parse("F G p"));
+ * }</pre>
  */
 public final class SymmetricLDBAConstruction<B extends GeneralizedBuchiAcceptance>
   implements Function<LabelledFormula, AnnotatedLDBA<Map<Integer, EquivalenceClass>,
@@ -349,16 +355,16 @@ public final class SymmetricLDBAConstruction<B extends GeneralizedBuchiAcceptanc
   }
 
   /**
-   * Constructs a limit-deterministic automaton and contracts initial-component states that
-   * recognize a safety language and have a counterpart in the accepting component.
+   * Constructs a limit-deterministic automaton and contracts the initial-component states that
+   * consist of the single bucket {@code 0} holding a class also tracked by a liveness-free state
+   * of the accepting component.
    *
-   * <p>The counterpart must have no liveness component; edges pointing to such an initial-component
-   * state are redirected to it and the automaton is trimmed afterwards.
+   * <p>Edges pointing to such an initial-component state are redirected to the accepting-component
+   * state and the automaton is trimmed afterwards.
    *
    * @param formula
    *     the LTL formula to translate
-   * @return a mutable limit-deterministic automaton with deduplicated states recognizing safety
-   *     languages
+   * @return a mutable limit-deterministic automaton with the contracted states
    */
   public MutableAutomaton<Either<Map<Integer, EquivalenceClass>, SymmetricProductState>, B>
   applyWithShortcuts(LabelledFormula formula) {

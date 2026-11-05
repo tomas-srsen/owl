@@ -18,11 +18,16 @@
  */
 
 /**
- * Contains the translation from linear temporal logic to deterministic Rabin automata described in
- * {@value owl.Bibliography#DISSERTATION_19_CITEKEY} ({@link owl.Bibliography#DISSERTATION_19}).
+ * Contains translations from linear temporal logic to deterministic Rabin automata.
  *
- * <p>The construction has been sketched before in the preceding conference publication
- * {@value owl.Bibliography#LICS_18_CITEKEY} ({@link owl.Bibliography#LICS_18}).</p>
+ * <p>{@link owl.translations.ltl2dra.SymmetricDRAConstruction} determinizes the symmetric
+ * limit-deterministic translation of {@link owl.translations.ltl2ldba} by a ranking, following the
+ * translation of {@value owl.Bibliography#DISSERTATION_19_CITEKEY} ({@link
+ * owl.Bibliography#DISSERTATION_19}) that was sketched in {@value
+ * owl.Bibliography#LICS_18_CITEKEY} ({@link owl.Bibliography#LICS_18}). {@link
+ * owl.translations.ltl2dra.NormalformDRAConstruction} and its symbolic variant instead rewrite the
+ * formula into a normal form first, as described in {@value owl.Bibliography#LICS_20_CITEKEY}
+ * ({@link owl.Bibliography#LICS_20}).
  */
 @EverythingIsNonnullByDefault
 package owl.translations.ltl2dra;

@@ -52,9 +52,10 @@ import owl.translations.mastertheorem.Normalisation;
  * formula, shared by the explicit and the symbolic normal-form Rabin constructions.
  *
  * <p>Each clause of the negation normal form is normalized into {@code Delta_2} by {@link
- * owl.translations.mastertheorem.Normalisation}, optionally by its dual, and the resulting clauses
- * are grouped by their {@code Sigma_2} and {@code Pi_2} conjuncts so that clauses over a single
- * Büchi or co-Büchi condition do not need a round-robin counter.
+ * owl.translations.mastertheorem.Normalisation}; if the dual construction is enabled, both normal
+ * forms are computed and the one with fewer relevant level-two temporal operators is kept. The
+ * resulting clauses are grouped by their {@code Sigma_2} and {@code Pi_2} conjuncts so that
+ * clauses over a single Büchi or co-Büchi condition do not need a round-robin counter.
  */
 class AbstractNormalformDRAConstruction {
 

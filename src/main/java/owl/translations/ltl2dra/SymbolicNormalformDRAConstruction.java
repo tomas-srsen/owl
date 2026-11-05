@@ -40,12 +40,19 @@ import owl.ltl.LabelledFormula;
 import owl.translations.canonical.DeterministicConstructions;
 
 /**
- * Symbolic variant of the normal-form Rabin construction that represents every {@code Sigma_2} and
- * {@code Pi_2} component by a binary-decision-diagram encoded round-robin breakpoint automaton and
- * combines the components into a single symbolic automaton.
+ * Symbolic variant of the normal-form Rabin construction that builds the round-robin
+ * co-safety-safety automaton of every {@code Sigma_2} component and the round-robin
+ * safety-co-safety automaton of every {@code Pi_2} component, encodes them as binary-decision
+ * diagrams, and combines the components into a single symbolic automaton.
  *
  * <p>A component occurring in several disjuncts is built only once and is referenced several times
  * by the propositional acceptance formula.
+ *
+ * <p>Translate a formula:
+ * <pre>{@code
+ * SymbolicAutomaton<?> automaton
+ *     = new SymbolicNormalformDRAConstruction(factory).apply(LtlParser.parse("F G p"));
+ * }</pre>
  */
 public class SymbolicNormalformDRAConstruction extends AbstractNormalformDRAConstruction
   implements Function<LabelledFormula, SymbolicAutomaton<?>> {
@@ -80,8 +87,8 @@ public class SymbolicNormalformDRAConstruction extends AbstractNormalformDRACons
   /**
    * Constructs the symbolic deterministic Rabin automaton for the given formula.
    *
-   * <p>An empty grouping is replaced by a single pair of contradictory formulas, so that the result
-   * always encodes the empty language.
+   * <p>The formula is rewritten into negation normal form first. An empty grouping is replaced by
+   * a single pair of {@code false} constants, so that the result always encodes the empty language.
    *
    * @param labelledFormula
    *     the formula to translate

@@ -56,10 +56,17 @@ import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
  * automaton by a ranking, as described in {@value owl.Bibliography#DISSERTATION_19_CITEKEY} and
  * {@value owl.Bibliography#LICS_18_CITEKEY}.
  *
- * <p>For every index of the initial component and every set of evaluated fixpoints the construction
- * maintains one Rabin pair, so that the progress of the jumped-to accepting component is tracked
- * separately per component. The ranking is reset whenever the initial component switches its
- * strongly connected component.
+ * <p>For every index of the initial-component macro state and every set of evaluated fixpoints the
+ * construction maintains one Rabin pair, so that the progress of the jumped-to accepting component
+ * is tracked separately per component; one further pair is reserved for the edges into states
+ * that a transient or safety obligation blocks. The ranking is reset whenever the initial
+ * component switches its strongly connected component.
+ *
+ * <p>Translate a formula:
+ * <pre>{@code
+ * Automaton<SymmetricRankingState, RabinAcceptance> automaton
+ *     = SymmetricDRAConstruction.of(RabinAcceptance.class, false).apply(LtlParser.parse("F G p"));
+ * }</pre>
  */
 public final class SymmetricDRAConstruction<R extends GeneralizedRabinAcceptance>
   implements Function<LabelledFormula, Automaton<SymmetricRankingState, R>> {
@@ -92,8 +99,8 @@ public final class SymmetricDRAConstruction<R extends GeneralizedRabinAcceptance
    *     owl.automaton.acceptance.RabinAcceptance} or {@link
    *     owl.automaton.acceptance.GeneralizedRabinAcceptance}
    * @param optimizeInitialState
-   *     if true, replace the initial state by another occurrence of it inside a non-transient
-   *     component whenever that yields a smaller automaton
+   *     if true, replace the initial state by another state that annotates the same underlying
+   *     state inside a non-transient component whenever that yields a smaller automaton
    * @return a function mapping a formula onto a deterministic (generalized) Rabin automaton
    */
   public static <R extends GeneralizedRabinAcceptance> SymmetricDRAConstruction<R>

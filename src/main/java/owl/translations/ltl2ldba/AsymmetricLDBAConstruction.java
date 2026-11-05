@@ -66,6 +66,12 @@ import owl.translations.mastertheorem.Selector;
  * <p>The initial component tracks the left derivative of the formula in negation normal form and
  * jumps into an accepting component that checks the guessed set of greatest fixed-point operators
  * holding almost everywhere; no least fixed-point operators are guessed.
+ *
+ * <p>Translate a formula:
+ * <pre>{@code
+ * AnnotatedLDBA<EquivalenceClass, AsymmetricProductState, BuchiAcceptance, ?, ?> ldba
+ *     = AsymmetricLDBAConstruction.of(BuchiAcceptance.class).apply(LtlParser.parse("F G p"));
+ * }</pre>
  */
 public final class AsymmetricLDBAConstruction<B extends GeneralizedBuchiAcceptance> implements
   Function<LabelledFormula, AnnotatedLDBA<EquivalenceClass, AsymmetricProductState, B, SortedSet

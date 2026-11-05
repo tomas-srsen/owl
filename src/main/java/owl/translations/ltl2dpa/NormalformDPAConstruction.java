@@ -47,10 +47,20 @@ import owl.translations.ltl2dela.NormalformDELAConstruction;
  * Translates an LTL formula into a deterministic parity automaton by first constructing the
  * deterministic Emerson-Lei automaton of {@link
  * owl.translations.ltl2dela.NormalformDELAConstruction} and then transforming its acceptance
- * condition by way of Zielonka trees.
+ * condition by way of Zielonka trees, following {@value
+ * owl.Bibliography#UNDER_SUBMISSION_21_CITEKEY}; depending on the lookahead, {@value
+ * owl.Bibliography#ICALP_21_CITEKEY} is followed rather than {@value
+ * owl.Bibliography#UNDER_SUBMISSION_21_CITEKEY}.
  *
- * <p>The lookahead bounds the number of letters the transformation of the acceptance condition may
- * look ahead; the returned automaton also allows looking up the Zielonka tree of every state.
+ * <p>The lookahead is the budget of states shared by the component searches the transformation of
+ * the acceptance condition triggers while computing the successors of one state; the returned
+ * automaton also allows looking up the Zielonka tree of every state.
+ *
+ * <p>Translate a formula without a budget:
+ * <pre>{@code
+ * Automaton<ZielonkaState<NormalformDELAConstruction.State>, ParityAcceptance> automaton
+ *     = new NormalformDPAConstruction(OptionalInt.empty()).apply(LtlParser.parse("F G p"));
+ * }</pre>
  */
 public final class NormalformDPAConstruction
     implements Function<LabelledFormula, Automaton<ZielonkaState<State>, ParityAcceptance>> {
@@ -62,8 +72,9 @@ public final class NormalformDPAConstruction
    * Creates a construction that restricts the acceptance transformation to the given lookahead.
    *
    * @param lookahead
-   *     the number of letters the transformation of the acceptance condition may look ahead, or
-   *     {@link java.util.OptionalInt#empty()} to impose no bound
+   *     the budget of states shared by the component searches triggered while computing the
+   *     successors of one state, or {@link java.util.OptionalInt#empty()} to explore without a
+   *     bound
    */
   public NormalformDPAConstruction(OptionalInt lookahead) {
     this.lookahead = lookahead;
@@ -149,16 +160,20 @@ public final class NormalformDPAConstruction
   }
 
   /**
-   * Returns a heuristic that scores an edge by how soon the components relevant to its Zielonka
-   * tree are expected to produce the next acceptance event.
+   * Returns a heuristic that scores an edge of the given automaton from the trueness of the
+   * formulas its successor state tracks, weighted by the levels of the successor's path through
+   * the Zielonka tree.
    *
-   * <p>The score sums up one contribution per level of the path to the leaf of the Zielonka tree,
-   * discounted by {@code 2^-(i+1)}; components that do not appear in the tree contribute a measure
-   * derived from the trueness of their state formula.
+   * <p>The score adds one contribution per level of the path to the leaf of the Zielonka tree,
+   * discounted by {@code 2^-(i+1)}: the maximal trueness of the rejecting formula of the
+   * non-suspended components whose color occurs at that level but not at the next one.
+   * Components that do not occur on the path contribute a measure derived from the trueness of
+   * their state formula.
    *
    * @param automaton
    *     the automaton providing the Zielonka-tree lookup
-   * @return a function mapping an edge of the automaton to a score between zero and one
+   * @return a function mapping an edge of the automaton to a score between zero and one, up to
+   *     rounding
    */
   public static ToDoubleFunction<Edge<ZielonkaState<State>>> scoringFunction(
       AutomatonWithZielonkaTreeLookup<ZielonkaState<State>, ParityAcceptance> automaton) {

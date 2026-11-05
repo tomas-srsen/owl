@@ -18,11 +18,11 @@
  */
 
 /**
- * Contains the translation from linear temporal logic to nondeterministic Büchi automata described
- * in {@value owl.Bibliography#DISSERTATION_19_CITEKEY} ({@link owl.Bibliography#DISSERTATION_19}).
- *
- * <p>The construction has been sketched before in the preceding conference publication
- * {@value owl.Bibliography#LICS_18_CITEKEY} ({@link owl.Bibliography#LICS_18}).</p>
+ * Contains the translation from linear temporal logic to non-deterministic Büchi automata
+ * described in {@value owl.Bibliography#JACM_20_CITEKEY} ({@link owl.Bibliography#JACM_20}), which
+ * was initially proposed in {@value owl.Bibliography#LICS_18_CITEKEY} ({@link
+ * owl.Bibliography#LICS_18}) and described in more detail in {@value
+ * owl.Bibliography#DISSERTATION_19_CITEKEY} ({@link owl.Bibliography#DISSERTATION_19}).
  */
 @EverythingIsNonnullByDefault
 package owl.translations.ltl2nba;

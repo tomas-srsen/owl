@@ -55,7 +55,7 @@ public final class ProductState {
    */
   public final SymmetricEvaluatedFixpoints evaluatedFixpoints;
   /**
-   * The nondeterministic automata built for {@link #evaluatedFixpoints}, which the accepting
+   * The non-deterministic automata built for {@link #evaluatedFixpoints}, which the accepting
    * component uses in place of the formulas.
    */
   public final SymmetricEvaluatedFixpoints.NonDeterministicAutomata automata;
@@ -114,8 +114,8 @@ public final class ProductState {
 
   /**
    * Prints the guessed fixpoint operators of this state followed by its components in brackets,
-   * omitting the trivial ones and printing the safety formula always and labelling the two
-   * components {@code GWR=} and {@code FUM=}.
+   * labelling them {@code GWR=} and {@code FUM=}; the safety formula is always printed and the
+   * liveness component is omitted whenever it is {@code null}.
    *
    * @return this state as a string
    */

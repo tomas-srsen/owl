@@ -64,9 +64,16 @@ import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
  *
  * <p>The construction guesses a set of greatest fixed-point operators that holds almost everywhere
  * and a set of least fixed-point operators that holds infinitely often, and runs the resulting
- * deterministic safety and co-safety components in parallel. The initial component tracks the left
- * derivative of the formula and jumps into the accepting component; the automaton is explored
- * lazily and dead states are removed before it is returned.
+ * non-deterministic safety and {@code GF}-co-safety components in parallel. The initial component
+ * non-deterministically tracks the left derivative of the formula, with one initial state per
+ * clause of its reduced disjunctive normal form, and jumps into the accepting component; the
+ * automaton is explored lazily and dead states are removed before it is returned.
+ *
+ * <p>Translate a formula:
+ * <pre>{@code
+ * Automaton<Either<Formula, ProductState>, BuchiAcceptance> automaton
+ *     = SymmetricNBAConstruction.of(BuchiAcceptance.class).apply(LtlParser.parse("F G p"));
+ * }</pre>
  */
 public final class SymmetricNBAConstruction<B extends GeneralizedBuchiAcceptance>
   implements Function<LabelledFormula, Automaton<Either<Formula, ProductState>, B>> {

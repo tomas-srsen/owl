@@ -46,9 +46,8 @@ public abstract class SymmetricRankingState
   public abstract Map<Integer, EquivalenceClass> state();
 
   /**
-   * The accepting-component states currently held in the ranking, indexed by the position of the
-   * initial-component state that was left when they were added and by the fixpoint selection they
-   * check.
+   * The accepting-component states currently held in the ranking, indexed by the initial-component
+   * bucket each was reached from and by the fixpoint selection it checks.
    *
    * @return the ranking of this state as a table
    */

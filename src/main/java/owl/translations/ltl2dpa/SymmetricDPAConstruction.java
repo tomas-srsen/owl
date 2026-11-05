@@ -57,7 +57,8 @@ import owl.translations.mastertheorem.SymmetricEvaluatedFixpoints;
  * owl.translations.ltl2ldba.SymmetricLDBAConstruction} into a deterministic parity automaton by a
  * ranking, as described in {@value owl.Bibliography#TACAS_17_1}.
  *
- * <p>The ranking is pruned and saturated by language inclusion and is reset whenever the initial
+ * <p>The ranking drops the entries whose accepting component can no longer be jumped to and whose
+ * run has stopped, takes up the remaining reachable components, and is reset whenever the initial
  * component switches its strongly connected component.
  */
 final class SymmetricDPAConstruction {

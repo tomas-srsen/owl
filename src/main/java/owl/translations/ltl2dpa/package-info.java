@@ -20,14 +20,20 @@
 /**
  * Contains the translations from linear temporal logic to deterministic parity automata.
  *
- * <p>The symmetric and asymmetric ranking-state constructions, {@link
- * owl.translations.ltl2dpa.SymmetricDPAConstruction} and {@link
- * owl.translations.ltl2dpa.AsymmetricDPAConstruction}, determinize the symmetric and asymmetric
- * limit-deterministic Büchi automata of {@link owl.translations.ltl2ldba} via a ranking, as
- * described in {@value owl.Bibliography#TACAS_17_1_CITEKEY} ({@link owl.Bibliography#TACAS_17_1}).
- * {@link owl.translations.ltl2dpa.NormalformDPAConstruction} instead rewrites the formula into a
- * normal form first, and a symbolic variant keeps the states under a binary-decision-diagram
- * encoding.
+ * <p>{@link owl.translations.ltl2dpa.LTL2DPAFunction} offers the two ranking-state constructions
+ * of this package, which determinize the symmetric and the asymmetric limit-deterministic Büchi
+ * automata of {@link owl.translations.ltl2ldba} via a ranking, as described in {@value
+ * owl.Bibliography#TACAS_17_1_CITEKEY} ({@link owl.Bibliography#TACAS_17_1}). {@link
+ * owl.translations.ltl2dpa.NormalformDPAConstruction} instead constructs the deterministic
+ * Emerson-Lei automaton of {@link owl.translations.ltl2dela} and transforms its acceptance
+ * condition by way of Zielonka trees, as described in {@value
+ * owl.Bibliography#UNDER_SUBMISSION_21_CITEKEY} ({@link owl.Bibliography#UNDER_SUBMISSION_21});
+ * depending on the lookahead, {@value owl.Bibliography#ICALP_21_CITEKEY} ({@link
+ * owl.Bibliography#ICALP_21}) is followed rather than {@value
+ * owl.Bibliography#UNDER_SUBMISSION_21_CITEKEY}. {@link
+ * owl.translations.ltl2dpa.SymbolicDPAConstruction} combines the symbolic normal-form Rabin
+ * construction of {@link owl.translations.ltl2dra} with the Rabin-to-parity transformation of
+ * {@value owl.Bibliography#FSTTCS_10_CITEKEY} ({@link owl.Bibliography#FSTTCS_10}).
  */
 @EverythingIsNonnullByDefault
 package owl.translations.ltl2dpa;

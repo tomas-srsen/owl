@@ -40,11 +40,21 @@ import owl.ltl.LabelledFormula;
 import owl.util.ParallelEvaluation;
 
 /**
- * Combines the symmetric and the asymmetric ranking-state construction of this package into a
- * single translation into deterministic parity automata and applies the configured post-processing.
+ * Translates a formula into a deterministic parity automaton by the symmetric or the asymmetric
+ * ranking-state construction of this package, selected by the configuration, and applies the
+ * configured post-processing.
  *
  * <p>Depending on the configuration, the automaton for the negated formula is built and
  * complemented as well, and the smaller of both results is returned.
+ *
+ * <p>Translate a formula with the symmetric construction:
+ * <pre>{@code
+ * Automaton<?, ParityAcceptance> automaton = new LTL2DPAFunction(
+ *     EnumSet.of(
+ *         LTL2DPAFunction.Configuration.SYMMETRIC,
+ *         LTL2DPAFunction.Configuration.POST_PROCESS))
+ *     .apply(LtlParser.parse("F G p"));
+ * }</pre>
  */
 public class LTL2DPAFunction implements Function<LabelledFormula, Automaton<?, ParityAcceptance>> {
 
@@ -129,8 +139,8 @@ public class LTL2DPAFunction implements Function<LabelledFormula, Automaton<?, P
     SYMMETRIC,
 
     /**
-     * The translation of the negated formula, whose result is complemented and combined with the
-     * other one.
+     * The translation of the negated formula, whose complemented result is evaluated in parallel
+     * with the translation of the formula itself; the smaller automaton is returned.
      */
     COMPLEMENT_CONSTRUCTION_EXACT,
 

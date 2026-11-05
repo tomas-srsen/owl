@@ -49,8 +49,19 @@ import owl.translations.canonical.DeterministicConstructionsPortfolio;
  * owl.Bibliography#LICS_20_CITEKEY}.
  *
  * <p>The formula is split by {@link AbstractNormalformDRAConstruction} into pairs of a {@code
- * Sigma_2} and a {@code Pi_2} formula; each pair is translated by a portfolio of deterministic
- * co-Büchi and Büchi constructions and the results are combined by a deterministic union.
+ * Sigma_2} and a {@code Pi_2} formula; the {@code Sigma_2} part of every pair is translated by a
+ * portfolio of deterministic co-Büchi constructions and the {@code Pi_2} part by a portfolio of
+ * deterministic Büchi constructions, with the round-robin co-safety-safety and
+ * safety-co-safety constructions as the fallbacks. Pairs without a {@code Pi_2} part are
+ * translated by their {@code Sigma_2} part alone, the parts of the remaining pairs are
+ * intersected, and all automata are combined by a deterministic union.
+ *
+ * <p>Translate a formula:
+ * <pre>{@code
+ * Automaton<?, ? extends GeneralizedRabinAcceptance> automaton
+ *     = NormalformDRAConstruction.of(GeneralizedRabinAcceptance.class, false)
+ *     .apply(LtlParser.parse("F G p"));
+ * }</pre>
  */
 public final class NormalformDRAConstruction<R extends GeneralizedRabinAcceptance>
   extends AbstractNormalformDRAConstruction

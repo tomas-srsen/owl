@@ -33,10 +33,18 @@ import owl.translations.ltl2dra.SymbolicNormalformDRAConstruction;
  * Symbolic translation from LTL to deterministic parity automata that builds the
  * binary-decision-diagram encoded Rabin automaton of {@link
  * owl.translations.ltl2dra.SymbolicNormalformDRAConstruction} and converts it into a parity
- * automaton.
+ * automaton, combining the LTL-to-deterministic-Rabin translation of {@value
+ * owl.Bibliography#LICS_20_CITEKEY} with the Rabin-to-parity transformation of {@value
+ * owl.Bibliography#FSTTCS_10_CITEKEY}.
  *
  * <p>If the structure of the Rabin automaton already yields a parity automaton, the second
  * construction of the negated formula and the product over both structures are skipped.
+ *
+ * <p>Translate a formula:
+ * <pre>{@code
+ * SymbolicAutomaton<ParityAcceptance> automaton
+ *     = SymbolicDPAConstruction.of().apply(LtlParser.parse("F G p"));
+ * }</pre>
  */
 public final class SymbolicDPAConstruction
   implements Function<LabelledFormula, SymbolicAutomaton<ParityAcceptance>> {

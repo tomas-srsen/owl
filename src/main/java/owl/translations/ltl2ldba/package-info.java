@@ -20,13 +20,14 @@
 /**
  * Contains translations from linear temporal logic to limit-deterministic Büchi automata.
  *
- * <p>Classes containing 'Symmetric' in their name implement the translation described in
- * {@value owl.Bibliography#DISSERTATION_19_CITEKEY} ({@link owl.Bibliography#DISSERTATION_19}).
- * The construction has been sketched before in the preceding conference publication
- * {@value owl.Bibliography#LICS_18_CITEKEY} ({@link owl.Bibliography#LICS_18}).</p>
+ * <p>Classes containing 'Symmetric' in their name implement the translation of {@value
+ * owl.Bibliography#JACM_20_CITEKEY} ({@link owl.Bibliography#JACM_20}), which was initially
+ * proposed in {@value owl.Bibliography#LICS_18_CITEKEY} ({@link owl.Bibliography#LICS_18}) and
+ * described in more detail in {@value owl.Bibliography#DISSERTATION_19_CITEKEY} ({@link
+ * owl.Bibliography#DISSERTATION_19}).
  *
- * <p>Classes containing 'Asymmetric' in their name implement the translation described in
- * {@value owl.Bibliography#CAV_16_CITEKEY} ({@link owl.Bibliography#CAV_16}).</p>
+ * <p>Classes containing 'Asymmetric' in their name implement the optimized translation of {@value
+ * owl.Bibliography#CAV_16_CITEKEY} ({@link owl.Bibliography#CAV_16}).
  */
 @EverythingIsNonnullByDefault
 package owl.translations.ltl2ldba;
