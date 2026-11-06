@@ -26,9 +26,60 @@ Commit the claim/summary entries together with the work they describe.
 ## 2026-11-06 — Claude (glm-5.3) — unit 16
 
 **Claim:** unit 16 (`owl.collections`, 13 files)
-**Status:** in progress
+**Status:** done
+**Commits:** 8e3cdb58 Improve the javadoc of the collections classes (unit 16);
+e4a3ced2 Report two defects found while documenting unit 16
 
-Starting accuracy/consistency/readability improvement of unit 16, phases 1–3.
+All three phases done. Every documented claim of the unit was re-read against the
+implementation, and the usage claims of the package-info were checked against the two
+consumers of the tries (`SmartSucc`, `StateFeatures`). All of the 13 files needed a change; a
+throwaway probe (kept outside the repository per the TOOLING recipe) confirmed the two code
+defects now reported as I-22 and I-23 in `ISSUES.md`: `ImmutableBitSet.higher` overflows on
+`Integer.MAX_VALUE` (returns the least element of a large set instead of an empty optional; the
+dual `lower` is safe), and `Collections3.add(Set, E)` returns the argument itself — with its
+modifiability — when the element is already contained, contradicting its unmodifiable-result doc.
+
+The worst doc bug was `Pair`'s class doc claiming "a lexicographic compareTo when the components
+are comparable" — no compareTo exists anywhere in the class (AutoValue generates only equals,
+hashCode, and toString). `BitSet2.asSet(BitSet, IntFunction)` collected into a fresh set while
+the class doc attributed a view to "the asSet methods" — the two-arg overload now says it is
+unconnected to the bit set. `BitSet2.toInt`/`fromInt` had no real contracts: toInt now states the
+little-endian encoding, the empty-set `0`, the `IllegalArgumentException` for a set bit at index
+64 or above, and the `ArithmeticException` when the two's-complement value does not fit an int
+(probe: `{31}` and `{63}` throw it, `fromInt(-1)` round-trips); fromInt states the sign
+extension that sets the indices 32–63. `powerSet(int)` "returns an iterator" (it returns an
+Iterable whose iterator throws `IndexOutOfBoundsException` for a negative argument), and
+`powerSet(BitSet)` now says the yielded subsets draw from the elements of the basis, contiguity
+not required. `Collections3.add(List, E)` claimed the argument was "copied" (it is wrapped in a
+reading-through view); the BddSet `transformMap` "resolved collisions arbitrarily" (it unites
+the values); `maximalElements` "does not support null elements" (it silently drops them, and
+deduplicates equal ones); `partition` and the `transformList`/`transformSet` docs followed the
+tag and wrapping rules and gained the modifiability contracts (immutable results for empty and
+singleton inputs). `ImmutableBitSet` gained a natural-ordering paragraph (the empty set and the
+singletons before all larger sets, larger sets by size then lexicographically — not consistent
+with equals, verified against the `Small`/`Large` `compareTo` implementations), the
+at-least-two-elements contract of `of(int...)` (probe: zero or one vararg element throws
+`IllegalArgumentException` from the `Large` constructor), the overflow note on `higher`, and
+its `Collection.html#unmodifiable` relative anchor — broken on the rendered site — was replaced
+by plain italic text. `Either`'s accessors now state the `UnsupportedOperationException` of the
+wrong side (read off the generated `AutoOneOf_Either`) and the factories their `NPE` on null;
+`Numbering.lookup(int)` documents the `IndexOutOfBoundsException` for negative indices (the
+documented `IllegalArgumentException` only covers the too-large case) and `asMap` that it is a
+live view; the trie interfaces lost their camelCase "trieSet"/"trieMap" wording, trailing
+periods, and "vice-versa"; the package-info no longer says the tries "map lists of keys to
+values" (one of them is a set) and no longer claims the "share states between automata" usage
+it half-had. Phase 3 added compiling usage examples to `ImmutableBitSet` and
+`UpwardClosedSet`, both probe-compiled *and executed* (`of(1,3)` union `of(3,7)` yields
+`{1, 3, 7}`, intersection `{1, 3}`; the upward-closed set of `{0, 1}` contains `{0, 1, 5}` and
+not `{0}`); `UpwardClosedSet` also got a real class doc (representatives packed into one `long`
+each, bucketed by bit count) replacing the telegraphic one-liner. The full gate including
+`Xdoclint:all,-missing` plus `reflow.py --dry`, `emptytags.py`, `blockcheck.py`, `spellown.py`
+and the terminology greps is green; `htmlgap.py --members` reports the same 68 empty rows as
+before (all I-3 implicit constructors, `Pair` among them), and the only over-100 line the `awk`
+flags is the known `ISSUES.md` line 216. No STYLE.md amendment was needed.
+
+Unit 17 (`owl.bdd` + `owl.bdd.jbdd` + `owl.logic.propositional` +
+`owl.logic.propositional.sat`, 18 files, phases 1–3) is next.
 
 ---
 
