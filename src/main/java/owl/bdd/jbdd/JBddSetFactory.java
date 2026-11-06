@@ -121,6 +121,10 @@ final class JBddSetFactory extends JBddGcManagedFactory<JBddSet> implements BddS
     return create(node);
   }
 
+  /**
+   * Unlike the binary operations, this method does not verify that the given sets belong to this
+   * factory; combining sets of different factories corrupts the result.
+   */
   @Override
   public BddSet union(BddSet... bddSets) {
     int node = bdd.falseNode();
@@ -130,6 +134,10 @@ final class JBddSetFactory extends JBddGcManagedFactory<JBddSet> implements BddS
     return create(bdd.dereference(node));
   }
 
+  /**
+   * Unlike the binary operations, this method does not verify that the given sets belong to this
+   * factory; combining sets of different factories corrupts the result.
+   */
   @Override
   public BddSet intersection(BddSet... bddSets) {
     int node = bdd.trueNode();
@@ -349,6 +357,11 @@ final class JBddSetFactory extends JBddGcManagedFactory<JBddSet> implements BddS
       return factory.create(factory.bdd.or(node, factory.getNode(other)));
     }
 
+    /**
+     * Unlike the binary operations and the default method it overrides, this method does not
+     * verify that the given sets belong to the factory of this set; combining sets of different
+     * factories corrupts the result.
+     */
     @Override
     public BddSet union(BddSet... bddSets) {
       int node = this.node;
@@ -364,6 +377,11 @@ final class JBddSetFactory extends JBddGcManagedFactory<JBddSet> implements BddS
       return factory.create(factory.bdd.and(node, factory.getNode(other)));
     }
 
+    /**
+     * Unlike the binary operations and the default method it overrides, this method does not
+     * verify that the given sets belong to the factory of this set; combining sets of different
+     * factories corrupts the result.
+     */
     @Override
     public BddSet intersection(BddSet... bddSets) {
       int node = this.node;

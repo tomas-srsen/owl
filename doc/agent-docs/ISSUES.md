@@ -444,3 +444,32 @@ element
   argument in this case (`Collections.unmodifiableSet(set)`), or document the returned set as
   "unmodifiable unless the element was already contained". The javadoc now states the behaviour
   as it is.
+
+## I-24: The varargs `union`/`intersection` overloads of the jbdd sets skip the factory check
+
+- **Found:** 2026-11-06, by Claude (glm-5.3), while documenting `owl.bdd.BddSet` /
+  `owl.bdd.jbdd.JBddSetFactory`
+- **Status:** confirmed (throwaway probes, 2026-11-06)
+- **File:** `src/main/java/owl/bdd/jbdd/JBddSetFactory.java`
+- **What:** the binary `BddSet.union(BddSet)` / `intersection(BddSet)` and `BddSetFactory.toMtBdd`
+  verify the operand through `getNode`, which rejects a set of a different factory with
+  `IllegalArgumentException` — as the interface docs of `BddSet.union(BddSet...)` /
+  `intersection(BddSet...)` promise. The varargs paths bypass `getNode` and read `((JBddSet)
+  bddSet).node` directly: `JBddSet.union(BddSet...)` and `JBddSet.intersection(BddSet...)` (which
+  override the checking default methods of the interface) and `JBddSetFactory.union(BddSet...)` /
+  `intersection(BddSet...)` combine the node number of a foreign factory's set with the BDD of
+  this factory. Since every factory owns its own BDD, the foreign number denotes an unrelated
+  node: with assertions enabled the call dies on an `AssertionError`, and without assertions it
+  returns a broken set — `toString` (via `toExpression`) overflows the stack on the cyclic
+  garbage node, and `support()` / `contains(...)` do not terminate.
+- **Evidence:** probes with two `FactorySupplier.defaultSupplier().getBddSetFactory()` instances
+  and one `of(int)` set each: `f1.union(s1, s2)` and `s1.union(s1, s2)` threw
+  `java.lang.AssertionError` under `-ea`; without `-ea` the same call returned and printing the
+  result died with `StackOverflowError` in `JBddSetFactory.toExpression` (recursing on itself),
+  while a query loop over `support()` hung. The binary `s1.union(s2)` threw the documented
+  `IllegalArgumentException` from `getNode` in both modes.
+- **Suggested fix (for the owner, not for agents):** route the varargs bodies through `getNode`
+  (or add the same `factory()` check) in `JBddSet.union(BddSet...)`, `JBddSet.intersection(BddSet
+  ...)`, `JBddSetFactory.union(BddSet...)` and `JBddSetFactory.intersection(BddSet...)`. The
+  interface javadoc keeps promising the `IllegalArgumentException`; the defect is reported here
+  instead of documented per R4.
