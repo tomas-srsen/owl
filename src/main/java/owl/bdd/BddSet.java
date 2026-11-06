@@ -29,8 +29,14 @@ import owl.logic.propositional.PropositionalFormula;
 /**
  * Symbolic representation of a {@code Set<BitSet>}.
  *
- * <p> This interface does not extend {@code Set<BitSet>} in order to make it explicit whenever a
- * slow-path through the explicit representation is taken. </p>
+ * <p>This interface does not extend {@code Set<BitSet>} in order to make it explicit whenever a
+ * slow-path through the explicit representation is taken.
+ *
+ * <p>A set is stored as a binary decision diagram over the variables of its {@link #factory()
+ * factory}, which keeps the representation small for sets that are described by few constraints
+ * even if they contain exponentially many valuations. Sets expose no mutating operations, and
+ * both the sets and the factory are not thread safe. A set can only be combined with sets of the
+ * same factory, since every factory owns its own diagram.
  */
 public interface BddSet {
 
@@ -174,8 +180,10 @@ public interface BddSet {
   <E> MtBdd<E> intersection(MtBdd<E> tree);
 
   /**
-   * Returns the set obtained from this one by existentially quantifying the given variables, on a
-   * copy of the given bit set.
+   * Returns the set obtained from this one by existentially quantifying the given variables.
+   *
+   * <p>This method copies the given bit set and delegates to {@link
+   * #project(ImmutableBitSet)}.
    *
    * @param quantifiedAtomicPropositions
    *     the variables to abstract from
@@ -234,52 +242,52 @@ public interface BddSet {
   PropositionalFormula<Integer> toExpression();
 
   /**
-   * Returns a {@code Iterator<BitSet>}-view of this BddSet.
+   * Returns an iterator over the valuations of this set below {@code support}.
    *
-   * <p>Since the number of variables is dynamic, an explicit support needs to be given. All
-   * returned BitSets are a subset of this support.</p>
+   * <p>Since the number of variables is dynamic, an explicit support needs to be given: only
+   * the variables below {@code support} are considered, and every returned valuation sets only
+   * these variables.
    *
-   * @param support the upper-bound for all elements of the returned view.
-   *
-   * @return {@code Iterator<BitSet>}-view of this BddSet
-   *
+   * @param support
+   *     the number of variables to consider
+   * @return an iterator over the valuations of this set over the variables below {@code support}
    * @throws IllegalArgumentException
-   *     This method throws an exception if the {@param support}
-   *     is smaller than the largest element of {@link BddSet#support()}.
+   *     if this set depends on a variable that is not below {@code support}
+   * @throws IndexOutOfBoundsException
+   *     if {@code support} is negative
    */
   Iterator<BitSet> iterator(int support);
 
   /**
-   * Returns a {@code Iterator<BitSet>}-view of this BddSet.
+   * Returns an iterator over the valuations of this set that is lazily computed from the diagram.
    *
-   * <p>Since the number of variables is dynamic, an explicit support needs to be given. All
-   * returned BitSets are a subset of this support.</p>
+   * <p>Since the number of variables is dynamic, an explicit support needs to be given: the
+   * iteration ranges over the variables of {@code support}, and every returned valuation sets only
+   * these variables. This method copies the given bit set and delegates to {@link
+   * #iterator(ImmutableBitSet)}.
    *
-   * @param support the upper-bound for all elements of the returned view.
-   *
-   * @return {@code Iterator<BitSet>}-view of this BddSet
-   *
+   * @param support
+   *     the variables to consider
+   * @return an iterator over the valuations of this set over the variables of {@code support}
    * @throws IllegalArgumentException
-   *     This method throws an exception if the {@param support} does not contain all elements
-   *     of {@link BddSet#support()}.
+   *     if this set depends on a variable that is not contained in {@code support}
    */
   default Iterator<BitSet> iterator(BitSet support) {
     return iterator(ImmutableBitSet.copyOf(support));
   }
 
   /**
-   * Returns a {@code Iterator<BitSet>}-view of this BddSet.
+   * Returns an iterator over the valuations of this set that is lazily computed from the diagram.
    *
-   * <p>Since the number of variables is dynamic, an explicit support needs to be given. All
-   * returned BitSets are a subset of this support.</p>
+   * <p>Since the number of variables is dynamic, an explicit support needs to be given: the
+   * iteration ranges over the variables of {@code support}, and every returned valuation sets only
+   * these variables.
    *
-   * @param support the upper-bound for all elements of the returned view.
-   *
-   * @return {@code Iterator<BitSet>}-view of this BddSet
-   *
+   * @param support
+   *     the variables to consider
+   * @return an iterator over the valuations of this set over the variables of {@code support}
    * @throws IllegalArgumentException
-   *     This method throws an exception if the {@param support} does not contain all elements
-   *     of {@link BddSet#support()}.
+   *     if this set depends on a variable that is not contained in {@code support}
    */
   Iterator<BitSet> iterator(ImmutableBitSet support);
 }

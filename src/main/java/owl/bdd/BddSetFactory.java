@@ -28,12 +28,24 @@ import owl.logic.propositional.PropositionalFormula;
 /**
  * Creates and combines {@link BddSet}s, the symbolic representation of sets of valuations.
  *
- * <p>A set of valuations is represented by a binary decision diagram over the propositional
- * variables of an {@link EquivalenceClassFactory}. Every factory instance is bound to such a
- * variable universe, so sets produced by different factories must not be combined.
+ * <p>The variables of the sets are the non-negative indices of the valuations' bits; in the
+ * automata constructions of this library they are the indices of the atomic propositions. The
+ * factory creates variables on demand, so no variable universe is fixed up front, and every
+ * factory instance owns its diagrams — sets of different factories must not be combined.
  *
  * <p>Obtain an instance through {@link FactorySupplier#getBddSetFactory()} or via {@link
- * Factories#vsFactory}.
+ * Factories#vsFactory}. For example:
+ *
+ * <pre>{@code
+ * BddSetFactory factory = FactorySupplier.defaultSupplier().getBddSetFactory();
+ * BddSet aOrB = factory.of(0).union(factory.of(1));
+ * BddSet onlyA = aOrB.intersection(factory.of(0));
+ *
+ * BitSet valuation = new BitSet();
+ * valuation.set(1);
+ * aOrB.contains(valuation);   // true
+ * onlyA.contains(valuation);  // false
+ * }</pre>
  */
 public interface BddSetFactory {
 

@@ -34,14 +34,29 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 
 /**
- * A propositional formula.
- * <p>
- * TODO: As a workaround for java.lang.IllegalAccessException:
- *   class com.oracle.svm.methodhandles.Util_java_lang_invoke_MethodHandle cannot access a member of
- *   class java.lang.invoke.DelegatingMethodHandle (in module java.base) with modifiers "protected
- *   abstract" we implement equals and hashCode manually.
+ * A propositional formula over an arbitrary type of variables.
  *
- * @param <T> the variable type.
+ * <p>The formula is a tree whose leaves are {@link Variable}s and whose inner nodes are the
+ * operators {@link Negation}, {@link Conjunction}, {@link Disjunction} and {@link Biconditional};
+ * a formula is not necessarily in negation normal form, see {@link #nnf()}. The operator records
+ * implement {@code equals} and {@code hashCode} manually instead of relying on the generated
+ * implementations, which work around an incompatibility of method handles with the native-image
+ * configuration of Owl.
+ *
+ * <p>Build formulas with the {@code of} factories of the operator records, which simplify the
+ * result as far as possible without increasing the size of the syntax tree:
+ *
+ * <pre>{@code
+ * PropositionalFormula<String> formula = Disjunction.of(
+ *     Variable.of("a"),
+ *     Conjunction.of(Variable.of("b"), Negation.of(Variable.of("c"))));
+ *
+ * formula.evaluate(Set.of("a"));  // true
+ * formula.evaluate(Set.of("c"));  // false
+ * }</pre>
+ *
+ * @param <T>
+ *     the type of the variables of this formula
  */
 public sealed interface PropositionalFormula<T> {
 
@@ -55,9 +70,9 @@ public sealed interface PropositionalFormula<T> {
   boolean evaluate(Set<? extends T> assignment);
 
   /**
-   * Construct an equivalent expression in negation normal form.
+   * Constructs a formula in negation normal form that is equivalent to this one.
    *
-   * @return A new expression
+   * @return an equivalent formula in negation normal form
    */
   default PropositionalFormula<T> nnf() {
     return nnf(false);
@@ -92,8 +107,8 @@ public sealed interface PropositionalFormula<T> {
    * Rewrites this formula into negation normal form, in which negations appear only in front of
    * variables.
    *
-   * <p>Unlike {@link #not()}, the negation is pushed into the whole formula rather than placed in
-   * front of it.
+   * <p>Unlike {@link #not()}, which places the negation in front of the formula, this method
+   * pushes the negation onto the operands.
    *
    * @param negated
    *     if set, the negation normal form of the negation of this formula is computed
@@ -268,8 +283,7 @@ public sealed interface PropositionalFormula<T> {
    * resulting variables.
    *
    * <p>The result is created by the factory methods of the operator classes and may therefore be
-   * structurally simpler than the input, in particular when the function maps several variables to
-   * the same result.
+   * structurally simpler than the input, for example when two operands become equal.
    *
    * @param <R>
    *     the variable type of the result

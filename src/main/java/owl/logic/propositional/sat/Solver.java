@@ -54,7 +54,21 @@ import owl.logic.propositional.PropositionalFormula.Negation;
 import owl.logic.propositional.PropositionalFormula.Variable;
 
 /**
- * Repository of for SAT-solver implementations for propositional formulas.
+ * The satisfiability solvers available for propositional formulas.
+ *
+ * <p>Each constant of this enum solves the query how the class-level doc of the constant
+ * describes; {@link #model} computes a single model of a formula or of a list of {@link Clause}s,
+ * and {@link #maximalModels} enumerates the maximal models of a formula below an upper bound. The
+ * constants to reach for by default are {@link #DEFAULT_MODELS} and {@link
+ * #DEFAULT_MAXIMAL_MODELS}. For example:
+ *
+ * <pre>{@code
+ * Optional<Set<String>> model = Solver.DPLL.model(
+ *     Disjunction.of(Variable.of("a"), Variable.of("b")));  // e.g. [a, b]
+ *
+ * List<Set<String>> maximalModels = Solver.DEFAULT_MAXIMAL_MODELS.maximalModels(
+ *     Conjunction.of(Variable.of("a"), Negation.of(Variable.of("b"))), Set.of("a", "b"));  // [[a]]
+ * }</pre>
  */
 public enum Solver {
 
@@ -485,8 +499,8 @@ public enum Solver {
   public static final Solver DEFAULT_MODELS = KISSAT_EXTERNAL;
 
   /**
-   * Solver that is used by default for enumerating maximal models, which is {@link #JBDD} and hence
-   * the only constant implementing {@link #maximalModels}.
+   * Solver that is used by default for enumerating maximal models, which is {@link #JBDD} and
+   * hence the only constant that enumerates maximal models itself.
    */
   public static final Solver DEFAULT_MAXIMAL_MODELS = JBDD;
 
@@ -569,8 +583,8 @@ public enum Solver {
 
   /**
    * A disjunction of the positive literals over {@code positiveLiterals} and the negated literals
-   * over {@code negativeLiterals}, i.e., a clause {@code p1 or ... or pk or not n1 or ... or not
-   * nm}.
+   * over {@code negativeLiterals}, i.e., a clause {@code p1 or ... or pk or not n1 or ... or
+   * not nm}.
    *
    * <p>Both lists are copied into immutable lists. A collection of clauses can be solved directly
    * by {@link Solver#model(List)}, which numbers the appearing variables itself.

@@ -90,7 +90,8 @@ public final class MtBddOperations {
    * <p>Unlike {@link #cartesianProduct(java.util.List)}, this method yields a list for a valuation
    * at which one of the trees stores nothing: the entry of that tree is then {@code null}. Every
    * leaf of the given trees must therefore store at most one value, and each resulting list has
-   * exactly one entry per given tree, so no list is ever stored twice.
+   * exactly one entry per given tree; since the leaves of the result store sets, equal lists are
+   * stored once.
    *
    * @param trees
    *     the trees to draw at most one value from each

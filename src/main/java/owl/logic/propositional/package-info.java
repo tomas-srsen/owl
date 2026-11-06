@@ -22,10 +22,12 @@
  * and as the propositional backbone of an LTL formula.
  *
  * <p>{@link owl.logic.propositional.PropositionalFormula} represents a formula over an arbitrary
- * alphabet of variables in negation normal form, and {@link
- * owl.logic.propositional.ConjunctiveNormalForm} represents the same formula in conjunctive normal
- * form so that its models can be enumerated. Model enumeration is delegated to the solvers in
- * {@link owl.logic.propositional.sat}.
+ * type of variables, built from variables by negation, conjunction, disjunction and
+ * biconditional; a formula can be rewritten into negation normal form by {@link
+ * owl.logic.propositional.PropositionalFormula#nnf()}. {@link
+ * owl.logic.propositional.ConjunctiveNormalForm} encodes a formula as clauses over numbered
+ * variables so that its models can be enumerated, which is delegated to the solvers in {@link
+ * owl.logic.propositional.sat}.
  */
 @EverythingIsNonnullByDefault
 package owl.logic.propositional;

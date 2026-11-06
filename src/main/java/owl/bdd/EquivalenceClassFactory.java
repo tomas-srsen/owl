@@ -28,8 +28,16 @@ import owl.ltl.Formula;
 /**
  * A factory for creating propositional equivalence classes for LTL formulas.
  *
- * <p>Since at creation time the set of atomic propositions is fixed, only formulas using these
- * atomic propositions might be used.
+ * <p>Since the set of atomic propositions is fixed at creation time, only formulas over these
+ * atomic propositions can be converted. Obtain an instance through {@link
+ * FactorySupplier#getEquivalenceClassFactory(java.util.List, Encoding)} or via {@link
+ * Factories#eqFactory}. For example:
+ *
+ * <pre>{@code
+ * EquivalenceClassFactory factory = FactorySupplier.defaultSupplier()
+ *     .getEquivalenceClassFactory(List.of("p", "q"));
+ * EquivalenceClass clazz = factory.of(LtlParser.parse("p U q", List.of("p", "q")).formula());
+ * }</pre>
  */
 public interface EquivalenceClassFactory {
 
@@ -43,7 +51,9 @@ public interface EquivalenceClassFactory {
   /**
    * Returns the equivalence class containing the given formula, creating it if it is not known yet.
    *
-   * <p>The formula is expected to be in negation normal form.
+   * <p>The formula is expected to be in negation normal form, since negations are not translated:
+   * only constants, literals, conjunctions, disjunctions and temporal operators are read. Temporal
+   * operators that the factory has not seen yet are registered as further variables on demand.
    *
    * @param formula
    *     the formula to obtain the class of
@@ -102,8 +112,9 @@ public interface EquivalenceClassFactory {
    * @return a factory using {@code encoding} by default, which is this factory itself if it already
    *     does
    * @throws IllegalArgumentException
-   *     if the classes of this factory cannot be represented in {@code encoding}, which happens
-   *     when the requested encoding is coarser
+   *     if this factory uses {@link Encoding#AP_COMBINED} and {@code encoding} is {@link
+   *     Encoding#AP_SEPARATE}, since a single-variable representation cannot be turned into one
+   *     with separate variables
    */
   EquivalenceClassFactory withDefaultEncoding(Encoding encoding);
 
@@ -115,17 +126,20 @@ public interface EquivalenceClassFactory {
    * represents an atomic proposition by a single variable and obtains the negated literal by
    * complementing the diagram, whereas {@link #AP_SEPARATE} gives both polarities a variable of
    * their own and can therefore no longer express that a literal and its negation exclude each
-   * other. A class using {@link #AP_SEPARATE} can be translated into {@link #AP_COMBINED} by {@link
+   * other. The temporal operators receive one variable each in both encodings. A class using
+   * {@link #AP_SEPARATE} can be translated into {@link #AP_COMBINED} by {@link
    * owl.ltl.EquivalenceClass#encode}, the converse is impossible.
    */
   enum Encoding {
     /**
-     * Encode only temporal operators separate from their negation.
+     * Encodes both polarities of a literal by a single variable, so that the diagram expresses
+     * that a literal and its negation exclude each other.
      */
     AP_COMBINED,
 
     /**
-     * Encode literals and temporal operators separate from their negation.
+     * Encodes both polarities of a literal by a variable of their own, so that the diagram treats
+     * a variable and the variable of the negated literal as independent.
      */
     AP_SEPARATE
   }

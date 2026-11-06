@@ -97,8 +97,8 @@ public interface FactorySupplier {
   }
 
   /**
-   * Returns a bundle of an equivalence class factory over the given atomic propositions and a set
-   * factory whose classes use the given encoding by default.
+   * Returns a bundle of an equivalence class factory whose classes use the given encoding by
+   * default and of a set factory, both over the given atomic propositions.
    *
    * <p>Both factories are freshly created for every call; since sets of different set factories
    * must not be combined, the bundle should be kept and reused.

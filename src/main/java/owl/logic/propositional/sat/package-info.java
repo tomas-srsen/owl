@@ -22,9 +22,10 @@
  * propositional formula.
  *
  * <p>{@link owl.logic.propositional.sat.Solver} lists the available solvers - ranging from an
- * internal binary-decision-diagram based procedure to external SAT solvers invoked as a subprocess
- * - and offers {@link owl.logic.propositional.sat.Solver#model} for obtaining a single model of a
- * formula.
+ * internal DPLL procedure and an internal binary-decision-diagram based procedure to external SAT
+ * solvers invoked as a subprocess - and offers {@link
+ * owl.logic.propositional.sat.Solver#model} for obtaining a single model of a formula and {@link
+ * owl.logic.propositional.sat.Solver#maximalModels} for enumerating the maximal ones.
  */
 @EverythingIsNonnullByDefault
 package owl.logic.propositional.sat;

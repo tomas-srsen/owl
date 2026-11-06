@@ -43,9 +43,25 @@ import owl.logic.propositional.PropositionalFormula;
 /**
  * A multi-terminal binary decision diagram (MTBDD).
  *
- * <p>This class provides an implementation of ordered, but not necessarily reduced, MTBDDs.
+ * <p>This class provides an implementation of ordered, but not necessarily reduced, MTBDDs. A tree
+ * tests its variables in increasing order and stores, at each leaf, a set of values reached by
+ * exactly the valuations that satisfy the tests along the path to it; {@link #get(BitSet)} returns
+ * that set for a given valuation. Trees are immutable, and subtrees are freely shared between
+ * trees. Construct a tree with the {@code of} factories or over the guards of a map, and combine
+ * trees value-wise with {@link MtBddOperations}:
  *
- * @param <E> the elements stored at the leaves of the MTBDD.
+ * <pre>{@code
+ * Map<String, PropositionalFormula<Integer>> guards = new HashMap<>();
+ * guards.put("red", Variable.of(0));
+ * guards.put("blue", Negation.of(Variable.of(0)));
+ * MtBdd<String> tree = MtBdd.of(guards);
+ *
+ * BitSet valuation = new BitSet();  // variable 0 is false
+ * Set<String> labels = tree.get(valuation);  // [blue]
+ * }</pre>
+ *
+ * @param <E>
+ *     the elements stored at the leaves of the MTBDD
  */
 public abstract sealed class MtBdd<E> {
 
@@ -140,7 +156,8 @@ public abstract sealed class MtBdd<E> {
    *     the subtree to continue in if {@code variable} does not hold
    * @return a tree testing {@code variable} and branching into the two children
    * @throws IndexOutOfBoundsException
-   *     if {@code variable} is negative or not smaller than the variable of one of the children
+   *     if {@code variable} is negative or not smaller than the variable of a child that is
+   *     itself a node
    * @throws NullPointerException
    *     if one of the children is null
    */

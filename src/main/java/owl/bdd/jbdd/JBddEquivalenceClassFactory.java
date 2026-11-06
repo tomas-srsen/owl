@@ -223,14 +223,16 @@ final class JBddEquivalenceClassFactory
    * Returns a factory whose equivalence classes use the given encoding by default.
    *
    * <p>If the requested encoding equals the encoding of this factory, this factory is returned.
-   * Otherwise, a factory using {@link Encoding#AP_COMBINED} is returned, which shares the jbdd
-   * memory of this factory.
+   * Otherwise, the factory using {@link Encoding#AP_COMBINED} that was created alongside this
+   * factory over the same atomic propositions is returned; its classes are computed from the
+   * representatives of this factory and do not share the diagrams of this factory.
    *
    * @param encoding
    *     the encoding the returned factory should use by default
    * @return a factory using the given encoding
    * @throws IllegalArgumentException
-   *     if the requested encoding is coarser than the encoding of this factory
+   *     if this factory uses {@link Encoding#AP_COMBINED} and the given encoding is {@link
+   *     Encoding#AP_SEPARATE}
    */
   @Override
   public EquivalenceClassFactory withDefaultEncoding(Encoding encoding) {

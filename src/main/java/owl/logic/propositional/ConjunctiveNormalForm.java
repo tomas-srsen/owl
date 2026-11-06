@@ -69,8 +69,11 @@ public final class ConjunctiveNormalForm<V> {
   public final int tsetinVariablesUpperBound; // exclusive
 
   /**
-   * Construct an equisatisfiable CNF-representation of the given formula.
-   * @param formula the formula.
+   * Constructs the clause form of the given formula, rewriting it into negation normal form
+   * first.
+   *
+   * @param formula
+   *     the formula to encode
    */
   public ConjunctiveNormalForm(PropositionalFormula<V> formula) {
     var temporaryMapping = new VariableMappingBuilder<>(formula);

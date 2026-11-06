@@ -19,8 +19,9 @@
 
 /**
  * Contains the implementation of the binary-decision-diagram interfaces in {@link owl.bdd} on top
- * of the bundled jbdd library. The factories here manage the memory of the underlying imperative
- * library and must be closed once they are no longer needed.
+ * of the bundled jbdd library. The factories here reconcile the manual memory management of the
+ * underlying imperative library with the Java garbage collector, so that the wrapper objects of
+ * this package can be used like any other Java object.
  */
 @EverythingIsNonnullByDefault
 package owl.bdd.jbdd;
