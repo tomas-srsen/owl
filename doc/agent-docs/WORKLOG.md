@@ -27,13 +27,62 @@ Commit the claim/summary entries together with the work they describe.
 
 **Claim:** unit 17 (`owl.bdd` + `owl.bdd.jbdd` + `owl.logic.propositional` +
 `owl.logic.propositional.sat`, 18 files)
-**Status:** in progress
-**Commits:** (this entry)
+**Status:** done
+**Commits:** 5b70e7a8 Improve the javadoc of the BDD and propositional-logic classes (unit 17);
+8b7fbcf8 Report the unchecked factory combination of the varargs set operations
 
-Starting on the BDD and propositional-logic unit, phases 1–3 (all three apply — the unit
-is marked `*`). Plan: re-verify every documented claim against `jbdd` and the
-propositional classes, sweep terminology and tag style, then add readable prose and
-usage examples to `BddSet`/`BddSetFactory` and `PropositionalFormula`.
+All three phases done. Every documented claim of the unit was re-read against `jbdd`, the
+`MtBdd` implementation and the propositional records; four files needed no change (`Factories`,
+`JBddGcManagedFactory`, `JBddSupplier`, and `ConjunctiveNormalForm` beyond its constructor tag
+style). One code defect found and confirmed by probes, now I-24 in `ISSUES.md`: the varargs
+`union`/`intersection` overloads of `JBddSet` and `JBddSetFactory` skip the `getNode` factory
+check that the binary operations perform, so sets of different factories are silently combined
+with a BDD their node numbers do not belong to (`AssertionError` with assertions, a corrupted set
+with `StackOverflowError` in `toString` and non-terminating `support()` without — probed with two
+factories from `FactorySupplier.defaultSupplier()`); the four implementations now say so in their
+javadoc, and the interface docs keep the `IllegalArgumentException` their default methods honor.
+
+The worst doc bugs: `BddSetFactory`'s class doc claimed its variables are "the propositional
+variables of an `EquivalenceClassFactory`" — in the actual consumers (`MonitorBuilder`,
+`RabinizerBuilder`, …) they are the indices of the atomic propositions, and the class doc now
+says so. The `owl.bdd` package-info said the backend is "selected through `Factories`" (it is
+`FactorySupplier#defaultSupplier()`), and the `owl.bdd.jbdd` package-info demanded that the
+factories "be closed once they are no longer needed" — no `close` exists anywhere in the package.
+`JBddEquivalenceClassFactory.withDefaultEncoding` claimed the returned re-encoding factory
+"shares the jbdd memory of this factory" although it constructs a fresh `Bdd`; both it and the
+interface version replaced the misleading "requested encoding is coarser" with the concrete
+`AP_COMBINED`-to-`AP_SEPARATE` rejection, matching the terminology of `EquivalenceClass.encode`.
+The `Encoding` constants said temporal operators are encoded "separate from their negation" only
+in one of the two encodings — the constructor gives every temporal operator one variable in
+*both* encodings, and the constants now state the real difference (one shared variable per
+literal versus one per polarity). `BddSet`'s three `iterator` docs used the invalid `{@param}`
+tag and promised an exception for a support "smaller than the largest element of support()" — the
+probed behaviour is `IndexOutOfBoundsException` for a negative `int` support and
+`IllegalArgumentException` for a set depending on a variable outside the given support, and the
+docs now say that; `element()`'s bit-set-subset-of-support claim was verified to hold
+(`of(0).union(of(5))` yields `{5}`). `PropositionalFormula` no longer promises a "new expression"
+from `nnf()`, its `map` doc no longer derives simplification from variables mapping to the same
+result (only `Biconditional`/`Negation` collapse equal operands), and the class doc dropped the
+leftover GraalVM `TODO` in favour of prose about the manual `equals`/`hashCode`.
+`MtBdd.of(int, MtBdd, MtBdd)` restricts its `IndexOutOfBoundsException` to node children (leaves
+carry no variable), and `MtBddOperations.cartesianProductWithNull` no longer deduces "no list is
+ever stored twice" from the arity (equal lists collapse because the leaves store sets). Phase 3
+added real class docs and probe-compiled *and executed* usage examples to `PropositionalFormula`
+(`(a ∨ (b ∧ ¬c))` evaluates true on `{a}`, false on `{c}`), `Solver` (`DPLL.model` of `a ∨ b`
+yields `[a, b]` via the pure-literal rule; `DEFAULT_MAXIMAL_MODELS.maximalModels(a ∧ ¬b, {a,b})`
+yields `[[a]]`), `BddSetFactory` (`contains`/`intersection` on `of(0).union(of(1))`),
+`EquivalenceClassFactory` (`of(LtlParser.parse("p U q", …).formula())`) and `MtBdd` (`of(Map)`
+with two guards, `get` of the empty valuation yields the negated guard's label). The full gate
+including both `Xdoclint:reference` and `Xdoclint:all,-missing` plus `reflow.py --dry`,
+`emptytags.py`, `blockcheck.py`, `spellown.py` and the terminology greps is green;
+`htmlgap.py --members` reports the same 68 empty rows as before (all I-3 implicit constructors)
+and `pagemissing.py` nothing. The only over-100 lines the `awk` flags in the unit's files are two
+pre-existing *code* lines (`MtBdd.java`'s recursive `of` call and the `nodeComparator` field of
+`JBddEquivalenceClassFactory`, both over 100 columns at HEAD already, untouchable per R3) plus
+the known `ISSUES.md` line 216. No STYLE.md amendment was needed.
+
+Units 18 (`owl.cinterface`), 19 (`owl.command`), and 20 (`owl.game`) are left; after those, the
+closing sweep of `PLAN.md` §"When all units are done" applies.
 
 ## 2026-11-06 — Claude (glm-5.3) — unit 16
 
