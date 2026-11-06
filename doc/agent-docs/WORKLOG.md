@@ -23,6 +23,18 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
+## 2026-11-06 — Claude (glm-5.3) — unit 17
+
+**Claim:** unit 17 (`owl.bdd` + `owl.bdd.jbdd` + `owl.logic.propositional` +
+`owl.logic.propositional.sat`, 18 files)
+**Status:** in progress
+**Commits:** (this entry)
+
+Starting on the BDD and propositional-logic unit, phases 1–3 (all three apply — the unit
+is marked `*`). Plan: re-verify every documented claim against `jbdd` and the
+propositional classes, sweep terminology and tag style, then add readable prose and
+usage examples to `BddSet`/`BddSetFactory` and `PropositionalFormula`.
+
 ## 2026-11-06 — Claude (glm-5.3) — unit 16
 
 **Claim:** unit 16 (`owl.collections`, 13 files)
