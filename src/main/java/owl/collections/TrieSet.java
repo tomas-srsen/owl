@@ -24,31 +24,37 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * A set of lists, organized as a trie so that membership and lookup by prefix are cheap.
+ * A set of lists, organized as a trie so that membership and prefix queries are cheap.
  *
- * <p>Keys are {@code List<E>} and share storage along common prefixes. {@link
- * #containsKeyWithPrefix(java.util.List)} decides whether any key starts with a prefix without
- * enumerating the keys below it, which is what makes the structure useful for symbolic reachability
- * checks.
+ * <p>The stored lists share their nodes along common prefixes. {@link
+ * #containsKeyWithPrefix(java.util.List)} decides whether any stored list starts with a given
+ * prefix without enumerating the stored lists.
  */
 public interface TrieSet<E> extends Set<List<E>> {
 
   /**
-   * Returns true if some element of this set starts with the given prefix.
+   * Tests whether some stored list starts with the given prefix.
+   *
+   * @param prefix
+   *     the sequence of elements to look for
+   * @return true if some stored list has {@code prefix} as a prefix
    */
   boolean containsKeyWithPrefix(List<?> prefix);
 
   /**
-   * Returns the sub-trie of this set for each possible first element of a key.
+   * Returns the immediate subtries of this set, indexed by the first element of their lists.
+   *
+   * @return a map from the first element to the corresponding subtrie
    */
   Map<E, ? extends TrieSet<E>> subTries();
 
   /**
-   * Retrieves the trieSet associated with the given prefix. Any changes to the subtrie are
-   * reflected in the trie set and vice-versa.
+   * Returns the subtrie that collects the stored lists starting with the given prefix. Any change
+   * to the subtrie is reflected in this set and vice versa.
    *
-   * @param prefix the prefix of the key.
-   * @return the corresponding trie set.
+   * @param prefix
+   *     the prefix of the lists collected by the returned subtrie
+   * @return the subtrie rooted at {@code prefix}
    */
   TrieSet<E> subTrie(List<? extends E> prefix);
 }

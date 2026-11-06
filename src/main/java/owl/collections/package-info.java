@@ -25,8 +25,12 @@
  * consecutive integers, {@link owl.collections.Pair} and {@link owl.collections.Either} provide
  * simple product and sum types, and {@link owl.collections.ImmutableBitSet} is a hashable,
  * immutable alternative to {@link java.util.BitSet}. The prefix trees {@link
- * owl.collections.HashTrieMap} and {@link owl.collections.HashTrieSet} map lists of keys to values
- * and are used to share states between automata during a construction.
+ * owl.collections.HashTrieMap} and {@link owl.collections.HashTrieSet} store their keys, lists of
+ * elements, node by node, which makes prefix queries cheap; the nbadet determinization uses them
+ * to look up already-constructed states by their encoding word. {@link
+ * owl.collections.UpwardClosedSet} is an immutable set of bit sets closed under taking supersets,
+ * and {@link owl.collections.BitSet2} and {@link owl.collections.Collections3} hold static
+ * utilities for bit sets and collections.
  */
 @EverythingIsNonnullByDefault
 package owl.collections;

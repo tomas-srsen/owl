@@ -58,16 +58,25 @@ public abstract class Either<A, B> {
 
   /**
    * Returns the left value.
+   *
+   * @throws UnsupportedOperationException
+   *     if this either holds a right value
    */
   public abstract A left();
 
   /**
    * Returns the right value.
+   *
+   * @throws UnsupportedOperationException
+   *     if this either holds a left value
    */
   public abstract B right();
 
   /**
    * Creates an {@code Either} holding the given value on the left.
+   *
+   * @throws NullPointerException
+   *     if {@code value} is null
    */
   public static <A, B> Either<A, B> left(A value) {
     return AutoOneOf_Either.left(value);
@@ -75,6 +84,9 @@ public abstract class Either<A, B> {
 
   /**
    * Creates an {@code Either} holding the given value on the right.
+   *
+   * @throws NullPointerException
+   *     if {@code value} is null
    */
   public static <A, B> Either<A, B> right(B value) {
     return AutoOneOf_Either.right(value);
@@ -87,6 +99,7 @@ public abstract class Either<A, B> {
    *     the function to apply if this either holds a left value
    * @param right
    *     the function to apply if this either holds a right value
+   * @return the result of the function matching the side carrying the value
    */
   public final <C> C map(Function<? super A, ? extends C> left,
     Function<? super B, ? extends C> right) {

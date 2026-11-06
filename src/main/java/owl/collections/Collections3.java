@@ -45,9 +45,9 @@ import owl.bdd.BddSet;
 /**
  * Static utilities for collections: persistent {@code add} operations, views, and predicates.
  *
- * <p>The {@code add} methods leave the argument untouched and return an unmodifiable collection
- * containing the extra element, which keeps chained construction of small, immutable collections
- * allocation-cheap.
+ * <p>The {@code add} methods leave the argument untouched and return a collection that contains
+ * the extra element in addition to the argument's elements, so that small immutable collections
+ * can be built up in chains without copying.
  */
 @SuppressWarnings("PMD.ClassNamingConventions")
 public final class Collections3 {
@@ -57,8 +57,10 @@ public final class Collections3 {
    * Returns an unmodifiable list containing the elements of {@code list} followed by {@code
    * element}.
    *
+   * <p>The given list is wrapped rather than copied, so the returned list reads through to it.
+   *
    * @param list
-   *     the collection to copy, not modified
+   *     the list to extend, not modified
    * @param element
    *     the element to append
    */
@@ -95,6 +97,9 @@ public final class Collections3 {
   /**
    * Returns an unmodifiable map containing the entries of {@code map} plus the given mapping; the
    * given map is not modified.
+   *
+   * @throws IllegalArgumentException
+   *     if {@code map} already associates a value with {@code key}
    */
   public static <K, V> Map<K, V> add(Map<K, V> map, K key, V value) {
     checkArgument(!map.containsKey(key), "duplicate key: %s", key);
@@ -143,8 +148,11 @@ public final class Collections3 {
   }
 
   /**
-   * Returns an unmodifiable set containing the elements of {@code set} plus the given element; the
-   * given set is not modified.
+   * Returns a set containing the elements of {@code set} plus the given element; the given set is
+   * not modified.
+   *
+   * <p>The result is unmodifiable — unless {@code set} already contains the element, in which case
+   * the argument itself is returned and keeps its modifiability.
    */
   public static <E> Set<E> add(Set<E> set, E element) {
     if (set.contains(element)) {
@@ -203,6 +211,12 @@ public final class Collections3 {
   /**
    * Applies {@code action} to the elements of both iterables taken pairwise.
    *
+   * @param iterable1
+   *     the first iterable
+   * @param iterable2
+   *     the second iterable
+   * @param action
+   *     the action applied to each pair of elements
    * @throws IllegalArgumentException
    *     if the two iterables have different length
    */
@@ -256,14 +270,17 @@ public final class Collections3 {
   }
 
   /**
-   * Computes a sub-list of elements which are maximal. The iteration order is preserved. Does not
-   * support null elements.
+   * Returns the maximal elements of the given collection, preserving the iteration order. Equal
+   * elements are reduced to a single occurrence, and {@code null} elements are dropped.
    *
-   * @param elements the elements
-   * @param isLessThan returns true is the first argument is less than the second argument. It is
-   *     only required that the order is transitive. The reflexive hull is added automatically.
-   * @param <E> the type
-   * @return a sublist only containing maximal elements.
+   * @param elements
+   *     the elements to filter
+   * @param isLessThan
+   *     a predicate deciding whether its first argument is less than its second one; only
+   *     transitivity is required, since equal elements are handled by this method
+   * @param <E>
+   *     the type of the elements
+   * @return the maximal elements, in iteration order
    */
   @SuppressWarnings("unchecked")
   public static <E> List<E> maximalElements(
@@ -310,13 +327,18 @@ public final class Collections3 {
   }
 
   /**
-   * Partition the elements using the given relation.
+   * Partitions the elements into groups using the given relation.
    *
-   * @param elements the collection containing the elements that are group into partitions.
-   * @param relation the relation used to construct the partition. It is only required this relation
-   *     is symmetric. The transitive and reflexive hull are computed automatically.
-   * @param <E> the element type.
-   * @return the partition.
+   * <p>Two elements end up in the same group if they are equal or related, directly or through a
+   * chain of related elements; the relation is only required to be symmetric.
+   *
+   * @param elements
+   *     the elements to partition
+   * @param relation
+   *     the symmetric relation that puts two elements into the same group
+   * @param <E>
+   *     the type of the elements
+   * @return the partition as a list of fresh, modifiable sets
    */
   public static <E> List<Set<E>> partition(
     Collection<? extends E> elements, BiPredicate<? super E, ? super E> relation) {
@@ -350,22 +372,23 @@ public final class Collections3 {
   }
 
   /**
-   * Creates a new {@link List} by applying the {@code transformer} on each element of {@code list}.
+   * Returns a list of the results of applying the given function to each element of {@code list},
+   * in order.
    *
-   * <p>The implementation does not access {@link Collection#isEmpty()} or
-   * {@link Collection#size()}), since computing these values on live views might be expensive
-   * and cause a full traversal.</p>
+   * <p>The implementation does not access {@link Collection#isEmpty()} or {@link
+   * Collection#size()}, since computing these values on live views might be expensive and cause a
+   * full traversal. The returned list is modifiable unless the input is empty or a singleton, in
+   * which case an immutable list is returned.
    *
    * @param list
-   *     the input list.
+   *     the input list
    * @param transformer
-   *     the translator function. It is not allowed to return {@code null}, since the used
-   *     data-structures might be null-hostile.
-   *
-   * @param <E1> the element type of the input
-   * @param <E2> the element type of the return value
-   *
-   * @return a new list containing all transformed objects
+   *     the function applied to each element; it must not return {@code null}
+   * @param <E1>
+   *     the element type of the input
+   * @param <E2>
+   *     the element type of the result
+   * @return a list containing the transformed elements
    */
   public static <E1, E2> List<E2> transformList(List<E1> list, Function<E1, E2> transformer) {
     List<E2> transformedList = new ArrayList<>();
@@ -383,8 +406,8 @@ public final class Collections3 {
   }
 
   /**
-   * Returns a map obtained by applying the given function to every key; collisions are resolved
-   * arbitrarily.
+   * Returns a map obtained by applying the given function to every key, uniting the values of all
+   * keys that become equal.
    */
   public static <K1, K2> Map<K2, BddSet> transformMap(Map<K1, BddSet> map,
     Function<K1, K2> transformer) {
@@ -430,22 +453,23 @@ public final class Collections3 {
   }
 
   /**
-   * Creates a new {@link Set} by applying the {@code transformer} on each element of {@code set}.
+   * Returns a set of the results of applying the given function to each element of {@code set}.
+   * Elements whose images coincide are collapsed.
    *
-   * <p>The implementation does not access {@link Collection#isEmpty()} or
-   * {@link Collection#size()}), since computing these values on live views might be expensive
-   * and cause a full traversal.</p>
+   * <p>The implementation does not access {@link Collection#isEmpty()} or {@link
+   * Collection#size()}, since computing these values on live views might be expensive and cause a
+   * full traversal. The returned set is modifiable unless the input is empty or a singleton, in
+   * which case an immutable set is returned.
    *
    * @param set
-   *     the input set.
+   *     the input set
    * @param transformer
-   *     the translator function. It is not allowed to return {@code null}, since the used
-   *     data-structures might be null-hostile.
-   *
-   * @param <E1> the element type of the input
-   * @param <E2> the element type of the return value
-   *
-   * @return a new set containing all transformed objects
+   *     the function applied to each element; it must not return {@code null}
+   * @param <E1>
+   *     the element type of the input
+   * @param <E2>
+   *     the element type of the result
+   * @return a set containing the transformed elements
    */
   public static <E1, E2> Set<E2> transformSet(Set<E1> set, Function<E1, E2> transformer) {
     // This function is usually called with either the empty set or a singleton. Thus the following

@@ -41,17 +41,25 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * This class implements an immutable vector of bits. Each component of the bit set has a
- * {@code boolean} value. The bits of a {@code ImmutableBitSet} are indexed by nonnegative integers.
- * This class further implements the {@code Set} and provide methods to access integer values
- * without boxing.
+ * An immutable bit set: a set of nonnegative integers whose elements are addressed as bit
+ * indices, each of which has a {@code boolean} value.
  *
- * <p>This is a simple implementation backed by either singleton values or a BitSet. Thus using
- * large indices increases the allocated memory, since the backing BitSet does not have sparse
- * representation. The {@code ImmutableBitSet} instances have the following characteristics:
+ * <p>This class implements {@link Set} and provides methods to access the integer elements
+ * without boxing. Sets are created by the static factories and combined without modifying their
+ * operands:
+ * <pre>{@code
+ * ImmutableBitSet letters = ImmutableBitSet.of(1, 3);
+ * ImmutableBitSet extended = letters.union(ImmutableBitSet.of(3, 7));  // {1, 3, 7}
+ * ImmutableBitSet common = letters.intersection(extended);              // {1, 3}
+ * }</pre>
+ *
+ * <p>This is a simple implementation backed by either singleton values or a {@link BitSet}. Thus
+ * using large indices increases the allocated memory, since the backing {@code BitSet} has no
+ * sparse representation. The {@code ImmutableBitSet} instances have the following
+ * characteristics:
  *
  * <ul>
- * <li>They are <a href="Collection.html#unmodifiable"><i>unmodifiable</i></a>. Elements cannot
+ * <li>They are <i>unmodifiable</i>. Elements cannot
  * be added or removed. Calling any mutator method on the Set
  * will always cause {@code UnsupportedOperationException} to be thrown.
  * <li>They disallow {@code null} elements. Attempts to create them with
@@ -64,6 +72,11 @@ import java.util.stream.Stream;
  * identity-sensitive operations on these instances (reference equality ({@code ==}),
  * identity hash code, and synchronization) are unreliable and should be avoided.
  * </ul>
+ *
+ * <p>The {@linkplain Comparable natural ordering} is a total order intended for sorting: the
+ * empty set and the singletons, ordered by their element, come before all larger sets, and larger
+ * sets are compared by size and then lexicographically by their elements. The ordering is not
+ * consistent with {@code equals}.
  */
 // TODO: implement SortedSet, NavigableSet
 // TODO: add ImmutableBitSet.Builder
@@ -101,11 +114,15 @@ public sealed abstract class ImmutableBitSet
   /**
    * Returns the set containing the given elements.
    *
+   * <p>At least two elements are required: for fewer, use {@link #of()} or {@link #of(int)}.
+   *
    * @param elements
    *     the elements of the returned set
    * @return an immutable bit set containing exactly the given elements
    * @throws IllegalArgumentException
-   *     if two of the given elements are equal
+   *     if fewer than two elements are given or two of them are equal
+   * @throws IndexOutOfBoundsException
+   *     if an element is negative
    */
   public static ImmutableBitSet of(int... elements) {
     BitSet builder = new BitSet();
@@ -233,6 +250,10 @@ public sealed abstract class ImmutableBitSet
 
   /**
    * Returns the least element in this set strictly greater than the given element.
+   *
+   * <p>Note that an argument of {@link Integer#MAX_VALUE} is mishandled on sets with more than
+   * one element: the internal successor computation overflows, and the least element is returned
+   * instead of an empty optional.
    *
    * @param e
    *     the value to match

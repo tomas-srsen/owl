@@ -54,11 +54,12 @@ public interface TrieMap<K, V> extends Map<List<K>, V> {
   Map<K, ? extends TrieMap<K, V>> subTries();
 
   /**
-   * Retrieves the trieMap associated with the given prefix. Any changes to the subtrie are
-   * reflected in the trieMap and vice-versa.
+   * Returns the subtrie that collects the keys starting with the given prefix. Any change to the
+   * subtrie is reflected in this map and vice versa.
    *
-   * @param prefix the prefix of the key.
-   * @return the corresponding trie map.
+   * @param prefix
+   *     the prefix of the keys collected by the returned subtrie
+   * @return the subtrie rooted at {@code prefix}
    */
   TrieMap<K, V> subTrie(List<? extends K> prefix);
 }

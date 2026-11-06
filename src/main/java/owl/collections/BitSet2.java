@@ -37,9 +37,9 @@ import java.util.stream.Stream;
  * Static helpers for {@link java.util.BitSet}, which the library uses as its mutable set of small
  * integers.
  *
- * <p>{@code java.util.BitSet} does not implement {@link java.util.Set}; the {@code asSet} methods
- * provide a view when a collection is required, and {@code copyOf}/{@code of} bridge to and from
- * the immutable {@link ImmutableBitSet}.
+ * <p>{@code java.util.BitSet} does not implement {@link java.util.Set}; {@link #asSet(BitSet)}
+ * provides a view when a collection is required, and the {@code copyOf}/{@code of} methods bridge
+ * to and from the immutable {@link ImmutableBitSet}.
  */
 public final class BitSet2 {
 
@@ -63,6 +63,9 @@ public final class BitSet2 {
 
   /**
    * Returns a bit set containing the two given indices.
+   *
+   * @throws IllegalArgumentException
+   *     if the two indices are equal
    */
   public static BitSet of(int e0, int e1) {
     if (e0 == e1) {
@@ -77,6 +80,9 @@ public final class BitSet2 {
 
   /**
    * Returns a bit set containing the given indices.
+   *
+   * @throws IllegalArgumentException
+   *     if two of the given indices are equal
    */
   public static BitSet of(int... elements) {
     BitSet bitSet = new BitSet(elements.length);
@@ -123,11 +129,14 @@ public final class BitSet2 {
   }
 
   /**
-   * Converts a set into a bitset.
+   * Returns a bit set holding the indices that the given function assigns to the elements of the
+   * given collection.
    *
-   * @param set set to be converted
-   * @param mapping mapping from elements to indices
-   * @return corresponding BitSet
+   * @param set
+   *     the collection of elements to convert
+   * @param mapping
+   *     the function assigning an index to each element
+   * @return a bit set containing the index of every element of {@code set}
    */
   public static <S> BitSet copyOf(Collection<? extends S> set, ToIntFunction<? super S> mapping) {
     BitSet bitSet = new BitSet(set.size());
@@ -140,15 +149,19 @@ public final class BitSet2 {
   }
 
   /**
-   * Creates a view of the {@param bitSet} as a {@link Set}. All changes of the underlying Bitset
-   * are reflected in the view and vice-versa.
+   * Returns a view of the given bit set as a {@link SortedSet} of integers. All changes of the
+   * underlying bit set are reflected in the view and vice versa.
    *
-   * <p>This method acts as bridge between bitset-based and collection-based APIs, in combination
-   * with {@link BitSet2#copyOf(Collection)}, similar to
-   * {@link java.util.Arrays#asList(Object[])}
+   * <p>This method acts as bridge between bit-set-based and collection-based APIs, in combination
+   * with {@link BitSet2#copyOf(Collection)}, similar to {@link java.util.Arrays#asList}.
    *
-   * @param bitSet the bitset for which the view is created.
-   * @return a view.
+   * <p>The view iterates in ascending order. The {@link SortedSet} operations {@code subSet},
+   * {@code headSet}, and {@code tailSet} are not supported and throw an {@link
+   * UnsupportedOperationException}.
+   *
+   * @param bitSet
+   *     the bit set for which the view is created
+   * @return a sorted-set view of {@code bitSet}
    */
   // TODO: add asUnmodifiableSet() to give an unmodifiable view of the BitSet.
   public static SortedSet<Integer> asSet(BitSet bitSet) {
@@ -156,18 +169,37 @@ public final class BitSet2 {
   }
 
   /**
-   * Converts a BitSet into a set.
-   * @param bs bitset to be decoded
-   * @param stateMap mapping from bits to elements
-   * @return resulting set
+   * Returns a fresh set of the elements that the given function assigns to the indices of the
+   * given bit set.
+   *
+   * <p>Unlike the single-argument {@link #asSet(BitSet)}, the result is not a view: it is
+   * unconnected to the bit set.
+   *
+   * @param bs
+   *     the bit set whose set indices are converted
+   * @param stateMap
+   *     the function assigning an element to each set index
+   * @return a set containing the image of every index set in {@code bs}
    */
   public static <S> Set<? extends S> asSet(BitSet bs, IntFunction<? extends S> stateMap) {
     return bs.stream().mapToObj(stateMap).collect(Collectors.toSet());
   }
 
   /**
-   * Converts a BitSet into an Int.
-   * @param bs bitset to be encoded (should be small enough to fit into int)
+   * Returns the integer that encodes the given bit set: the returned value has bit {@code i} set
+   * if and only if {@code bs} contains the index {@code i}.
+   *
+   * <p>The empty bit set is encoded as {@code 0}. {@link #fromInt(int)} is the inverse of this
+   * method.
+   *
+   * @param bs
+   *     the bit set to encode
+   * @return the integer whose bits are the elements of {@code bs}
+   * @throws IllegalArgumentException
+   *     if {@code bs} has a set bit at index 64 or above
+   * @throws ArithmeticException
+   *     if the two's-complement value of the bits does not fit into an {@code int}, i.e., some
+   *     but not all of the bits 31 to 63 are set
    */
   public static int toInt(BitSet bs) {
     if (bs.isEmpty()) {
@@ -184,8 +216,15 @@ public final class BitSet2 {
   }
 
   /**
-   * Converts an int into a BitSet.
-   * @param i int to be decoded into bitset
+   * Returns the bit set that encodes the given integer: the returned set contains the index
+   * {@code j} if and only if bit {@code j} of the integer's two's-complement representation (as
+   * a 64-bit value) is set.
+   *
+   * <p>For a negative integer, the sign extension sets the indices 32 to 63.
+   *
+   * @param i
+   *     the integer to decode
+   * @return the bit set whose elements are the set bits of {@code i}
    */
   public static BitSet fromInt(int i) {
     return BitSet.valueOf(new long[] {i});
@@ -368,10 +407,15 @@ public final class BitSet2 {
   }
 
   /**
-   * Returns an iterator over all BitSets with length at most i.
+   * Returns an iterable over all bit sets whose elements are drawn from the indices below {@code
+   * i}, i.e., over every subset of the indices from {@code 0} to {@code i - 1}.
    *
-   * @param i the maximal length.
-   * @return each next()-call constructs a fresh BitSet.
+   * <p>Every yielded bit set is freshly constructed. Creating the iterator of the returned
+   * iterable throws an {@link IndexOutOfBoundsException} if {@code i} is negative.
+   *
+   * @param i
+   *     the number of indices to draw from, i.e., the maximal length of the yielded bit sets
+   * @return an iterable yielding every subset of the indices below {@code i}
    */
   public static Iterable<BitSet> powerSet(int i) {
     if (i < PowerBitSetSimpleIterator.MAX_LENGTH) {
@@ -382,9 +426,15 @@ public final class BitSet2 {
   }
 
   /**
-   * Returns all subsets of the given bit set.
+   * Returns an iterable over all subsets of the given bit set, i.e., over every bit set whose
+   * elements are drawn from the elements of {@code basis}.
    *
-   * @return each {@code next()}-call constructs a fresh BitSet.
+   * <p>Every yielded bit set is freshly constructed. The bit sets need not be contiguous: for a
+   * basis containing the indices 3 and 7, the iterable yields the four subsets of that index set.
+   *
+   * @param basis
+   *     the set of indices the subsets are drawn from
+   * @return an iterable yielding every subset of {@code basis}
    */
   public static Iterable<BitSet> powerSet(BitSet basis) {
     int length = basis.length();

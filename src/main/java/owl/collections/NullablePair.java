@@ -36,13 +36,13 @@ import javax.annotation.Nullable;
 public abstract class NullablePair<A, B> {
 
   /**
-   * Returns the first component, possibly null.
+   * Returns the first component, possibly {@code null}.
    */
   @Nullable
   public abstract A fst();
 
   /**
-   * Returns the second component, possibly null.
+   * Returns the second component, possibly {@code null}.
    */
   @Nullable
   public abstract B snd();

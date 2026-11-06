@@ -59,7 +59,8 @@ public class HashTrieSet<E> extends AbstractSet<List<E>> implements TrieSet<E> {
    * @param collection
    *     the sequences to store
    * @throws NullPointerException
-   *     if {@code collection} or one of its elements is null
+   *     if {@code collection}, one of its sequences, or an element of one of the sequences is
+   *     null
    */
   public HashTrieSet(Collection<? extends List<E>> collection) {
     this();

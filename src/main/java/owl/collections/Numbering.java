@@ -59,6 +59,7 @@ public class Numbering<E> {
    *
    * @param element
    *     the element to number
+   * @return the index of the element, in the order in which elements were first seen
    */
   public int lookup(E element) {
     Integer number = mapping.get(element);
@@ -77,6 +78,8 @@ public class Numbering<E> {
    *
    * @throws IllegalArgumentException
    *     if no element has been assigned the given index
+   * @throws IndexOutOfBoundsException
+   *     if the given index is negative
    */
   public E lookup(int index) {
     if (reverseMapping.size() <= index) {
@@ -87,7 +90,8 @@ public class Numbering<E> {
   }
 
   /**
-   * Returns an unmodifiable view of the element-to-index mapping built so far.
+   * Returns an unmodifiable view of the element-to-index mapping. Lookups performed after this
+   * call are reflected in the view.
    */
   public Map<E, Integer> asMap() {
     return Collections.unmodifiableMap(mapping);

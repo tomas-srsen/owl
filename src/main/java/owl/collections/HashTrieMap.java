@@ -145,7 +145,7 @@ public class HashTrieMap<K,V> extends AbstractMap<List<K>, V> implements TrieMap
    *     the sequence to look up
    * @return true if a value is associated with {@code key}
    * @throws NullPointerException
-   *     if {@code key} is null
+   *     if {@code key} or one of its elements is null
    */
   @Override
   public boolean containsKey(Object key) {
@@ -188,7 +188,7 @@ public class HashTrieMap<K,V> extends AbstractMap<List<K>, V> implements TrieMap
    *     the sequence to look up
    * @return the value associated with {@code key}, or {@code null}
    * @throws NullPointerException
-   *     if {@code key} is null
+   *     if {@code key} or one of its elements is null
    */
   @Override
   @Nullable
@@ -225,7 +225,7 @@ public class HashTrieMap<K,V> extends AbstractMap<List<K>, V> implements TrieMap
    *     the sequence to remove the value of
    * @return the value previously associated with {@code key}, or {@code null}
    * @throws NullPointerException
-   *     if {@code key} is null
+   *     if {@code key} or one of its elements is null
    */
   @Nullable
   @Override

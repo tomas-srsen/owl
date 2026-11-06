@@ -28,9 +28,8 @@ import java.util.function.Function;
 /**
  * An immutable pair of two non-null objects.
  *
- * <p>Pairs are value-based and provide {@code equals}, {@code hashCode}, and a lexicographic {@code
- * compareTo} when the components are comparable. Use {@link NullablePair} if a component may be
- * absent.
+ * <p>Two pairs are equal exactly if their components are equal, and the hash code is computed
+ * from both components. Use {@link NullablePair} if a component may be absent.
  */
 @AutoValue
 public abstract class Pair<A, B> {
@@ -47,6 +46,9 @@ public abstract class Pair<A, B> {
 
   /**
    * Returns a pair of the two non-null components.
+   *
+   * @throws NullPointerException
+   *     if {@code fst} or {@code snd} is null
    */
   public static <A, B> Pair<A, B> of(A fst, B snd) {
     Objects.requireNonNull(fst);
@@ -56,6 +58,9 @@ public abstract class Pair<A, B> {
 
   /**
    * Returns the Cartesian product of the two sets as pairs.
+   *
+   * @return a fresh, modifiable set containing every combination of an element of {@code fstSet}
+   *     and one of {@code sndSet}
    */
   public static <A, B> Set<Pair<A, B>> allPairs(Set<? extends A> fstSet, Set<? extends B> sndSet) {
     Set<Pair<A, B>> pairs = new HashSet<>();
