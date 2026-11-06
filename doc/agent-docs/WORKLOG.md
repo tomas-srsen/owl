@@ -23,6 +23,15 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
+## 2026-11-06 — Claude (glm-5.3) — unit 16
+
+**Claim:** unit 16 (`owl.collections`, 13 files)
+**Status:** in progress
+
+Starting accuracy/consistency/readability improvement of unit 16, phases 1–3.
+
+---
+
 ## 2026-11-05 — Claude (glm-5.3) — unit 15
 
 **Claim:** unit 15 (`owl.translations.ltl2dpa` + `ltl2ldba` + `ltl2dra` + `ltl2nba`, 22 files)
