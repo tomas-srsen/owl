@@ -405,3 +405,42 @@ on 64-AP formulas
 - **Suggested fix (for the owner, not for agents):** replace the disjunction with
   `!(accepting.isTrue() || accepting.isFalse())` (dually for `rejecting`) so the check fires with
   its message.
+
+## I-22: `ImmutableBitSet.higher(Integer.MAX_VALUE)` returns the first element instead of an empty
+optional
+
+- **Found:** 2026-11-06, by Claude (glm-5.3), while documenting `owl.collections.ImmutableBitSet`
+- **Status:** confirmed (throwaway probe, 2026-11-06)
+- **File:** `src/main/java/owl/collections/ImmutableBitSet.java`
+- **What:** the `Large` implementation computes the successor of `e` as
+  `elements.nextSetBit(Math.max(0, e + 1))`. For `e == Integer.MAX_VALUE` the increment overflows
+  to `Integer.MIN_VALUE`, the `Math.max(0, ...)` resets the search to index 0, and the method
+  returns the least element of the set although no element is strictly greater than
+  `Integer.MAX_VALUE`. The `Small` implementation compares `e >= element` and is correct. The
+  dual method `lower` is safe: `Math.min(-1, e - 1)` clamps to `-1` even when `e - 1` overflows.
+- **Evidence:** probe `ImmutableBitSet.of(0, 1).higher(Integer.MAX_VALUE)` printed
+  `OptionalInt[0]` (expected `OptionalInt.empty`); `higher(-5)` and `higher(1)` behaved
+  correctly, as did `ImmutableBitSet.of(3).higher(Integer.MAX_VALUE)` and
+  `lower(Integer.MIN_VALUE)`.
+- **Suggested fix (for the owner, not for agents):** special-case `e == Integer.MAX_VALUE` (or
+  search from `elements.nextSetBit(0)` only when `e + 1 > 0`). The javadoc of `higher` now states
+  the behaviour as it is.
+
+## I-23: `Collections3.add(Set, E)` returns the argument itself when it already contains the
+element
+
+- **Found:** 2026-11-06, by Claude (glm-5.3), while documenting `owl.collections.Collections3`
+- **Status:** confirmed (throwaway probe, 2026-11-06)
+- **File:** `src/main/java/owl/collections/Collections3.java`
+- **What:** the method documents an unmodifiable result, but the fast path
+  `if (set.contains(element)) { return set; }` hands back the argument itself, which keeps its
+  modifiability — a caller relying on the documented contract can hand the "unmodifiable" set to
+  code that then mutates the caller's original set through it. The same shortcut in the list and
+  map overloads does not exist (they always wrap or reject the duplicate key).
+- **Evidence:** probe with a modifiable `HashSet` containing 1:
+  `Collections3.add(mutable, 1)` returned the same instance (`==` true), and `add(2)` on the
+  result succeeded, changing the original set.
+- **Suggested fix (for the owner, not for agents):** either return an unmodifiable view of the
+  argument in this case (`Collections.unmodifiableSet(set)`), or document the returned set as
+  "unmodifiable unless the element was already contained". The javadoc now states the behaviour
+  as it is.
