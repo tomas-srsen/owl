@@ -542,3 +542,46 @@ element
 - **Suggested fix (for the owner, not for agents):** treat a missing newline as end-of-string
   (use `begin.length()` when `indexOf('\n')` returns `-1`) or let the malformed input reach
   `HoaReader` and its `ParseException`. The javadoc now documents the exception as it is.
+
+## I-28: `aut-inspect --format` promises a `%M` escape the command does not implement
+
+- **Found:** 2026-11-07, by Claude (glm-5.3), while documenting
+  `owl.command.MiscCommands.AutInspectionCommand`
+- **Status:** confirmed (throwaway probe, 2026-11-07)
+- **File:** `src/main/java/owl/command/MiscCommands.java` (`AutInspectionCommand`)
+- **What:** the help text of the mandatory `--format` option lists `%M, %m   Name of the
+  automaton`, but the `PATTERNS` map of the command has no entry for `%M` — the run loop
+  substitutes only the eight escapes the map holds, so a `%M` in the format string reaches the
+  output verbatim. (The automaton's name would have to come from the HOA header; `Automaton`
+  carries no name.)
+- **Evidence:** probe running the command through picocli with `--run-in-non-native-mode`: the
+  format `x=%M y=%S` over a one-state automaton printed `x=%M y=1`. The javadoc now lists only
+  the implemented escapes.
+- **Suggested fix (for the owner, not for agents):** either drop the `%M`/`%m` line from the
+  option description or implement the pattern.
+
+## I-29: `aut-inspect` consumes one automaton per *escape* of the format string, not per line
+
+- **Found:** 2026-11-07, by Claude (glm-5.3), while documenting
+  `owl.command.MiscCommands.AutInspectionCommand`
+- **Status:** confirmed (throwaway probe, 2026-11-07)
+- **File:** `src/main/java/owl/command/MiscCommands.java` (`AutInspectionCommand.run`, line 1696)
+- **What:** the output loop guards on `automatonIterator.hasNext()` but advances the iterator
+  with `automatonIterator.next()` *inside* the pattern loop — once for every distinct escape of
+  the format string that matches, not once per line. Consequences: (a) a format string with k
+  distinct escapes builds one output line from k consecutive automata (in the unspecified order
+  of the `Map.of` patterns), so the values on a line stem from different automata; (b) one line
+  fewer is printed per extra escape, silently dropping automata; (c) when the input is
+  exhausted mid-line, the next `next()` throws a bare `NoSuchElementException`; and (d) a format
+  string without any implemented escape never consumes an automaton, so `hasNext()` stays true
+  and the command loops forever printing the same line.
+- **Evidence:** probe running the command through picocli with `--run-in-non-native-mode`:
+  format `states=%S accsets=%A` over two automata (1 state/1 set, 2 states/2 sets) printed the
+  single line `states=2 accsets=1` — the second automaton's state count next to the first's
+  acceptance sets; format `%S det=%D%n` over one automaton threw
+  `java.util.NoSuchElementException` at `MiscCommands.java:1696`; format `%M` (no implemented
+  escape) printed `%M` indefinitely until killed.
+- **Suggested fix (for the owner, not for agents):** read the automaton once per iteration of
+  the outer loop (`var automaton = automatonIterator.next();` before the pattern loop) and
+  apply every pattern to that one automaton. The javadoc now states the per-escape consumption
+  as it is.
