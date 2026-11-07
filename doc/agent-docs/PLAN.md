@@ -80,7 +80,7 @@ one unit at a time.
 | 16 | `owl.collections` (13) | 1–3 `*` | done 8e3cdb58, e4a3ced2 |
 | 17 | `owl.bdd` + `owl.bdd.jbdd` + `owl.logic.propositional` + `owl.logic.propositional.sat` (18) | 1–3 `*` | done 5b70e7a8, 8b7fbcf8 |
 | 18 | `owl.cinterface` (12) | 1–2 | done ae6f96fa, ac98cb3e |
-| 19 | `owl.command` (10) | 1–3 `*` | todo |
+| 19 | `owl.command` (10) | 1–3 `*` | done 1e47165d, 9d5e7425 |
 | 20 | `owl.game` + `owl.game.algorithms` + `owl.game.output` (16) | 1–2 | todo |
 
 `owl.thirdparty` is out of scope (excluded from the generated site, R9).

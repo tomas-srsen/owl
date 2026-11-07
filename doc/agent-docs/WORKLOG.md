@@ -26,6 +26,78 @@ Commit the claim/summary entries together with the work they describe.
 ## 2026-11-07 — Claude (glm-5.3) — unit 19
 
 **Claim:** unit 19 (`owl.command`, 10 files)
+**Status:** done
+**Commits:** 9d5e7425 Report the two aut-inspect defects found while documenting unit 19;
+1e47165d Improve the javadoc of the command-line interface (unit 19)
+
+All three phases done. Every documented claim of the unit was re-read against the
+implementation; the option names were verified against the `@Command`/`@Option` strings and the
+`Bibliography` citekeys they are concatenated from, and the `-t` defaults and translation
+catalogue against `LtlTranslationRepository`. Two of the 10 files (`AbstractOwlCommand`,
+`AbstractOwlSubcommand`) needed no change. Two code defects are new in `ISSUES.md`, both
+probe-confirmed with a throwaway picocli run of the package-private command (kept outside the
+repository per the TOOLING recipe; the probe class lives in package `owl.command` and needs the
+graal-sdk jar on its classpath for `ImageInfo`). I-28: the `--format` help of `aut-inspect`
+promises a `%M` escape the `PATTERNS` map does not implement — printed verbatim. I-29 (the
+interesting one): the output loop of `aut-inspect` calls `automatonIterator.next()` once per
+*distinct escape that matches*, not once per line — a format combining k escapes builds one line
+from k consecutive automata (probe: `states=%S accsets=%A` over two automata printed the single
+line `states=2 accsets=1`, the second automaton's state count next to the first's acceptance
+sets), drops one output line per extra escape, throws a bare `NoSuchElementException` when the
+input runs dry mid-line, and — with no implemented escape in the format — never consumes an
+automaton and loops forever.
+
+The worst doc bugs: the `ltl2dpa` doc named the two construction-specific flags
+`--MS17-skip-complement` and `--21-lookahead` — the options are concatenated from
+`Bibliography.TACAS_17_1_CITEKEY` ("EKRS17") and `UNDER_SUBMISSION_21_CITEKEY` ("SLM21"), so the
+real names are `--EKRS17-skip-complement` and `--SLM21-lookahead`, and the lookahead is the
+budget-of-states contract of `NormalformDPAConstruction` (the unit-11/15 correction), not "the
+exploration of successor states performed for the alternating cycle decomposition". The
+`ltl2dela` doc claimed the subcommand is "the construction that the removed delag subcommand
+provided" although its `-t` default is the `SLM21` normal-form construction; `MS17` is only one
+of the choices. The `rltl2ltl` gloss in the `LtlConversionCommands` container doc promised "the
+set of LTL formulas" — the command prints the single formula of the truth value selected by
+`-t`. The `delag` doc said the subcommand "reports" the move although `run()` prints nothing and
+succeeds; only the description in the usage help points on. The package-info credited
+`AbstractOwlSubcommand` with reading input files, running constructions in parallel, and choosing
+the output format — those duties live in the mixins and the per-command base classes — and
+`{@link}`ed the package-private containers, which have no page on the rendered site (verified
+against `build/docs/javadoc/owl/command/`; now `{@code}`, matching `OwlCommand`'s precedent).
+Smaller fixes: `gfg-minimisation` was consistently misspelled "gfg-minimization" in two docs
+(the command name is code and British-spelled), `ngba2ldba` now says plain-Büchi inputs are
+accepted too, `Nba2DpaCommand.toString` lists nine switches (not eight), `FormulaReader` skips
+blank (not only empty) lines, the reflection feature's `@throws` names the two failures that can
+actually occur (the `NoSuchMethodException` catch is dead — nothing in the `try` throws it), the
+`dpa2pg` doc gained the completion, max-even recast, and the `IllegalArgumentException`s of its
+two `checkArgument`s, and `ltl2delta2`'s `--strict`/`--verify` glosses were sharpened to the
+checked fragment conditions. Phase 3 added the invocation example to `OwlCommand` (shell form,
+grounded in the usage strings of `aut2parity` — the class's only Java API is `main`, which exits
+the JVM, so a Java example would mislead).
+
+The full gate including both `Xdoclint:reference` and `Xdoclint:all,-missing` plus
+`reflow.py --dry`, `emptytags.py`, `blockcheck.py` and the terminology greps is green;
+`htmlgap.py --members` reports the same 68 empty rows as before (all I-3 implicit constructors)
+and `pagemissing.py` nothing. The only over-100 lines the `awk` flags in the unit's files are
+pre-existing *code* lines (the `import static` of `LtlTranslationCommands` and its long
+CLI-description strings, the license texts of `MiscCommands`) plus the known `ISSUES.md` line
+216. One deliberate linter exception: `spellown.py` reports 2 fixable lines — both are the
+literal command name `gfg-minimisation` inside `{@code}`, which must stay as the code spells it
+(the doc's previous wrong "gfg-minimization" passed the linter precisely because it was
+US-spelled); do not run `spellown.py --fix` over this unit. Prose keeps "normalisation" (the term
+of the `Normalisation` class, unit-14 precedent). No STYLE.md amendment was needed.
+
+Note for the owner (not filed in `ISSUES.md` because no behaviour is wrong): the javadoc of the
+private `AbstractAutomaton2AutomatonCommand.conversion()` sits between the modifiers and the
+return type of the declaration, so javadoc never attaches it; moving it would be a
+code-formatting edit (R3) and was left as is. Unit 20 (`owl.game` + `algorithms` + `output`,
+phases 1–2) is left; after it, the closing sweep of `PLAN.md` §"When all units are done"
+applies.
+
+---
+
+## 2026-11-07 — Claude (glm-5.3) — unit 19
+
+**Claim:** unit 19 (`owl.command`, 10 files)
 **Status:** in progress
 
 Starting accuracy/consistency improvement of unit 19, phases 1–3.
