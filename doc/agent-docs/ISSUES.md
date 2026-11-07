@@ -473,3 +473,72 @@ element
   ...)`, `JBddSetFactory.union(BddSet...)` and `JBddSetFactory.intersection(BddSet...)`. The
   interface javadoc keeps promising the `IllegalArgumentException`; the defect is reported here
   instead of documented per R4.
+
+## I-25: The DNF distinctness re-check of the feature extraction reads the CNF map
+
+- **Found:** 2026-11-06, by Claude (glm-5.3), while documenting `owl.cinterface.StateFeatures`
+- **Status:** confirmed (throwaway probe, 2026-11-06)
+- **File:** `src/main/java/owl/cinterface/StateFeatures.java` (line 347,
+  `extractFeaturesFromEquivalenceClass(Set)`)
+- **What:** when the literal-free DNF profiles do not distinguish the classes, the method
+  recomputes them with the propositional literals included — but then assigns
+  `unambiguousDnf = Collections3.hasDistinctValues(featuresMapCnf)`, the CNF map, instead of the
+  freshly computed `featuresMapDnf` (a copy-paste of the CNF block above, which correctly reads
+  `featuresMapCnf`). The flag therefore never reflects the DNF retry. Consequence: whenever the
+  CNF profiles distinguish the classes but the DNF profiles do not (even with literals), both
+  flags read true, the selection falls through to the index comparison, and the smaller-indexed
+  — ambiguous — DNF map is returned: two distinct equivalence classes receive the same feature,
+  although the CNF encoding would have distinguished them.
+- **Evidence:** probe (outside the repository) with the classes of `F a & G (F a | b)` and
+  `G (F a | b)` from one `FactorySupplier.defaultSupplier().getEquivalenceClass(...)`: the
+  classes are distinct; their CNFs `[[F a], [G (F a | b)]]` and `[[G (F a | b)]]` differ, while
+  their DNF terms `[F a, G (F a | b)]` and `[G (F a | b)]` collapse onto the same profile once
+  `Collections3.maximalElements` subsumes `F a` into `G (F a | b)` (which contains it as a
+  subformula). `StateFeatures.extractFeaturesFromEquivalenceClass(Set.of(c1, c2))` returned the
+  identical feature `temporalOperatorsProfile=[0]` for both classes instead of the
+  distinguishing CNF profile.
+- **Suggested fix (for the owner, not for agents):** in the DNF retry,
+  `unambiguousDnf = Collections3.hasDistinctValues(featuresMapDnf);`. The javadoc of
+  `TemporalOperatorsProfileNormalForm` no longer asserts the (intended) selection rule, since
+  the actual behaviour is this defect.
+
+## I-26: `UnmanagedMemory.realloc*Pointer(ptr, 0)` returns a non-null pointer outside a native image
+
+- **Found:** 2026-11-06, by Claude (glm-5.3), while documenting `owl.cinterface.UnmanagedMemory`
+- **Status:** confirmed (throwaway probe on a plain JVM, 2026-11-06)
+- **File:** `src/main/java/owl/cinterface/UnmanagedMemory.java`
+  (`reallocCIntPointer` and `reallocCDoublePointer`)
+- **What:** inside a native image, both methods honor their contract "If {@code size} is 0, the
+  method returns the null pointer" — the shared `realloc` helper frees the array and returns
+  `nullPointer()`. The emulated branch outside a native image instead only shrinks the buffer's
+  limit to zero and returns the same pointer, which `isNonNull()`. Callers therefore see a
+  non-null `elements` pointer next to a size of zero (reachable, e.g., from
+  `CIntVectorBuilder.moveTo` of a nothing-added buffer over a non-zero initial capacity, and
+  from `CDoubleVectorBuilder.moveTo` for an empty edge group).
+- **Evidence:** probe on a plain JVM: `mallocCIntPointer(5).isNull()` is `false`,
+  `mallocCIntPointer(0).isNull()` is `true`, but `reallocCIntPointer(ptr, 0).isNull()` and
+  `reallocCDoublePointer(ptr, 0).isNull()` are both `false`.
+- **Suggested fix (for the owner, not for agents):** make the emulated branch of both methods
+  return `nullPointer()` (dropping the buffer) when the new size is zero, matching the image
+  branch. The javadoc now describes the divergent behaviour as it is.
+
+## I-27: `CAutomaton.parse` dies on a `StringIndexOutOfBoundsException` for input ending inside an
+`AP:` line
+
+- **Found:** 2026-11-06, by Claude (glm-5.3), while documenting `owl.cinterface.CAutomaton`
+- **Status:** open (confirmed by reading; no runtime probe possible on a plain JVM — see
+  Evidence)
+- **File:** `src/main/java/owl/cinterface/CAutomaton.java` (`parse`)
+- **What:** the manual pre-scan of the `controllable-AP: ` and `AP: ` headers cuts the header
+  value out of the string with `begin.substring(0, begin.indexOf('\n'))`. When the header line
+  is the last line of the input and carries no trailing newline, `indexOf` returns `-1` and
+  `substring(0, -1)` throws a `StringIndexOutOfBoundsException` — none of the exceptions the
+  method documents, and before the string ever reaches the HOA parser. Any truncated HOA
+  input that happens to end right after (or within) the `AP:` list hits this.
+- **Evidence:** reading — `String.substring(0, -1)` deterministically throws. An end-to-end
+  probe was impossible: the entry point decodes its argument through
+  `CTypeConversion.toJavaString`, whose GraalVM support class dies on a plain JVM with
+  `java.lang.Error: The class ImageSingletons can only be used when building native images`.
+- **Suggested fix (for the owner, not for agents):** treat a missing newline as end-of-string
+  (use `begin.length()` when `indexOf('\n')` returns `-1`) or let the malformed input reach
+  `HoaReader` and its `ParseException`. The javadoc now documents the exception as it is.
