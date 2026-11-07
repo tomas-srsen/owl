@@ -23,6 +23,83 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
+## 2026-11-07 — Claude (glm-5.3) — unit 18
+
+**Claim:** unit 18 (`owl.cinterface`, 12 files)
+**Status:** done
+**Commits:** ae6f96fa Report the three defects found while documenting unit 18;
+ac98cb3e Improve the javadoc of the C interface classes (unit 18)
+
+Phases 1 and 2 done (the unit carries no phase-3 asterisk). Every documented claim of the unit
+was re-read against the implementation and cross-checked against `src/main/c/include/owl_types.h`,
+`HoaReader`, `LtlTranslationRepository` (the `fromCValue` null-return contracts), and — for the
+`toCString`-based entry points — the vendored GraalVM 22.1.0 SDK, whose `CTypeConversionSupportImpl`
+source I fetched from the graalvm/graal tag `vm-22.1.0`: it copies `min(length, bufferSize)` content
+bytes, writes **no** terminating zero, and returns that count, so the "including the terminating
+zero" `@return`s of `printObjectHandle`, `owlVersion`, and `automaton_atomic_propositions_label`
+were wrong in both directions and now state the real contract. Four of the 12 files
+(`CIntVector`, `CDoubleVector`, `CIntVectorBuilder`, `CDoubleVectorBuilder`) needed no change; the
+`CDoubleVectorBuilder` growth warning was re-verified by probe on a plain JVM (`IndexOutOfBounds`
+in `EmulatedCDoublePointer.write` after one growth).
+
+Three code defects are new in `ISSUES.md`. I-25 (probe-confirmed): the DNF retry of
+`StateFeatures.extractFeaturesFromEquivalenceClass` assigns
+`unambiguousDnf = hasDistinctValues(featuresMapCnf)` — the CNF map — so with the classes of
+`F a & G (F a | b)` and `G (F a | b)` both distinct classes receive the identical feature
+`temporalOperatorsProfile=[0]` although their CNFs differ; the enum doc no longer asserts the
+(intended) selection rule the defect breaks. I-26 (probe-confirmed): outside a native image
+`reallocCIntPointer`/`reallocCDoublePointer` return a non-null pointer for size 0, contradicting
+the null-pointer contract the image path honors; both docs describe the divergence as it is.
+I-27 (confirmed by reading, no probe possible — `CTypeConversion` dies on a plain JVM with
+`ImageSingletons` errors): `CAutomaton.parse` cuts the `AP:`/`controllable-AP:` header value with
+`substring(0, indexOf('\n'))` and hits `StringIndexOutOfBoundsException` for input ending within
+that line; the doc now lists the exception as it is.
+
+The worst doc bugs: `CInterface`'s `SEPARATOR`/`FEATURE_SEPARATOR` docs claimed "the value the C
+header declares as `OWL_SEPARATOR`" — no C header declares either constant (not `owl_types.h`, and
+the fields carry no `@CConstant`); the docs now say no header declares them. The `of`-family
+referenced "the family `automaton_of` to `automaton_of5`" although `automaton_of` takes no
+lookahead (now `of0`..`of5`), its `of1`..`of5` docs had the `@return` glued onto the last
+`@param` line, and all seven lacked `@param thread`. `edgeTree` said the groups of an edge
+buffer are "separated by `owlEdgeDelimiter`" — the delimiter separates the edges *within* a group,
+each group being ended by the group delimiter — and dropped the caller-initialization assumption
+behind "reports a size of zero and a null pointer" for an untouched score vector.
+`extractFeatures` described "the formula of the underlying deterministic limit-equivalent
+automaton" (it is the state formula of the normal-form construction) and threw its
+`ClassCastException` for the missing Zielonka-tree lookup, not "not in the Zielonka normal form".
+`UnmanagedMemory` carried the class-level "this class wraps around GraalVM infrastructure"
+paragraph inside four method docs (now folded into the class doc), `mallocCIntPointer`/
+`mallocCDoublePointer` had no tags at all and "an double array", and the package-info handed out
+object handles "through UnmanagedMemory" (handles come from `ObjectHandles`; the class allocates
+buffers, and `CIntVectors` even bypasses it for the GraalVM `malloc`). `CLabelledFormula.simplify`
+now states the push-next/restricted-NNF preprocessing its result underwent (the returned formula
+is rewritten, not merely simplified) and that status writes past the formula's propositions are
+`UNUSED`; the `AtomicPropositionStatus` summary described occurrence polarities instead of the
+reported fates. The "Spot-style notation" claims were verified against `doc/FORMATS.md` and kept.
+Terminology: "Serialises" and the one "behaviour" I touched aligned to US spelling (the
+`@CEntryPoint` documentation strings and the `serialise` identifiers are code, R3). The struct
+member docs of `ZielonkaNormalFormState` lost the "DELW" typo, backticked field names, and
+"non-continuous".
+
+The full gate including both `Xdoclint:reference` and `Xdoclint:all,-missing` plus
+`reflow.py --dry`, `emptytags.py`, `blockcheck.py`, `spellown.py` and the terminology greps is
+green; `htmlgap.py --members` reports the same 68 empty rows as before (all I-3 implicit
+constructors, `CInterface.CDirectives` among them) and `pagemissing.py` nothing. The only
+over-100 lines the `awk` flags are the known `ISSUES.md` line 216 plus pre-existing *code* lines
+(the long imports of `CAutomaton`/`StateFeatures` and the `CALL_DESTROY`/`simplify` documentation
+strings). No STYLE.md amendment was needed.
+
+Note for the owner (not filed in `ISSUES.md` because no behaviour is wrong): `StateFeatures` is
+dead public API — `extract` and `extractFeaturesFromEquivalenceClass` have no callers in
+`src/main` (the live feature extraction of `CAutomaton` uses `EquivalenceClassEncoder`), so the
+public `Feature` class and the `TemporalOperatorsProfileNormalForm` enum exist only for the
+uncalled machinery; worth knowing before the site is pruned, and I-25 sits in that dead path.
+
+Units 19 (`owl.command`, phases 1–3) and 20 (`owl.game` + `algorithms` + `output`, phases 1–2)
+are left; after those, the closing sweep of `PLAN.md` §"When all units are done" applies.
+
+---
+
 ## 2026-11-06 — Claude (glm-5.3) — unit 18
 
 **Claim:** unit 18 (`owl.cinterface`, 12 files)
