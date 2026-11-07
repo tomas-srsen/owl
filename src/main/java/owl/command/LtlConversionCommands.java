@@ -44,8 +44,8 @@ import owl.translations.mastertheorem.Normalisation.NormalisationMethod;
  *
  * <p>{@code ltl-utilities} applies one of the simplifiers of {@link
  * owl.ltl.rewriter.SimplifierRepository}, {@code ltl2delta2} computes the Δ₂-normal-form, and
- * {@code rltl2ltl} turns a robust LTL formula into the set of LTL formulas characterizing one of
- * its truth values.
+ * {@code rltl2ltl} turns a robust LTL formula into the LTL formula characterizing the truth value
+ * selected by {@code -t}.
  */
 @SuppressWarnings("PMD.ImmutableField")
 final class LtlConversionCommands {
@@ -95,9 +95,11 @@ final class LtlConversionCommands {
 
   /**
    * The {@code ltl2delta2} subcommand, which rewrites a formula into the Δ₂ normal form. The
-   * option {@code --method} selects the normalisation procedure, {@code --strict} requires the
-   * normal form to restrict the temporal operators themselves, and the hidden flag {@code --verify}
-   * checks the result.
+   * option {@code --method} selects the normalisation procedure, and the formula simplifier is
+   * applied before the normalisation unless {@code --skip-formula-simplifier} is given. The flag
+   * {@code --strict} additionally requires that every temporal operator of the result itself lies
+   * in Σ₂ or GF(Σ₁), respectively Π₂ or FG(Π₁), and the hidden flag {@code --verify} checks the
+   * result and aborts the subcommand if the check fails.
    */
   @Command(
     name = "ltl2delta2",

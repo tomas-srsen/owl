@@ -20,12 +20,14 @@
 /**
  * Contains the command-line interface of owl, built with the bundled picocli library.
  *
- * <p>{@link owl.command.OwlCommand} is the entry point and registers the subcommands: {@link
- * owl.command.LtlTranslationCommands} translates a formula into an automaton, {@link
- * owl.command.AutomatonConversionCommands} transforms and analyses a given automaton, {@link
- * owl.command.LtlConversionCommands} rewrites and prints a formula, and {@link
- * owl.command.MiscCommands} provides the remaining utilities. Every subcommand derives from {@link
- * owl.command.AbstractOwlSubcommand}, which handles reading the input files, running several
- * constructions in parallel, and choosing the output format.
+ * <p>{@link owl.command.OwlCommand} is the entry point and registers the subcommands: the
+ * package-private container {@code LtlTranslationCommands} translates a formula into an
+ * automaton, {@link owl.command.AutomatonConversionCommands} transforms and analyzes a given
+ * automaton, and the package-private containers {@code LtlConversionCommands} and {@code
+ * MiscCommands} rewrite and print formulas and provide the remaining utilities. Every subcommand
+ * derives from the package-private {@code AbstractOwlSubcommand}, which refuses to run outside a
+ * native image and otherwise delegates to the subcommand; the shared input, output, simplifier,
+ * verification, and diagnostics options live in the option groups of the package-private {@code
+ * Mixins}.
  */
 package owl.command;

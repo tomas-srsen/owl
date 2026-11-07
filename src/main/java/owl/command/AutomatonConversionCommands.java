@@ -66,7 +66,7 @@ import owl.translations.nbadet.NbaLangInclusions;
  * acceptance simplifier unless {@code --skip-acceptance-simplifier} is given, reports diagnostics,
  * and writes the converted automata: {@code aut2parity} turns any acceptance condition into a
  * parity condition, {@code nba2dpa} determinizes a non-deterministic Büchi automaton, {@code
- * ngba2ldba} builds a limit-deterministic Büchi automaton, {@code gfg-minimization} computes the
+ * ngba2ldba} builds a limit-deterministic Büchi automaton, {@code gfg-minimisation} computes the
  * minimal good-for-games Co-Büchi automaton, {@code nbasim} quotients an automaton by a simulation
  * relation, and {@code aut-utilities} exposes the remaining simple transformations.
  */
@@ -197,7 +197,7 @@ public class AutomatonConversionCommands {
   }
 
   /**
-   * The {@code gfg-minimization} subcommand, which computes the minimal equivalent transition-based
+   * The {@code gfg-minimisation} subcommand, which computes the minimal equivalent transition-based
    * good-for-games Co-Büchi automaton for a deterministic Co-Büchi automaton.
    */
   @Command(
@@ -314,7 +314,7 @@ public class AutomatonConversionCommands {
   }
 
   /**
-   * The {@code ngba2ldba} subcommand, which converts a non-deterministic generalized Büchi
+   * The {@code ngba2ldba} subcommand, which converts a non-deterministic (generalized) Büchi
    * automaton into a limit-deterministic Büchi automaton.
    */
   @Command(
@@ -786,7 +786,7 @@ public class AutomatonConversionCommands {
     /**
      * Returns a description naming the configuration of this command.
      *
-     * @return the merge method, the verbosity, the inclusion algorithms, and the eight switches
+     * @return the merge method, the verbosity, the inclusion algorithms, and the nine switches
      */
     @Override
     public String toString() {

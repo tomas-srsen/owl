@@ -1614,10 +1614,17 @@ final class MiscCommands {
   }
 
   /**
-   * The hidden {@code aut-inspect} subcommand, which prints one line per input automaton by
-   * substituting the escapes {@code %A}, {@code %C}, {@code %D}, {@code %G}, {@code %S}, {@code
-   * %H}, {@code %M}, and {@code %X} of a reduced version of the spot format string given by the
-   * mandatory option {@code -f}.
+   * The hidden {@code aut-inspect} subcommand, which prints the format string given by the
+   * mandatory option {@code -f} with the escapes of a reduced version of the spot syntax
+   * substituted: {@code %A} the number of acceptance sets, {@code %C} the number of SCCs, {@code
+   * %D} whether the automaton is deterministic, {@code %G} the acceptance condition in HOA
+   * syntax, {@code %H} the automaton in HOA format on a single line, {@code %S} the number of
+   * states, {@code %X} the number of atomic propositions, and {@code %n} a newline; the letter
+   * escapes match in either case.
+   *
+   * <p>Every distinct escape of the format string consumes one automaton of the input, so a line
+   * combining several escapes reports the values of consecutive automata, and a format string
+   * without any of the escapes above never advances the input and repeats its line indefinitely.
    */
   @Command(
     name = "aut-inspect",
@@ -1707,8 +1714,9 @@ final class MiscCommands {
   }
 
   /**
-   * The {@code delag} subcommand, which only reports that the construction has moved to {@code owl
-   * ltl2dela -t=MS17} and succeeds without doing anything.
+   * The {@code delag} subcommand, which keeps the old command name working: it succeeds without
+   * output, and only its description in the usage help points to {@code owl ltl2dela -t=MS17},
+   * where the construction of the removed {@code delag} subcommand is available.
    */
   @Command(
     name = "delag",
@@ -1729,8 +1737,12 @@ final class MiscCommands {
   /**
    * The hidden {@code dpa2pg} subcommand, which converts a deterministic parity automaton into a
    * parity game by splitting the transitions and writes the game in the PG-solver format. The
-   * atomic propositions controlled by the environment are selected by one of {@code -e}, {@code
-   * -s}, {@code --environment-prefix}, or {@code --system-prefix}.
+   * input automaton is completed and its condition is recast to a max-even parity condition
+   * first; an automaton with more than one initial state, or one that is not deterministic, is
+   * rejected with an {@link IllegalArgumentException}.
+   *
+   * <p>The atomic propositions controlled by the environment are selected by exactly one of
+   * {@code -e}, {@code -s}, {@code --environment-prefix}, or {@code --system-prefix}.
    */
   @Command(
     name = "dpa2pg",

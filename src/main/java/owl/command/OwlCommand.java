@@ -41,11 +41,18 @@ import owl.thirdparty.picocli.CommandLine.Model.CommandSpec;
 /**
  * The entry point of the owl command-line interface, registered under the command name {@code owl}.
  *
- * <p>The class carries no functionality of its own beyond the usage help and the version option; it
- * only registers the subcommands of {@link AutomatonConversionCommands} and of the package-private
- * containers {@code LtlTranslationCommands}, {@code LtlConversionCommands} and
- * {@code MiscCommands}, and delegates to them. Invoking {@code owl} without a subcommand is
- * reported as missing.
+ * <p>The class carries no functionality of its own beyond the usage help, the version option, and
+ * recording the invocation for the output header; it only registers the subcommands of {@link
+ * AutomatonConversionCommands} and of the package-private containers {@code
+ * LtlTranslationCommands}, {@code LtlConversionCommands} and {@code MiscCommands}, and delegates
+ * to them. Invoking {@code owl} without a subcommand is reported as missing.
+ *
+ * <p>Translate a formula to a deterministic parity automaton, and pipe the output of one
+ * subcommand into another:
+ * <pre>{@code
+ * owl ltl2dpa -f 'F (a & G b)'
+ * owl ltl2dela -f 'F (a & G b) & G F c' | owl aut2parity
+ * }</pre>
  */
 @Command(name = "owl",
          description =
@@ -135,7 +142,8 @@ public final class OwlCommand extends AbstractOwlCommand {
   /**
    * Returns the arguments the executable was started with.
    *
-   * @return the arguments of the root command, as passed to the JVM
+   * @return the arguments of the root command, without the null entries dropped by the
+   *     constructor
    */
   @Override
   protected List<String> rawArgs() {

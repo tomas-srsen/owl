@@ -241,7 +241,7 @@ final class Mixins {
   /**
    * The input of one or more LTL formulas, taken either from the repeated {@code -f} option or
    * line-by-line from the files given by {@code -i}. The two options cannot be combined, and the
-   * standard input is used if neither is given. Empty lines are skipped.
+   * standard input is used if neither is given. Blank lines are skipped.
    */
   static final class FormulaReader {
 

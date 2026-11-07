@@ -30,9 +30,10 @@ import owl.util.OwlVersion;
  * A native-image {@code Feature} that registers the command-line interface for reflection at image
  * build time.
  *
- * <p>It registers the root command, every declared subcommand, their nested classes, and the mixins
- * of {@code Mixins}, and it excludes the field backing {@code --run-in-non-native-mode} so that the
- * flag does not appear in the help of the native executable.
+ * <p>It registers the root command, every declared subcommand with the nested classes and
+ * superclasses reached from it, the picocli auto-help mixin, the version provider {@link
+ * OwlVersion}, and the option groups of {@code Mixins}, and it excludes the field backing {@code
+ * --run-in-non-native-mode} so that the flag does not appear in the help of the native executable.
  */
 public class OwlCommandRuntimeReflectionRegistrationFeature implements Feature {
 
@@ -40,8 +41,8 @@ public class OwlCommandRuntimeReflectionRegistrationFeature implements Feature {
    * Registers the root command, its subcommands and its mixins for reflection.
    *
    * @throws IllegalStateException
-   *     if a class the interface is built from is missing, or if the field hiding {@code
-   *     --run-in-non-native-mode} was renamed
+   *     if the picocli auto-help mixin cannot be located, or if the field backing {@code
+   *     --run-in-non-native-mode} no longer carries the expected name
    */
   @Override
   public void beforeAnalysis(BeforeAnalysisAccess access) {

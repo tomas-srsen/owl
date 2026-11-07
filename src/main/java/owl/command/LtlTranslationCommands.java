@@ -57,7 +57,8 @@ import owl.translations.LtlTranslationRepository.LtlToNbaTranslation;
  * The subcommands that translate an LTL formula into an automaton.
  *
  * <p>Every subcommand derives from a common base class that reads the formulas from the command
- * line or from files, selects the construction given by {@code -t}, and writes the resulting
+ * line, from files, or from the standard input, selects the construction given by {@code -t}, and
+ * writes the resulting
  * automaton in the HOA format. By default the formula simplifier, the acceptance simplifier, and
  * the portfolio of constructions for syntactic LTL fragments are enabled and can be bypassed by
  * {@code --skip-formula-simplifier}, {@code --skip-acceptance-simplifier}, and {@code
@@ -287,10 +288,12 @@ final class LtlTranslationCommands {
    * The {@code ltl2dpa} subcommand, which translates a formula into a deterministic parity
    * automaton.
    *
-   * <p>Besides the default {@code SLM21} construction it offers the {@code --MS17-skip-complement}
-   * flag, which bypasses the parallel computation of a DPA for the negation of the formula, and the
-   * {@code --21-lookahead} option, which bounds the exploration of successor states performed for
-   * the alternating cycle decomposition.
+   * <p>Besides the default {@code SLM21} construction it offers the {@code
+   * --EKRS17-skip-complement} flag, which bypasses the parallel computation of a DPA for the
+   * negation of the formula, and the {@code --SLM21-lookahead} option, which bounds the budget of
+   * states the {@code SLM21} translation may spend on the component searches its acceptance
+   * transformation triggers while computing the successors of one state — {@code 0} restricts the
+   * construction to its approximations and a negative value, the default, removes the bound.
    */
   @Command(
       name = "ltl2dpa",
@@ -451,7 +454,9 @@ final class LtlTranslationCommands {
 
   /**
    * The {@code ltl2dela} subcommand, which translates a formula into a deterministic Emerson-Lei
-   * automaton, i.e., the construction that the removed {@code delag} subcommand provided.
+   * automaton. Among the constructions of {@code -t} it offers the {@code MS17} translation, which
+   * is the construction the removed {@code delag} subcommand provided, alongside the default
+   * normal-form construction {@code SLM21}.
    */
   @Command(
       name = "ltl2dela",
