@@ -23,6 +23,15 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
+## 2026-11-07 — Claude (glm-5.3) — unit 19
+
+**Claim:** unit 19 (`owl.command`, 10 files)
+**Status:** in progress
+
+Starting accuracy/consistency improvement of unit 19, phases 1–3.
+
+---
+
 ## 2026-11-07 — Claude (glm-5.3) — unit 18
 
 **Claim:** unit 18 (`owl.cinterface`, 12 files)
