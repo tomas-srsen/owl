@@ -168,7 +168,8 @@ public final class CLabelledFormula {
   }
 
   /**
-   * Whether an atomic proposition occurs positively, negatively, or not at all in the formula.
+   * How a simplification disposed of an atomic proposition: decided to a constant, still occurring
+   * in the result, or not mentioned by the formula.
    */
   @CEnum("owl_atomic_proposition_status")
   public enum AtomicPropositionStatus {
@@ -228,10 +229,17 @@ public final class CLabelledFormula {
    * both polarities are kept, and the procedure repeats until the formula stops changing, at most
    * ten times.
    *
+   * <p>Before the first iteration, the next-operators of the formula are pushed through the Boolean
+   * operators and every maximal temporal subformula is put into negation normal form, while the
+   * propositional skeleton is kept; the handle returned wraps the rewritten and simplified formula
+   * over the same atomic propositions.
+   *
    * <p>What became of every proposition is reported by index: {@link AtomicPropositionStatus#USED}
    * if it still occurs, {@link AtomicPropositionStatus#CONSTANT_TRUE} or {@link
    * AtomicPropositionStatus#CONSTANT_FALSE} if it was decided to that value, and {@link
-   * AtomicPropositionStatus#UNUSED} if the formula does not mention it.
+   * AtomicPropositionStatus#UNUSED} if the formula does not mention it. Statuses are written for
+   * the first {@code cAtomicPropositionsStatusesLength} indices; an index past the atomic
+   * propositions of the formula is written as {@link AtomicPropositionStatus#UNUSED}.
    *
    * @param thread
    *     the isolate thread of the calling C code

@@ -43,8 +43,9 @@ import owl.ltl.Formula;
 import owl.ltl.Literal;
 
 /**
- * Assigns stable ids to the equivalence classes of a formula and computes the feature profile of
- * each class, so that states can be represented by numbers on the C side.
+ * Registers the breakpoint states of the Zielonka normal-form construction and computes, for
+ * each of them, the feature profiles of its all and rejecting equivalence classes plus a number
+ * disambiguating the states that share both profiles.
  */
 final class EquivalenceClassEncoder {
 

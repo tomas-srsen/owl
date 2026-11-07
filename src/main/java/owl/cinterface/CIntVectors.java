@@ -34,7 +34,7 @@ public final class CIntVectors {
   private CIntVectors() {}
 
   /**
-   * Allocates an {@link CIntVector} in unmanaged memory and copies {@code array} into it. The
+   * Allocates a {@link CIntVector} in unmanaged memory and copies {@code array} into it. The
    * caller owns the element buffer and the vector.
    */
   public static CIntVector copyOf(ImmutableIntArray array) {
@@ -54,7 +54,7 @@ public final class CIntVectors {
   }
 
   /**
-   * Allocates an {@link CIntVector} holding the set bits of {@code immutableBitSet} in ascending
+   * Allocates a {@link CIntVector} holding the set bits of {@code immutableBitSet} in ascending
    * order. The caller owns the element buffer and the vector.
    */
   public static CIntVector copyOf(ImmutableBitSet immutableBitSet) {

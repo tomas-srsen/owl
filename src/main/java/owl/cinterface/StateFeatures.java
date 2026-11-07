@@ -61,8 +61,9 @@ import owl.translations.ltl2dpa.AsymmetricRankingState;
 import owl.translations.ltl2ldba.AsymmetricProductState;
 
 /**
- * Collects the features of an LTL formula that distinguish its states — subformulas and
- * temporal-operator profiles — and encodes them as integers for consumers of the C interface.
+ * Extracts, for a set of states of one of the supported automaton constructions, the features that
+ * distinguish them — round-robin counters, permutations of a global ranking, and the
+ * temporal-operator profiles of the tracked equivalence classes — and encodes them as integers.
  */
 public final class StateFeatures {
 
@@ -449,8 +450,9 @@ public final class StateFeatures {
   /**
    * Selects which normal form of an equivalence class the temporal-operator profiles are read from.
    *
-   * <p>Both encodings are computed for the classes of an automaton and the one yielding the smaller
-   * profile indices is kept, unless only one of them distinguishes all classes.
+   * <p>Both encodings are computed for the classes of a set, first without the propositional
+   * literals and, if two classes then agree on their profiles, again with them; the feature
+   * extraction then selects one of the encodings.
    */
   public enum TemporalOperatorsProfileNormalForm {
     /**
@@ -458,7 +460,7 @@ public final class StateFeatures {
      */
     CNF,
     /**
-     * Read the profiles from the clauses of the disjunctive normal form.
+     * Read the profiles from the terms of the disjunctive normal form.
      */
     DNF
   }
@@ -498,8 +500,8 @@ public final class StateFeatures {
        */
       ROUND_ROBIN_COUNTER,
       /**
-       * The profiles of a state, as the indices of the sets of temporal operators occurring in the
-       * clauses of its language. Created by {@link
+       * The temporal-operator profile of a state, as the indices of the sets of temporal operators
+       * occurring in a normal form of the equivalence class the state tracks. Created by {@link
        * Feature#temporalOperatorsProfile(java.util.SortedSet)}.
        */
       TEMPORAL_OPERATORS_PROFILE;

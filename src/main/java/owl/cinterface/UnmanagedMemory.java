@@ -36,19 +36,22 @@ import org.graalvm.word.SignedWord;
 
 /**
  * Allocation of memory outside the managed heap, so that buffers handed to C outlive the Java frame
- * that created them. When the code does not run inside a native image, the pointers returned here
- * are emulated on managed memory.
+ * that created them. The methods wrap the GraalVM infrastructure to fix quirky behavior and, when
+ * the code does not run inside a native image, emulate the pointers on managed memory.
  */
 public final class UnmanagedMemory {
 
   private UnmanagedMemory() {}
 
   /**
-   * Allocates an int array of {@code size} in the unmanaged memory. The content of the memory is
+   * Allocates an array of {@code size} ints in the unmanaged memory. The content of the memory is
    * undefined. If {@code size} is 0, the method returns the null pointer.
    *
-   * <p>This class wraps around GraalVM infrastructure in order to fix quirky behaviour and provide
-   * an emulation on other JVMs.
+   * @param size
+   *     the number of ints to allocate
+   * @return a pointer to the allocated array, or the null pointer if {@code size} is 0
+   * @throws IllegalArgumentException
+   *     if {@code size} is negative
    */
   public static CIntPointer mallocCIntPointer(long size) {
     long sizeInBytes = intToSizeInBytes(size);
@@ -65,11 +68,14 @@ public final class UnmanagedMemory {
   }
 
   /**
-   * Allocates an double array of {@code size} in the unmanaged memory. The content of the memory is
-   * undefined. If {@code size} is 0, the method returns the null pointer.
+   * Allocates an array of {@code size} doubles in the unmanaged memory. The content of the memory
+   * is undefined. If {@code size} is 0, the method returns the null pointer.
    *
-   * <p>This class wraps around GraalVM infrastructure in order to fix quirky behaviour and provide
-   * an emulation on other JVMs.
+   * @param size
+   *     the number of doubles to allocate
+   * @return a pointer to the allocated array, or the null pointer if {@code size} is 0
+   * @throws IllegalArgumentException
+   *     if {@code size} is negative
    */
   public static CDoublePointer mallocCDoublePointer(long size) {
     long sizeInBytes = doubleToSizeInBytes(size);
@@ -86,12 +92,22 @@ public final class UnmanagedMemory {
   }
 
   /**
-   * Changes the size of the provided int array in the unmanaged memory to {@code size}.
-   * If the new size is larger than the old size, the content of the additional memory is
-   * undefined. If {@code size} is 0, the method returns the null pointer.
+   * Changes the size of the provided int array in the unmanaged memory to {@code size}, allocating
+   * a new array for a null pointer. If the new size is larger than the old one, the content of the
+   * additional memory is undefined.
    *
-   * <p>This class wraps around GraalVM infrastructure in order to fix quirky behaviour and provide
-   * an emulation on other JVMs.
+   * <p>If {@code size} is 0, the method frees the array inside a native image and returns the null
+   * pointer; outside a native image it returns the same pointer, shrunk to a buffer of zero
+   * length.
+   *
+   * @param ptr
+   *     the pointer to resize, or a null pointer to allocate a new array
+   * @param size
+   *     the number of ints the array should hold
+   * @return a pointer to an array of {@code size} ints; for {@code size} 0 the null pointer inside
+   *     a native image, the same pointer outside
+   * @throws IllegalArgumentException
+   *     if {@code size} is negative
    */
   public static CIntPointer reallocCIntPointer(CIntPointer ptr, long size) {
     if (ptr.isNull()) {
@@ -123,10 +139,13 @@ public final class UnmanagedMemory {
   }
 
   /**
-   * Changes the size of a double array in the unmanaged memory.
+   * Changes the size of a double array in the unmanaged memory, allocating a new array for a null
+   * pointer.
    *
    * <p>If the new size is larger than the old one, the content of the additional memory is
-   * undefined. If {@code size} is 0, the method returns the null pointer.
+   * undefined. If {@code size} is 0, the method frees the array inside a native image and returns
+   * the null pointer; outside a native image it returns the same pointer, shrunk to a buffer of
+   * zero length.
    *
    * <p>Outside a native image, the emulation allocates a fresh buffer and copies the old content
    * into it, but leaves the copy positioned at its end. The absolute accesses of the returned
@@ -137,7 +156,8 @@ public final class UnmanagedMemory {
    *     the pointer to resize, or a null pointer to allocate a new array
    * @param size
    *     the number of doubles the array should hold
-   * @return a pointer to an array of {@code size} doubles, or a null pointer if {@code size} is 0
+   * @return a pointer to an array of {@code size} doubles; for {@code size} 0 the null pointer
+   *     inside a native image, the same pointer outside
    * @throws IllegalArgumentException
    *     if {@code size} is negative
    */
@@ -172,10 +192,8 @@ public final class UnmanagedMemory {
 
 
   /**
-   * Frees unmanaged memory that was previously allocated using methods of this class.
-   *
-   * <p>This class wraps around GraalVM infrastructure in order to fix quirky behaviour and provide
-   * an emulation on other JVMs.
+   * Frees unmanaged memory that was previously allocated using methods of this class. Passing a
+   * null pointer does nothing.
    */
   public static void free(PointerBase ptr) {
     if (ptr.isNonNull()) {

@@ -60,18 +60,18 @@ public final class CInterface {
       = "Decodes a 0 terminated C char* to a Java string using the platform's default charset.";
 
   /**
-   * The value the C header declares as {@code OWL_SEPARATOR}, which ended the features of one state
-   * in a serialized feature buffer.
+   * The value that ended the features of one state in the serialized feature buffer of an earlier
+   * version of the interface.
    *
-   * <p>No entry point writes it in this version of the interface.
+   * <p>No entry point writes it in this version of the interface and no C header declares it.
    */
   public static final int SEPARATOR = -232_323;
 
   /**
-   * The value the C header declares as {@code OWL_FEATURE_SEPARATOR}, which separated two features
-   * of one state in a serialized feature buffer.
+   * The value that separated two features of one state in the serialized feature buffer of an
+   * earlier version of the interface.
    *
-   * <p>No entry point writes it in this version of the interface.
+   * <p>No entry point writes it in this version of the interface and no C header declares it.
    */
   public static final int FEATURE_SEPARATOR = -424_242;
 
@@ -121,7 +121,8 @@ public final class CInterface {
    *     buffer the description is written into
    * @param bufferSize
    *     size of {@code buffer} in bytes
-   * @return the number of bytes written to {@code buffer}, including the terminating zero
+   * @return the number of bytes of the description written to {@code buffer}, at most {@code
+   *     bufferSize}; no terminating zero is written
    */
   @CEntryPoint(
       name = "print_object_handle"
@@ -142,7 +143,8 @@ public final class CInterface {
    *     buffer the version is written into
    * @param bufferSize
    *     size of {@code buffer} in bytes
-   * @return the number of bytes written to {@code buffer}, including the terminating zero
+   * @return the number of bytes of the version string written to {@code buffer}, at most {@code
+   *     bufferSize}; no terminating zero is written
    */
   @CEntryPoint(
       name = "owl_version"

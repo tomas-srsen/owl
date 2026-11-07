@@ -20,13 +20,15 @@
 /**
  * Contains the interface that exposes the library to foreign code.
  *
- * <p>The classes here are prepared for the GraalVM native-image tool and hand out handles into the
- * managed heap through {@link owl.cinterface.UnmanagedMemory}, so that C and C++ code may construct
- * formulas, run translations, and traverse the resulting automaton. {@link
- * owl.cinterface.CInterface} holds the exported functions, {@link owl.cinterface.CAutomaton} and
- * {@link owl.cinterface.CLabelledFormula} are the objects passed across the boundary, and {@link
- * owl.cinterface.CIntVector} together with {@link owl.cinterface.CDoubleVector} provide the memory
- * layout expected by the C headers.
+ * <p>The classes here are prepared for the GraalVM native-image tool, which compiles the exported
+ * entry points of {@link owl.cinterface.CInterface} into a shared library together with a C
+ * header, so that C and C++ code may construct formulas, run translations, and traverse the
+ * resulting automaton. {@link owl.cinterface.CAutomaton} and {@link
+ * owl.cinterface.CLabelledFormula} hold the automaton- and formula-specific entry points; Java
+ * objects cross the boundary as opaque handles, and array results are serialized into buffers of
+ * unmanaged memory, in the layout of {@link owl.cinterface.CIntVector} and {@link
+ * owl.cinterface.CDoubleVector} that the C headers declare. Outside a native image, {@link
+ * owl.cinterface.UnmanagedMemory} emulates the buffers on the managed heap.
  */
 @EverythingIsNonnullByDefault
 package owl.cinterface;

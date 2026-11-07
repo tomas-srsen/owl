@@ -120,6 +120,9 @@ public final class CAutomaton {
    *     if the string holds no automaton at all
    * @throws NumberFormatException
    *     if an {@code AP:} or {@code controllable-AP:} header does not start with a number
+   * @throws StringIndexOutOfBoundsException
+   *     if the string ends within its {@code AP:} or {@code controllable-AP:} line, without a
+   *     trailing newline
    */
   @CEntryPoint(
       name = NAMESPACE + "parse",
@@ -203,6 +206,8 @@ public final class CAutomaton {
    * <p>The construction is one of the translations that {@link LtlToDpaTranslation} and {@link
    * LtlToDraTranslation} enumerate, run without any option and without a bound on its lookahead.
    *
+   * @param thread
+   *     the isolate thread of the calling C code
    * @param cLabelledFormula
    *     handle of the formula to translate
    * @param translation
@@ -235,9 +240,11 @@ public final class CAutomaton {
    * Translates a formula into an automaton, bounding the lookahead of the translation.
    *
    * <p>This entry point stands in for the variadic function that C cannot export: the family {@code
-   * automaton_of} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
+   * automaton_of0} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
    * to five options.
    *
+   * @param thread
+   *     the isolate thread of the calling C code
    * @param cLabelledFormula
    *     handle of the formula to translate
    * @param translation
@@ -272,9 +279,11 @@ public final class CAutomaton {
    * Translates a formula into an automaton, passing 1 option on to the translation.
    *
    * <p>This entry point stands in for the variadic function that C cannot export: the family {@code
-   * automaton_of} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
+   * automaton_of0} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
    * to five options.
    *
+   * @param thread
+   *     the isolate thread of the calling C code
    * @param cLabelledFormula
    *     handle of the formula to translate
    * @param translation
@@ -283,8 +292,9 @@ public final class CAutomaton {
    *     the number of input symbols the translation may read ahead, or a negative value for no
    *     bound
    * @param o1
-   *     an option passed on to the translation@return a handle to the translated automaton, which
-   *     the caller has to release by {@code destroy_object_handle}
+   *     an option passed on to the translation
+   * @return a handle to the translated automaton, which the caller has to release by {@code
+   *     destroy_object_handle}
    * @throws IllegalArgumentException
    *     if {@code translation} names neither a parity nor a Rabin translation
    * @throws ClassCastException
@@ -311,9 +321,11 @@ public final class CAutomaton {
    * Translates a formula into an automaton, passing 2 options on to the translation.
    *
    * <p>This entry point stands in for the variadic function that C cannot export: the family {@code
-   * automaton_of} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
+   * automaton_of0} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
    * to five options.
    *
+   * @param thread
+   *     the isolate thread of the calling C code
    * @param cLabelledFormula
    *     handle of the formula to translate
    * @param translation
@@ -324,8 +336,9 @@ public final class CAutomaton {
    * @param o1
    *     an option passed on to the translation
    * @param o2
-   *     an option passed on to the translation@return a handle to the translated automaton, which
-   *     the caller has to release by {@code destroy_object_handle}
+   *     an option passed on to the translation
+   * @return a handle to the translated automaton, which the caller has to release by {@code
+   *     destroy_object_handle}
    * @throws IllegalArgumentException
    *     if {@code translation} names neither a parity nor a Rabin translation
    * @throws ClassCastException
@@ -353,9 +366,11 @@ public final class CAutomaton {
    * Translates a formula into an automaton, passing 3 options on to the translation.
    *
    * <p>This entry point stands in for the variadic function that C cannot export: the family {@code
-   * automaton_of} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
+   * automaton_of0} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
    * to five options.
    *
+   * @param thread
+   *     the isolate thread of the calling C code
    * @param cLabelledFormula
    *     handle of the formula to translate
    * @param translation
@@ -368,8 +383,9 @@ public final class CAutomaton {
    * @param o2
    *     an option passed on to the translation
    * @param o3
-   *     an option passed on to the translation@return a handle to the translated automaton, which
-   *     the caller has to release by {@code destroy_object_handle}
+   *     an option passed on to the translation
+   * @return a handle to the translated automaton, which the caller has to release by {@code
+   *     destroy_object_handle}
    * @throws IllegalArgumentException
    *     if {@code translation} names neither a parity nor a Rabin translation
    * @throws ClassCastException
@@ -398,9 +414,11 @@ public final class CAutomaton {
    * Translates a formula into an automaton, passing 4 options on to the translation.
    *
    * <p>This entry point stands in for the variadic function that C cannot export: the family {@code
-   * automaton_of} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
+   * automaton_of0} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
    * to five options.
    *
+   * @param thread
+   *     the isolate thread of the calling C code
    * @param cLabelledFormula
    *     handle of the formula to translate
    * @param translation
@@ -415,8 +433,9 @@ public final class CAutomaton {
    * @param o3
    *     an option passed on to the translation
    * @param o4
-   *     an option passed on to the translation@return a handle to the translated automaton, which
-   *     the caller has to release by {@code destroy_object_handle}
+   *     an option passed on to the translation
+   * @return a handle to the translated automaton, which the caller has to release by {@code
+   *     destroy_object_handle}
    * @throws IllegalArgumentException
    *     if {@code translation} names neither a parity nor a Rabin translation
    * @throws ClassCastException
@@ -446,9 +465,11 @@ public final class CAutomaton {
    * Translates a formula into an automaton, passing 5 options on to the translation.
    *
    * <p>This entry point stands in for the variadic function that C cannot export: the family {@code
-   * automaton_of} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
+   * automaton_of0} to {@code automaton_of5} runs a translation with a bound on its lookahead and up
    * to five options.
    *
+   * @param thread
+   *     the isolate thread of the calling C code
    * @param cLabelledFormula
    *     handle of the formula to translate
    * @param translation
@@ -465,8 +486,9 @@ public final class CAutomaton {
    * @param o4
    *     an option passed on to the translation
    * @param o5
-   *     an option passed on to the translation@return a handle to the translated automaton, which
-   *     the caller has to release by {@code destroy_object_handle}
+   *     an option passed on to the translation
+   * @return a handle to the translated automaton, which the caller has to release by {@code
+   *     destroy_object_handle}
    * @throws IllegalArgumentException
    *     if {@code translation} names neither a parity nor a Rabin translation
    * @throws ClassCastException
@@ -624,7 +646,8 @@ public final class CAutomaton {
    *     buffer the name is written into
    * @param bufferSize
    *     size of {@code buffer} in bytes
-   * @return the number of bytes written to {@code buffer}, including the terminating zero
+   * @return the number of bytes of the name written to {@code buffer}, at most {@code bufferSize};
+   *     no terminating zero is written
    * @throws IndexOutOfBoundsException
    *     if {@code index} is not an index of an atomic proposition of the automaton
    */
@@ -643,20 +666,21 @@ public final class CAutomaton {
   }
 
   /**
-   * Serialises the edges leaving one state into a tree buffer, an edge buffer and a score buffer.
+   * Serializes the edges leaving one state into a tree buffer, an edge buffer and a score buffer.
    *
    * <p>The tree buffer lists the decision tree over the atomic propositions: a node is stored as
    * the triple of its variable and of the positions of its false and its true child, and a negative
    * position {@code -p - 1} denotes the group of edges starting at index {@code p} of the edge
-   * buffer. Such a group holds the index of the successor state followed by the acceptance indices
-   * of the edge, groups being separated by {@link CInterface#owlEdgeDelimiter()} and the listing
-   * ended by {@link CInterface#owlEdgeGroupDelimiter()}.
+   * buffer. Such a group lists, for every edge leaving the state under the reached valuation, the
+   * index of the successor state followed by the acceptance indices of the edge; the edges of the
+   * group are separated by {@link CInterface#owlEdgeDelimiter()} and the group is ended by {@link
+   * CInterface#owlEdgeGroupDelimiter()}.
    *
    * <p>The three buffers are shrunk to their used length and their memory becomes owned by the
    * caller, which has to release it with {@code free_unmanaged_memory}. If {@code cScoreBuffer} is
-   * a null pointer, no scores are computed and the vector it would point to is left untouched, so
-   * it reports a size of zero and a null pointer. The scores themselves are only meaningful for an
-   * automaton in the Zielonka normal form; every other edge scores {@code 0.5}.
+   * a null pointer, no scores are computed and the vector it would point to is left untouched. The
+   * scores themselves are only meaningful for an automaton carrying a Zielonka-tree lookup, as the
+   * normal-form constructions produce; every edge of any other automaton scores {@code 0.5}.
    *
    * @param thread
    *     the isolate thread of the calling C code
@@ -703,10 +727,9 @@ public final class CAutomaton {
   /**
    * Returns one feature vector per requested state, describing how that state is built.
    *
-   * <p>A vector names the formula of the underlying deterministic limit-equivalent automaton by an
-   * index shared by all requested states, lists the active round-robin counters and the path
-   * through the Zielonka tree, and describes the breakpoint states the state maps to by their
-   * profiles.
+   * <p>A vector names the state formula of the underlying normal-form construction by an index
+   * shared by all requested states, lists the active round-robin counters and the path through
+   * the Zielonka tree, and describes the breakpoint states the state maps to by their profiles.
    *
    * <p>The returned array and every vector it holds are allocated in unmanaged memory but stay
    * managed by Java: no entry point releases them.
@@ -724,7 +747,7 @@ public final class CAutomaton {
    *     if {@code stateIds} is a null pointer or reports a negative size, or if one of its indices
    *     names a state that is not a Zielonka state
    * @throws ClassCastException
-   *     if the automaton of {@code automatonObjectHandle} is not in the Zielonka normal form
+   *     if the automaton of {@code automatonObjectHandle} carries no Zielonka-tree lookup
    */
   @CEntryPoint(
       name = CAutomaton.NAMESPACE + "extract_features_normal_form_zielonka_construction",
@@ -843,7 +866,7 @@ public final class CAutomaton {
     ZielonkaNormalFormState addressOf(int index);
 
     /**
-     * A non-negative id assigned to the state-formula of the underlying DELW.
+     * A non-negative id assigned to the state formula of the underlying normal-form construction.
      */
     @CField("state_formula")
     int stateFormula();
@@ -852,9 +875,9 @@ public final class CAutomaton {
     void stateFormula(int stateFormula);
 
     /**
-     * An array of size `stateMapSize` storing a mapping of indices to states of the underlying DBW.
-     * The keys used in the mapping are exactly the variables used in the state formula and are
-     * unordered and might be non-continuous.
+     * An array of {@code stateMapSize} entries mapping the variables of the state formula to states
+     * of the underlying deterministic Büchi automata. The keys used in the mapping are exactly the
+     * variables of the state formula; they are unordered and need not be contiguous.
      */
     @CField("state_map")
     StateMapEntry stateMap();
@@ -863,7 +886,7 @@ public final class CAutomaton {
     void stateMap(StateMapEntry map);
 
     /**
-     * The size of the array stored in `stateMap`.
+     * The size of the array stored in {@code stateMap}.
      */
     @CField("state_map_size")
     int stateMapSize();
@@ -872,8 +895,7 @@ public final class CAutomaton {
     void stateMapSize(int size);
 
     /**
-     * An ascending sorted list of active round-robin counters. These are computed dynamically and
-     * might change from SCC to SCC.
+     * An ascending list of the indices whose round-robin counter is currently active.
      */
     @CField("round_robin_counters")
     CIntVector roundRobinCounters();
@@ -882,7 +904,7 @@ public final class CAutomaton {
     void roundRobinCounters(CIntVector roundRobinCounters);
 
     /**
-     * The current path in the Zielonka-tree.
+     * The current path in the Zielonka tree.
      */
     @CField("zielonka_path")
     CIntVector zielonkaPath();
@@ -898,7 +920,7 @@ public final class CAutomaton {
       StateMapEntry addressOf(int index);
 
       /**
-       * The id used to map the state into the state-formula.
+       * The variable of the state formula that the mapped state is assigned to.
        */
       @CField("key")
       int key();
@@ -907,7 +929,7 @@ public final class CAutomaton {
       void key(int key);
 
       /**
-       * A vector of features for the `all` field of the DBW-state.
+       * A vector of features for the {@code all} field of the DBW-state.
        */
       @CField("all_profile")
       CIntVector allProfile();
@@ -916,7 +938,7 @@ public final class CAutomaton {
       void allProfile(CIntVector profile);
 
       /**
-       * A vector of features for the {@code rejecting_profile} field of the DBW-state.
+       * A vector of features for the {@code rejecting} field of the DBW-state.
        */
       @CField("rejecting_profile")
       CIntVector rejectingProfile();
@@ -925,8 +947,8 @@ public final class CAutomaton {
       void rejectingProfile(CIntVector profile);
 
       /**
-       * A non-negative, unique integer used to disambiguate state from other states mapped to the
-       * same all_profile and rejecting_profile.
+       * A non-negative integer that disambiguates this state from the other states sharing its
+       * {@code all} and {@code rejecting} profiles.
        */
       @CField("disambiguation")
       int disambiguation();
@@ -953,7 +975,8 @@ public final class CAutomaton {
     OWL_BUCHI,
 
     /**
-     * The co-Büchi condition, which also names a condition accepting every run.
+     * The co-Büchi condition; an acceptance condition that accepts every run is reported under
+     * this name as well, as the co-Büchi condition with an empty rejecting set.
      */
     OWL_CO_BUCHI,
 
