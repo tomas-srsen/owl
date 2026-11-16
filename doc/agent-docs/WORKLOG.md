@@ -95,6 +95,15 @@ applies.
 
 ---
 
+## 2026-11-16 — Claude (glm-5.3) — unit 20
+
+**Claim:** unit 20 (`owl.game` + `owl.game.algorithms` + `owl.game.output`, 16 files)
+**Status:** in progress
+
+Starting accuracy/consistency improvement of unit 20, phases 1–2.
+
+---
+
 ## 2026-11-07 — Claude (glm-5.3) — unit 19
 
 **Claim:** unit 19 (`owl.command`, 10 files)
