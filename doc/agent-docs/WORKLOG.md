@@ -95,6 +95,104 @@ applies.
 
 ---
 
+## 2026-11-21 — Claude (glm-5.3) — unit 20
+
+**Claim:** unit 20 (`owl.game` + `owl.game.algorithms` + `owl.game.output`, 16 files)
+**Status:** done
+**Commits:** c361067c Report the five defects found while documenting unit 20;
+76da6a9d Improve the javadoc of the game classes (unit 20);
+030271fd Confirm the five unit-20 defects with throwaway probes
+
+Phases 1 and 2 done (the unit carries no phase-3 asterisk). Every documented claim of the unit
+was re-read against the implementation; `LabelledAig` and `AigPrintable` needed no change.
+Five code defects are new in `ISSUES.md` (I-30–I-34), all probe-confirmed (the probes live
+outside the repository per the TOOLING recipe; one had to be killed after 120 s — see I-33).
+I-30 is the worst for the live path: `toOinkInstance` gates the printing of a successor index
+on its being already printed, so first occurrences are never printed and repeats are printed
+again — the exported game is not valid oink input, and since `BuchiSimulation.compute`
+instantiates `OinkGameSolver` directly (unit-5 note), every simulation with oink on the
+`PATH` feeds it garbage. I-31/I-32: `GameFactory.copyOf` lets the last of parallel edges
+replace the earlier ones (probe: a two-edge node came back with one edge and its second
+valuation uncovered) and re-reads colourless edges as acceptance set 2147483647 (the
+constructor stores the sentinel `Integer.MAX_VALUE`, the reader compares against -1).
+I-33: `AigFactory.cube` iterates to `BitSet.size()` inclusive — the capacity, a multiple of
+64 — so every cube spans at least 65 literals over variables that do not exist (probe: 65
+literals, largest variable 65), and printing such a circuit never terminates because
+`AigerPrinter.visitAig` push/pops forever on the unindexed variable leaves. I-34: `feedTo`
+throws a `NullPointerException` on every game of `GameViews` — the successor of a player-2
+state is a player-1 node, absent from the encoding keyed by player-2 states — and
+additionally conflates atomic-proposition indices with circuit-variable positions in three
+independent ways.
+
+The worst doc bugs: `OinkGameSolver` claimed the game is exported "through
+`PgSolverFormat`" — the class has its own `toOinkInstance`, which reads the *last* colour
+(`PgSolverFormat` the first), does not shift priorities, and maps `PLAYER_2` to player 0;
+both exporters' docs now state their mapping, and the class doc states the `MAX_EVEN`-only
+restriction. `ParityGameSolver.realizable` promised a strategy "from every initial state"
+although both implementations inspect the single state `initialState()` yields.
+`Game.choice` claimed the bits index `variables(Owner)` — they index `atomicPropositions()`;
+the doc now also states the availability restriction of the player-2 choice (probe:
+`IllegalArgumentException: expected one element but was 2` on a two-edge node) and its two
+exceptions. `Game.feedTo`'s "states and inputs of the owner are represented by latches and
+inputs respectively" was garbled, and its "complete games with a single initial state"
+precondition is not what the code needs — the initial states play no role at all; the real
+precondition (a single player-2 edge to a player-2 successor, never met by the alternating
+split games, see I-34) is now stated. `GameViews.filter` did not keep "all their edges":
+edges to filtered-out states are absent, and the state set is the accepted states reachable
+from the accepted initial states (`AbstractMemoizingAutomaton.states()` is
+reachability-based). `GameViews` recommended combining views with `GameFactory#copyOf`
+"before solving" and `GameFactory` claimed to be "the representation consumed by the game
+solvers exporting to external formats" — no solver uses `copyOf` (only tests do;
+`OinkGameSolver` exports straight from the views). `ZielonkaGameSolver` lost the
+unverifiable "solving games of small treewidth quickly" claim and gained a precise
+description of the recursion; `zielonkaRealizability` no longer explains the
+`replaceInitialStates` view as covering "states unreachable from the initial one" — the
+recursion never consults initial states, so the view is inert (owner note below). The
+algorithms package-info credited the solvers with "deciding language inclusion and for
+transforming acceptance conditions" — their only in-repo consumer is the Büchi simulation
+machinery (`BuchiSimulation`, one parity game per pair of states). Smaller fixes: the
+"and-including graph" typo in `Aig`, `AigerPrinter.print(OutputStream)` does not close the
+stream (it flushes), `AigFactory` fixes no "fixed set of variables", `Aig.variable()`
+returns 0 for inner nodes, the two package-infos no longer call the `Game` interface
+"parity games" (it is Emerson-Lei) nor list "automata" among the AIG-encodable structures
+(no automaton implements `AigPrintable`), "dissatisfy"/"refute"/"violate" unified to
+"violate", the single-line `@param` layouts of `GameViews` converted to hanging indent,
+stray blank lines before `@return` removed, and the missing `@return`/`@throws` tags added
+(`solve`, `realizable`, `WinningRegions.of`, `getNode`, `copyOf`, the dead-end rejections
+of both exporters). The `split` docs gained the completeness `@throws` and the note that a
+non-deterministic automaton silently loses branches (`edge` picks arbitrarily).
+
+Tooling note: this session lost and regained command execution mid-run. The first half of
+the work and the first two commits were made with the gradle/javac-based gate unavailable
+(the sandbox denied every access outside the repository; only the manual greps and the
+line-length check ran), and the five defects were initially filed as "open (confirmed by
+reading)". The sandbox then recovered, the probes ran (commit 030271fd upgraded the
+statuses), and the full gate is green as of this entry: `compileJava`, both
+`Xdoclint:reference` and `Xdoclint:all,-missing`, `reflow.py --dry`, `emptytags.py`,
+`blockcheck.py`, `spellown.py` (the 2 remaining fixable lines are the `gfg-minimisation`
+exception of unit 19; note spellown also wants "materialized" where GameFactory's
+pre-branch summary said "Materialises" — both now US-spelled), the line-length check, and
+the site checks — `htmlgap.py --members` reports the same 68 empty rows as before (all
+I-3 implicit constructors) and `pagemissing.py` nothing. No STYLE.md amendment was needed.
+
+Notes for the owner (not filed in `ISSUES.md` because no behaviour is wrong):
+`zielonkaRealizability` wraps the game in `GameViews.replaceInitialStates(game,
+game.states())`, but `recursiveZielonka` never queries `initialStates()` — the view has no
+effect and the line could be dropped. `OinkGameSolver.solve`'s incompleteness log message
+lacks a space ("...initial state Xis incomplete"). `Game.feedTo` and `AigFactory.cube`
+have no callers in `src/main` or `src/test` — dead public API (the AIGER path is exercised
+only by a test that builds its own circuit) — worth knowing before the site is pruned;
+I-33 and I-34 sit in that dead path, I-30 does not (`toOinkInstance` is reached from
+`solve`). The oink executable is not installed on this machine, so I-30 was probed through
+`toOinkInstance` directly rather than a full `solve` run.
+
+Unit 20 was the last unit; the closing sweep of `PLAN.md` §"When all units are done" is the
+only remaining item: its site checks were re-run here without regression and the full-tree
+`Xdoclint:all,-missing` ran green with this unit's gate, so what remains is the closing
+WORKLOG summary listing every issue reported to `ISSUES.md` during the effort.
+
+---
+
 ## 2026-11-16 — Claude (glm-5.3) — unit 20
 
 **Claim:** unit 20 (`owl.game` + `owl.game.algorithms` + `owl.game.output`, 16 files)
