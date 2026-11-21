@@ -590,8 +590,7 @@ element
 
 - **Found:** 2026-11-21, by Claude (glm-5.3), while documenting
   `owl.game.algorithms.OinkGameSolver`
-- **Status:** open (confirmed by reading; no probe possible in this session — the command
-  sandbox blocks gradle/javac, see the unit-20 WORKLOG entry)
+- **Status:** confirmed (throwaway probe, 2026-11-21)
 - **File:** `src/main/java/owl/game/algorithms/OinkGameSolver.java` (`toOinkInstance`, the
   successor-printing loop)
 - **What:** the loop guards the printing of a successor index with
@@ -605,8 +604,12 @@ element
   executable. The `successorIndex < 0` check inside the branch is dead — the numbering only
   ever assigns non-negative ids. The sibling loop of `PgSolverFormat.write` gets this right
   with `printedIndices.add(...)`, which fires on the *first* occurrence.
-- **Evidence:** reading of the loop against `PgSolverFormat.write` (lines 126–141); the
-  inversion is deterministic — no path sensitivity is involved.
+- **Evidence:** reading of the loop against `PgSolverFormat.write` (lines 126–141); probe
+  exporting a game whose player-2 node has four outgoing edges, three of them sharing target
+  and priority: the line of that node was exported as `1 -1 0 2,2 "2{}:q0 (-1)";` — the
+  shared successor printed twice, the fourth (distinct) successor never printed — and the
+  lines of every node with only distinct successors lack the successor list entirely, e.g.
+  `5 -1 0  "2{}:q2 (-1)";`.
 - **Suggested fix (for the owner, not for agents):** mirror `PgSolverFormat.write` — print on
   the first occurrence (e.g. `if (printedIndices.add(successorIndex))`) and drop the dead
   negative check.
@@ -614,7 +617,7 @@ element
 ## I-31: `GameFactory.copyOf` drops all but the last of parallel edges
 
 - **Found:** 2026-11-21, by Claude (glm-5.3), while documenting `owl.game.GameFactory`
-- **Status:** open (confirmed by reading; no probe possible in this session, see I-30)
+- **Status:** confirmed (throwaway probe, 2026-11-21)
 - **File:** `src/main/java/owl/game/GameFactory.java` (`ImmutableGame` constructor and
   `edgeMapImpl`)
 - **What:** the constructor writes each edge of the source game into a Guava
@@ -628,7 +631,10 @@ element
   so such games are silently mis-copied. In addition, `edgeMapImpl` rebuilds every edge from
   the single stored first colour, so even the surviving edge loses any further colours.
 - **Evidence:** reading; Guava documents `putEdgeValue` as setting the value of the edge,
-  replacing any previous one.
+  replacing any previous one. Probe with a split game whose player-2 node has two edges to the
+  same successor (colour 1 over `¬a`, colour 0 over `a`): the original edge map holds both
+  `-> 1:q1 [1]=[¬0]` and `-> 1:q1 [0]=[0]`, the copy only `-> 1:q1 [0]=[0]`, and the valuation
+  `¬a` is no longer covered by any edge of the copy.
 - **Suggested fix (for the owner, not for agents):** detect the second `putEdgeValue` for the
   same pair and aggregate instead — at minimum merge the valuation sets (and decide on a
   colour policy), or key the graph on a full edge representation.
@@ -636,7 +642,7 @@ element
 ## I-32: `GameFactory.copyOf` re-reads colourless edges as acceptance set `Integer.MAX_VALUE`
 
 - **Found:** 2026-11-21, by Claude (glm-5.3), while documenting `owl.game.GameFactory`
-- **Status:** open (confirmed by reading; no probe possible in this session, see I-30)
+- **Status:** confirmed (throwaway probe, 2026-11-21)
 - **File:** `src/main/java/owl/game/GameFactory.java` (`ImmutableGame` constructor vs.
   `edgeMapImpl`)
 - **What:** the constructor stores the first colour of an edge as
@@ -647,39 +653,49 @@ element
   (`ImmutableBitSet.of` happily builds the singleton), instead of the intended colourless
   `Edge.of(target)`.
 - **Evidence:** reading; constructor and reader of the same file disagree on the sentinel.
+  Probe over a game with only colourless edges: every edge of the copy came back with
+  `colours=[2147483647]`.
 - **Suggested fix (for the owner, not for agents):** use one sentinel — either store
   `.orElse(-1)` or compare against `Integer.MAX_VALUE`.
 
 ## I-33: `AigFactory.cube` conjoins `BitSet.size() + 1` literals over the capacity
 
 - **Found:** 2026-11-21, by Claude (glm-5.3), while documenting `owl.game.output.AigFactory`
-- **Status:** open (confirmed by reading; no probe possible in this session, see I-30)
+- **Status:** confirmed (throwaway probe, 2026-11-21)
 - **File:** `src/main/java/owl/game/output/AigFactory.java` (`cube`)
 - **What:** the loop `for (int i = 0; i <= b.size(); i++)` conjoins one literal per index from
   0 to `size()` *inclusive*. `BitSet.size()` is the capacity in bits — a multiple of 64 — and
   not the position of the highest set bit (that is `length()`), so the conjunction always
   spans at least 65 literals (variables 1 to 65) regardless of the meaningful bits, and one
-  index beyond even the capacity. Handing the result to `AigerPrinter` crashes: the leaves
-  over variables beyond the circuit's inputs and latches never enter the printer's index map,
-  and `aig2lit` fails on the null index (an `AssertionError` with assertions enabled, a
-  `NullPointerException` without). `Game.feedTo`, the only in-repo caller of `cube`, is
-  therefore unable to produce a printable circuit.
-- **Evidence:** reading; the loop bound and the JDK semantics of `BitSet.size()`, plus
-  `AigerPrinter.visitAig`/`aig2lit` popping unindexed leaves and asserting a non-null index.
+  index beyond even the capacity. Handing the result to `AigerPrinter` never terminates: a
+  leaf over a variable that is neither an input nor a latch never enters the printer's index
+  map, and `visitAig` — which pops variable leaves without indexing them — pushes such a leaf
+  again forever, so the printing loop never returns. `Game.feedTo`, the only in-repo caller
+  of `cube`, is therefore unable to produce a printable circuit.
+- **Evidence:** reading of the loop bound against the JDK semantics of `BitSet.size()`; probe
+  walking the result of `cube` over a two-element bit set: 65 conjoined literals, largest
+  variable index 65 — and printing a circuit with that cube as a latch function did not
+  return within 120 s (the probe had to be killed), consistent with the push/pop cycle of
+  `visitAig` on the unindexed leaves.
 - **Suggested fix (for the owner, not for agents):** iterate `i < b.length()` (highest set bit
   plus one), or take the variable count from the caller.
 
 ## I-34: `Game.feedTo` conflates atomic-proposition indices with circuit-variable positions
 
 - **Found:** 2026-11-21, by Claude (glm-5.3), while documenting `owl.game.Game` (`feedTo`)
-- **Status:** open (confirmed by reading; no probe possible in this session, see I-30)
+- **Status:** confirmed (throwaway probe for the successor lookup, 2026-11-21; the index
+  confusions confirmed by reading)
 - **File:** `src/main/java/owl/game/Game.java` (`feedTo`)
-- **What:** the circuit encoding mixes up three index spaces, each independently breaking the
-  method for ordinary games. (a) The choice of player 2 — a bit set over atomic-proposition
-  indices — indexes the list `outputs` of `variables(PLAYER_2)` (`outputs.set(i, ...)`):
-  unless player 2's variables are exactly a prefix of the propositions, out-of-range bits
-  throw `IndexOutOfBoundsException` and in-range bits set the wrong output; the unconstrained
-  bits of player 1 in the returned valuation can be set as well. (b) The choice of player 1 is
+- **What:** the circuit encoding is broken at its core and in three further index spaces.
+  The successor lookup `encoding.get(Iterables.getOnlyElement(successors(player2State)))`
+  keys the encoding by the states of player 2, but in the alternating games of `GameViews`
+  the successor of a player-2 state is a player-1 node — never in the map — so the lookup
+  returns null and `.stream()` on it throws a `NullPointerException` for every such game.
+  Beyond that: (a) the choice of player 2 — a bit set over atomic-proposition indices —
+  indexes the list `outputs` of `variables(PLAYER_2)` (`outputs.set(i, ...)`): unless player
+  2's variables are exactly a prefix of the propositions, out-of-range bits throw
+  `IndexOutOfBoundsException` and in-range bits set the wrong output; the unconstrained bits
+  of player 1 in the returned valuation can be set as well. (b) The choice of player 1 is
   OR-ed into the latch encoding at the input positions
   (`stateAndInput.or(choice(...))`), which matches the input variables only if player 1's
   variables form a prefix. Since (a) and (b) can hold together only when one player controls
@@ -689,8 +705,11 @@ element
   numbers regularly exceed the latch budget (two states and no inputs already number the
   second state 2, whose single bit lands one position beyond the single latch bit), setting
   bits of variables beyond the latches.
-- **Evidence:** reading of `feedTo`; each mechanism is a deterministic consequence of the
-  index arithmetic.
+- **Evidence:** probe running `feedTo` of a split game over the atomic propositions
+  `{a, b}` with player 1 controlling `a` (both player-2 states having a single outgoing
+  edge): `feedTo` threw `NullPointerException: Cannot invoke "java.util.BitSet.stream()"`
+  from the successor lookup. The confusions (a)–(c) follow deterministically from the index
+  arithmetic by reading.
 - **Suggested fix (for the owner, not for agents):** translate the choices into positions in
   `variables(Owner)` before indexing, and write the *rank* of each state (from 1) rather than
   the input-offset number into the latch bits.
