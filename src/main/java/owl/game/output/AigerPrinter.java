@@ -144,7 +144,7 @@ public class AigerPrinter implements AigConsumer {
   }
 
   /**
-   * Writes the collected circuit to the given stream, closing it afterwards.
+   * Writes the collected circuit to the given stream. The stream is flushed but not closed.
    */
   public void print(OutputStream os) {
     PrintWriter writer = new PrintWriter(new BufferedWriter(new OutputStreamWriter(os,
@@ -154,7 +154,8 @@ public class AigerPrinter implements AigConsumer {
   }
 
   /**
-   * Writes the collected circuit to the given writer.
+   * Writes the collected circuit to the given writer, which is neither flushed nor closed by
+   * this method.
    */
   public void print(PrintWriter writer) {
     // compute variable indices

@@ -18,8 +18,8 @@
  */
 
 /**
- * Contains the representation of parity games and their transformation into other games and into
- * circuits.
+ * Contains the representation of two-player games and their transformation into other games and
+ * into circuits.
  *
  * <p>A {@link owl.game.Game} is an {@link owl.automaton.Automaton} with an Emerson-Lei acceptance
  * condition together with an assignment of each state to one of the two players. Games can be

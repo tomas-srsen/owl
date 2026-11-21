@@ -37,11 +37,15 @@ import owl.automaton.edge.Edge;
 import owl.bdd.BddSet;
 
 /**
- * Materialises a game into an immutable, explicitly represented copy.
+ * Materializes a game into an immutable, explicitly represented copy.
  *
- * <p>The copy stores states, edges, colours, and valuations in a Guava value graph, which trades
- * the symbolic representation for fast and repeated traversal; it is the representation consumed by
- * the game solvers exporting to external formats.
+ * <p>The copy stores the states and edges in a Guava value graph, which trades the lazy,
+ * symbolic representation of a view for fast and repeated traversal, e.g. by algorithms that
+ * walk the game graph many times. For each pair of connected states the graph keeps a single
+ * value holding the first color and the valuation set of the last edge between them: parallel
+ * edges are not preserved, and an edge without colors is re-read as belonging to the
+ * acceptance set {@code Integer.MAX_VALUE}. The {@link Game#choice} queries of the copy are
+ * delegated to the given game.
  */
 public final class GameFactory {
   private GameFactory() {}
@@ -51,6 +55,7 @@ public final class GameFactory {
    *
    * @param game
    *     a complete game, only checked by an assertion
+   * @return the materialized copy of the game
    */
   public static <S, A extends EmersonLeiAcceptance> Game<S, A> copyOf(Game<S, A> game) {
     assert game.is(Property.COMPLETE) : "Only defined for complete game.";

@@ -24,10 +24,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Creates {@link LabelledAig}s over a fixed set of variables, sharing sub-circuits.
+ * Constructs {@link LabelledAig}s, sharing the circuits it has already built.
  *
- * <p>Circuits already constructed for the same arguments are reused, which keeps the graphs handed
- * to {@link AigerPrinter} small.
+ * <p>Every circuit handed out for structurally equal arguments is the same instance, which —
+ * together with the structural equality of {@link Aig} — keeps the graphs printed by {@link
+ * AigerPrinter} small.
  */
 public final class AigFactory {
   /* To avoid constructing too many AIGs for the same function, we shall keep
@@ -44,6 +45,11 @@ public final class AigFactory {
 
   /**
    * Returns the literal over the variable with the given index.
+   *
+   * @param variable
+   *     the index of the variable
+   * @throws IllegalArgumentException
+   *     if the index is not positive
    */
   public LabelledAig getNode(int variable) {
     return createNode(variable);
@@ -71,8 +77,16 @@ public final class AigFactory {
   }
 
   /**
-   * Returns the conjunction of the positive literals for the set indices of the given bit set and
-   * the negative ones for the unset indices below its size.
+   * Returns the conjunction of one literal per index of the given bit set: the positive literal
+   * for a set index and the negative one for an unset index.
+   *
+   * <p>The conjunction ranges over the indices 0 to {@link BitSet#size()} inclusive. Since the
+   * size of a bit set is its capacity — a multiple of 64 — and not the position of its highest
+   * set bit, the result always conjoins at least 65 literals and typically mentions variables
+   * beyond the inputs and latches of the circuit being built.
+   *
+   * @param b
+   *     the bit set selecting the positive literals
    */
   public LabelledAig cube(BitSet b) {
     LabelledAig product = getTrue();

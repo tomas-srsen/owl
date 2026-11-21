@@ -34,9 +34,15 @@ import owl.game.GameViews;
 /**
  * Recursive solver for parity games after Zielonka.
  *
- * <p>Splits the game along the attractor of the extremal priority and recurses on the remaining
- * subgame, solving games of small treewidth quickly and without any external dependency. States not
- * reached by the recursion are assigned to the player favored by the extremal priority.
+ * <p>The solver computes the extremal color occurring on any edge — the largest under a max
+ * condition, the smallest under a min condition — and the player that color favors. It then
+ * gathers the states of player 2 forced onto an edge of that color: those with some such edge if
+ * the color favors player 2, those with no other edge if it favors player 1. The attractor
+ * fixpoint of these states for the favored player is won by that player and left out of the
+ * recursive call, which runs on the remaining subgame with the extremal edges removed; if the
+ * favored player does not win the whole subgame, the attractor of the opponent's winning region
+ * in it is assigned to the opponent and the remainder is recursed on. Solving requires no
+ * external dependency.
  */
 public final class ZielonkaGameSolver implements ParityGameSolver {
 
@@ -126,9 +132,8 @@ public final class ZielonkaGameSolver implements ParityGameSolver {
   /**
    * Tests whether player 2 wins the given game from its initial state.
    *
-   * <p>The recursion is started on a view in which every state is initial, so that it also covers
-   * the states unreachable from the initial one, and the answer is then read off the winning region
-   * of the initial state.
+   * <p>The recursion determines the winning regions of the states of the game, and the answer is
+   * then read off the winning region of the initial state.
    *
    * @param game
    *     the game to solve

@@ -41,11 +41,15 @@ import owl.game.output.LabelledAig;
 /**
  * A two-player game of infinite duration played on the graph of an automaton.
  *
- * <p>Every state belongs to exactly one of the two players, who alternate in moving a token along
- * the edges. {@link Owner#PLAYER_1} moves first and tries to violate the acceptance condition,
- * {@link Owner#PLAYER_2} tries to satisfy it; consequently a game is winning for player 2 exactly
- * when the corresponding specification is realizable. Games are complete: every state has a
- * successor for every move of its owner.
+ * <p>Every state belongs to exactly one of the two players, who move a token along the edges:
+ * {@link Owner#PLAYER_1} tries to violate the acceptance condition and {@link Owner#PLAYER_2}
+ * tries to satisfy it, so a game is winning for player 2 exactly when the corresponding
+ * specification is realizable. In the games obtained by {@link
+ * GameViews#split(owl.automaton.Automaton, java.util.Collection)}, player 1 moves first and the
+ * two players alternate; the interface itself does not enforce the alternation. Consumers assume
+ * that the game is complete, i.e. that every state has at least one successor: {@link
+ * PgSolverFormat} and the solver delegating to oink reject incomplete games, and {@code split}
+ * throws when the underlying automaton has no edge for a valuation.
  *
  * <p>Besides the automaton interface a game exposes the owner of a state, the variables each player
  * controls, and the moves available at a state. Use {@link
@@ -57,14 +61,14 @@ public interface Game<S, A extends EmersonLeiAcceptance> extends Automaton<S, A>
   /**
    * Returns the one-step attractor of the given set for the given player.
    *
-   * <p>Contains the predecessors of the set that the player either controls or over which the
-   * opponent has no move leaving the set; the given states themselves are excluded.
+   * <p>Contains the predecessors of the set that the player controls — which, being
+   * predecessors, have a move into it — and the predecessors of the opponent that have no move
+   * leaving the set; the given states themselves are excluded.
    *
    * @param states
    *     the target set
    * @param owner
    *     the player attracting to it
-   *
    * @return the newly attracted states
    */
   default Set<S> getAttractor(Collection<S> states, Owner owner) {
@@ -88,7 +92,6 @@ public interface Game<S, A extends EmersonLeiAcceptance> extends Automaton<S, A>
    *     the target set
    * @param owner
    *     the player attracting to it
-   *
    * @return the target set together with all states the player can force into it
    */
   default Set<S> getAttractorFixpoint(Collection<S> states, Owner owner) {
@@ -116,21 +119,43 @@ public interface Game<S, A extends EmersonLeiAcceptance> extends Automaton<S, A>
 
   /**
    * Returns the valuation of the variables of the given owner that is associated with this state,
-   * as the set of indices into {@link #variables(Owner)} that are set.
+   * as the set of indices into {@link #atomicPropositions()} that are set.
+   *
+   * <p>In the games of {@link GameViews}, the choice of player 1 is the move recorded in the
+   * state, restricted to the variables of player 1; the choice of player 2 is a valuation
+   * enabling the single edge leaving the state, in which only the bits of the variables of
+   * player 2 are constrained.
    *
    * @param state
    *     the state to inspect
    * @param owner
    *     the player whose variables are of interest
+   * @throws IllegalArgumentException
+   *     if no choice of the given owner is associated with the state — because player 1 is
+   *     still to move in it, or, for player 2, because the state has several outgoing edges
+   * @throws java.util.NoSuchElementException
+   *     if the choice of player 2 is queried at a state without outgoing edges
    */
   BitSet choice(S state, Owner owner);
 
   /**
    * Encodes the game as a sequential circuit and hands it to the given consumer.
    *
-   * <p>States and inputs of the owner are represented by latches and inputs respectively, while the
-   * latch and output functions are the disjunctions of the valuations enabling a transition. Only
-   * defined for complete games with a single initial state.
+   * <p>The variables of {@link Owner#PLAYER_1} become the inputs of the circuit, the states of
+   * {@link Owner#PLAYER_2} its latches — encoded in binary over {@code ceil(log2(n))} bits for
+   * {@code n} states — and the variables of {@link Owner#PLAYER_2} its outputs. For every state
+   * of player 2, the conjunction of the literals of its latch encoding and of the choice of
+   * player 1 associated with it is added to every output that the choice of player 2 of the
+   * state sets and to every latch bit that the encoding of the successor state sets, so that
+   * each output and latch function is a disjunction of these conjunctions.
+   *
+   * <p>The encoding is only defined for games in which every state of player 2 has a single
+   * outgoing edge whose successor again belongs to player 2, from which the choices and the
+   * successor are read (see {@link #choice}); in the games of {@link GameViews} the states
+   * alternate between the players, so the successor of a state of player 2 is a state of
+   * player 1 and the successor lookup fails with a {@code NullPointerException}. The choices
+   * are further interpreted as positions in the list of atomic propositions, which matches
+   * the circuit variables only if the variables of each player form a prefix of that list.
    */
   @Override
   default void feedTo(AigConsumer consumer) {
@@ -271,17 +296,17 @@ public interface Game<S, A extends EmersonLeiAcceptance> extends Automaton<S, A>
   List<String> variables(Owner owner);
 
   /**
-   * The two players of a game. {@link #PLAYER_1} tries to refute the acceptance condition and
+   * The two players of a game. {@link #PLAYER_1} tries to violate the acceptance condition and
    * {@link #PLAYER_2} to satisfy it; {@code PLAYER_2} is the even player of a parity game and the
    * system in the circuit encoding of {@link Game#feedTo}.
    */
   enum Owner {
     /**
-     * This player wants to dissatisfy the acceptance condition.
+     * This player tries to violate the acceptance condition.
      */
     PLAYER_1,
     /**
-     * This player wants to satisfy the acceptance condition.
+     * This player tries to satisfy the acceptance condition.
      */
     PLAYER_2;
 

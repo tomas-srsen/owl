@@ -53,16 +53,19 @@ import owl.game.GameViews;
 /**
  * Solver that delegates a parity game to the external {@code oink} executable.
  *
- * <p>The game is exported through {@link owl.game.PgSolverFormat}, the solution is read back from
- * standard output. Check for the presence of the executable with {@link #checkOinkExecutable()}
- * before using this solver.
+ * <p>The game is written with {@link #toOinkInstance(Game, PrintWriter)} in the input format of
+ * oink, the executable is started with its solution redirected to standard output, and the
+ * solution is read back from there. Only games with {@code MAX_EVEN} acceptance are supported;
+ * {@link #realizable(Game)} and {@link #solve(Game)} reject other conditions. Check for the
+ * presence of the executable with {@link #checkOinkExecutable()} before using this solver.
  */
 public final class OinkGameSolver implements ParityGameSolver {
   private static final Logger logger = Logger.getLogger(OinkGameSolver.class.getName());
   private static final String OINK_EXECUTABLE_NAME = "oink";
 
   /**
-   * Abstracts potential errors when executing oink to solve a game.
+   * Signals that a game could not be solved by the external {@code oink} executable — because
+   * it is missing, cannot be started, reports an error, or yields an unreadable solution.
    */
   public static class OinkExecutionException extends RuntimeException {
     /**
@@ -94,14 +97,18 @@ public final class OinkGameSolver implements ParityGameSolver {
    * Writes the game in the input format of oink and returns the mapping needed to interpret its
    * output.
    *
+   * <p>The priority of an exported state is the last color of the edge it is entered with —
+   * {@code -1} for an edge without colors — and the initial state is exported with priority 0;
+   * {@link Game.Owner#PLAYER_2} is exported as player 0 of the format.
+   *
    * @param game
    *     the game to export; it must have a single initial state and {@code MAX_EVEN} acceptance
    * @param writer
    *     the destination of the exported game
-   *
    * @return the state that each identifier of the exported game stands for
    * @throws IllegalArgumentException
-   *     if the game has several initial states or an unsupported acceptance condition
+   *     if the game has several initial states, an unsupported acceptance condition, or a
+   *     reached state without outgoing edges
    */
   public static <S> Map<Integer, S> toOinkInstance(
     Game<S, ? extends ParityAcceptance> game, PrintWriter writer) {
@@ -205,6 +212,14 @@ public final class OinkGameSolver implements ParityGameSolver {
       .player2.contains(game.initialState());
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>Only games with {@code MAX_EVEN} acceptance are supported, and the game must be complete.
+   * Solving requires the oink executable on the {@code PATH}; every failure of the executable —
+   * its absence, a failed start, an error report, an unreadable solution — is signaled with an
+   * {@link OinkExecutionException}.
+   */
   @Override
   public <S> WinningRegions<S> solve(Game<S, ? extends ParityAcceptance> game) {
     if (game.acceptance().parity() != ParityAcceptance.Parity.MAX_EVEN) {

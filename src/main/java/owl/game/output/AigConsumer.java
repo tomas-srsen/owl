@@ -29,7 +29,6 @@ public interface AigConsumer {
    *
    * @param name
    *     a name for the input, ignored by some implementations
-   *
    * @return the index the input was given
    */
   int addInput(String name);
@@ -41,7 +40,6 @@ public interface AigConsumer {
    *     a name for the latch, ignored by some implementations
    * @param circuit
    *     the next-state function
-   *
    * @return the index the latch was given
    */
   int addLatch(String name, LabelledAig circuit);

@@ -34,11 +34,15 @@ import owl.game.Game;
  */
 public interface ParityGameSolver {
   /**
-   * Returns true if player 2 has a strategy to satisfy the acceptance condition from every initial
-   * state.
+   * Returns true if player 2 has a strategy to satisfy the acceptance condition from the initial
+   * state of the game.
+   *
+   * <p>If the game has several initial states, only the one {@link
+   * owl.automaton.Automaton#initialState()} yields is inspected.
    *
    * @param game
    *     the game to decide
+   * @return true if the initial state lies in the winning region of player 2
    */
   <S> boolean realizable(Game<S, ? extends ParityAcceptance> game);
 
@@ -47,11 +51,13 @@ public interface ParityGameSolver {
    *
    * @param game
    *     the game to solve
+   * @return the winning regions of both players
    */
   <S> WinningRegions<S> solve(Game<S, ? extends ParityAcceptance> game);
 
   /**
-   * The set of states from which each of the two players can force a win.
+   * The winning regions of a solved game: for each player, the set of states from which it can
+   * force a win.
    */
   final class WinningRegions<S> {
     final Set<S> player1;
@@ -94,12 +100,14 @@ public interface ParityGameSolver {
     }
 
     /**
-     * Creates a result in which the given states are won by the given player.
+     * Creates a result in which the given states are won by the given player and no state is won
+     * by the other player.
      *
      * @param region
      *     the winning states
      * @param owner
      *     the player winning them
+     * @return the winning regions with the given states won by the given player
      */
     public static <S> WinningRegions<S> of(Set<S> region, Game.Owner owner) {
       return new WinningRegions<>(region, owner);

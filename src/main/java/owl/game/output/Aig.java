@@ -25,7 +25,7 @@ import com.google.auto.value.AutoValue;
 import javax.annotation.Nullable;
 
 /**
- * Node of an and-including graph: a boolean circuit built from conjunctions whose inputs may be
+ * Node of an and-inverter graph: a boolean circuit built from conjunctions whose inputs may be
  * negated.
  *
  * <p>An inner node has two children, each optionally negated, and a leaf is either the constant
@@ -41,7 +41,7 @@ public abstract class Aig {
   public static final Aig FALSE = new AutoValue_Aig(0, null, false, null, false);
 
   /**
-   * Returns the index of the variable of a leaf.
+   * Returns the index of the variable of a leaf, and 0 if this is an inner node or {@link #FALSE}.
    */
   public abstract int variable();
 

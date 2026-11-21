@@ -54,19 +54,25 @@ import owl.collections.Collections3;
 /**
  * Views modifying a game, or turning an automaton into one, without copying it.
  *
- * <p>{@code filter} restricts a game to a subset of its states and edges while retaining the
- * original ownership, and {@code split} derives a game from an automaton by declaring part of its
- * atomic propositions to be controlled by player 1. Views are lazy; combine them with {@link
- * GameFactory#copyOf(Game)} before solving.
+ * <p>{@code filter} restricts a game to the states and edges its predicates accept while
+ * retaining the original ownership, and {@code split} derives a game from an automaton by
+ * declaring part of its atomic propositions to be controlled by player 1. The views are lazy and
+ * can be passed to the solvers of {@link owl.game.algorithms} directly; {@link
+ * GameFactory#copyOf(Game)} trades the laziness for an explicitly represented graph.
  */
 public final class GameViews {
 
   private GameViews() {}
 
   /**
-   * Returns a view of the game restricted to the given states, keeping all their edges.
+   * Returns a view of the game restricted to the states the given predicate accepts.
    *
-   * @param states the predicate deciding which states to keep
+   * <p>The states of the view are the accepted states reachable from the accepted initial
+   * states; an edge leading out of the view is absent. The ownership, the variables, and the
+   * choices of the underlying game are retained.
+   *
+   * @param states
+   *     the predicate deciding which states to keep
    */
   public static <S, A extends EmersonLeiAcceptance> Game<S, A> filter(Game<S, A> game,
     Predicate<S> states) {
@@ -74,10 +80,16 @@ public final class GameViews {
   }
 
   /**
-   * Returns a view of the game restricted to the given states and edges.
+   * Returns a view of the game restricted to the states and edges its predicates accept.
    *
-   * @param states the predicate deciding which states to keep
-   * @param edgeFilter the predicate deciding which outgoing edges to keep
+   * <p>The states of the view are the accepted states reachable from the accepted initial
+   * states through the accepted edges; an edge leading out of the view is absent. The ownership,
+   * the variables, and the choices of the underlying game are retained.
+   *
+   * @param states
+   *     the predicate deciding which states to keep
+   * @param edgeFilter
+   *     the predicate deciding which outgoing edges to keep
    */
   public static <S, A extends EmersonLeiAcceptance> Game<S, A> filter(Game<S, A> game,
     Predicate<S> states, Predicate<Edge<S>> edgeFilter) {
@@ -85,10 +97,18 @@ public final class GameViews {
   }
 
   /**
-   * Returns the game in which player 1 chooses the given atomic propositions and player 2 the
-   * remaining ones, after which the automaton performs its transition.
+   * Returns the game in which player 1 chooses the valuation of the given atomic propositions
+   * and player 2 the valuation of the remaining ones, after which the automaton performs its
+   * transition on the combined valuation.
    *
-   * @param firstPropositions the propositions controlled by player 1
+   * <p>Of several edges of the automaton under the same valuation, an arbitrary one is taken, so
+   * the automaton should be deterministic.
+   *
+   * @param firstPropositions
+   *     the propositions controlled by player 1
+   * @throws NullPointerException
+   *     if the automaton has no edge for a valuation of an explored state; the game is
+   *     computed lazily, so the exception surfaces during exploration
    */
   public static <S, A extends EmersonLeiAcceptance> Game<Node<S>, A>
     split(Automaton<S, A> automaton, Collection<String> firstPropositions) {
@@ -96,10 +116,18 @@ public final class GameViews {
   }
 
   /**
-   * Returns the game in which player 1 chooses the propositions satisfying the given predicate and
-   * player 2 the remaining ones.
+   * Returns the game in which player 1 chooses the valuation of the propositions satisfying
+   * the given predicate and player 2 the valuation of the remaining ones, after which the
+   * automaton performs its transition on the combined valuation.
    *
-   * @param firstPropositions the predicate deciding which propositions player 1 controls
+   * <p>Of several edges of the automaton under the same valuation, an arbitrary one is taken, so
+   * the automaton should be deterministic.
+   *
+   * @param firstPropositions
+   *     the predicate deciding which propositions player 1 controls
+   * @throws NullPointerException
+   *     if the automaton has no edge for a valuation of an explored state; the game is
+   *     computed lazily, so the exception surfaces during exploration
    */
   public static <S, A extends EmersonLeiAcceptance> Game<Node<S>, A>
     split(Automaton<S, A> automaton, Predicate<String> firstPropositions) {
@@ -197,6 +225,10 @@ public final class GameViews {
   /**
    * Returns a view of the game with the given initial states.
    *
+   * <p>The view delegates the acceptance, the states, the edges, the ownership, the variables,
+   * and the choices to the given game; only the initial states are replaced, with a copy of the
+   * given set.
+   *
    * @param initialStates
    *     the states the game should start in
    */
@@ -269,9 +301,9 @@ public final class GameViews {
 
   /**
    * A game based on an automaton and a splitting of its variables. The game is
-   * constructed by first letting player one choose his part of the variables,
-   * then letting the second player choose the remained of the valuation and
-   * finally updating the state based on the combined valuation, emitting the
+   * constructed by first letting player 1 choose their part of the variables,
+   * then letting player 2 choose the remainder of the valuation and finally
+   * updating the state based on the combined valuation, emitting the
    * corresponding acceptance.
    */
   static final class ForwardingGame<S, A extends EmersonLeiAcceptance>
