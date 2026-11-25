@@ -23,6 +23,80 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
+## 2026-11-25 15:00 — Claude (glm-5.3) — closing sweep (infra)
+
+**Claim:** infra — the closing sweep of `PLAN.md` §"When all units are done"
+**Status:** done
+**Commits:** 14eed904 Claim the closing sweep in the work log
+
+This entry closes the effort: all 20 units are done and the three items of `PLAN.md`
+§"When all units are done" were executed against the tree as of `72d5c85e` (no
+`src/main/java/owl` file was touched).
+
+**The checks.** A fresh site build (`./gradlew javadoc --rerun-tasks --offline`):
+`htmlgap.py --members` reports 0 undocumented members in every hand-written package — the
+only gap is `owl.grammar`, 238 of 338 rows, the known ANTLR pollution of I-2 — and
+`pagemissing.py` reports 68 empty rows, every one of them the implicit default constructor
+of a public type (I-3; the count is unchanged from the first audit on 2026-10-24). Nothing
+regressed to signature-only. The full-tree `Xdoclint:all,-missing` gate variant (temporary
+`build.gradle.kts` edit, reverted immediately) completed with exit 0 and no warning or
+error line in the javadoc output — the tree is clean at the strictest doclint level, which
+is what I-4 asks the owner to switch the build to.
+
+**Every issue reported to `ISSUES.md` during the effort.** 33 entries, numbered I-1
+through I-34 — the number I-14 was never assigned (unit 4 filed its report as I-15; the
+gap is a numbering skip, not a deletion — nothing was renumbered or removed). Confirmed =
+probe-verified behaviour; open = verified by reading only, or blocked on a build/code
+edit the agents may not make.
+
+| # | Issue (one line) | Status |
+|---|------------------|--------|
+| I-1 | `EmersonLeiAcceptance.equals` violates its contract (exact-class compare, `null` throws) | confirmed |
+| I-2 | ANTLR-generated `owl.grammar` classes pollute the API site (238 undocumented rows) | open (build edit) |
+| I-3 | implicit default constructors of public types stay undocumented (68 rows) | open (code edit) |
+| I-4 | javadoc task builds with `Xdoclint:none` although sources pass `all,-missing` | open (build edit) |
+| I-5 | `ArraysSupport.newLength` silently violates its minimum-growth contract | confirmed |
+| I-6 | `Statistics.geometricMean` returns `Infinity` for a representable mean | confirmed |
+| I-7 | `OwlVersion.getNameAndVersion` throws on jars whose manifest version differs | open (read) |
+| I-8 | `ParallelEvaluation.evaluate` leaks its thread pool on failure | open (read) |
+| I-9 | `Automaton.initialState` throws on automata without initial states instead of null | confirmed |
+| I-10 | `BooleanOperations.deterministicUnion` does not check operands for determinism | confirmed |
+| I-11 | `ParityAcceptance.acceptingSet`/`rejectingSet` return `empty()` although a witness exists | confirmed |
+| I-12 | `minimizeMergePairs` never removes the merged pairs from the acceptance condition | confirmed |
+| I-13 | `ParityAcceptanceOptimizations.minimizePriorities` reads the wrong colour for max parity | confirmed |
+| I-15 | `VariableAllocation.typeOf` implementations throw `IndexOutOfBoundsException`, not the documented `IllegalArgumentException` | confirmed |
+| I-16 | `LanguageMembership.contains` reads the prefix of the word in reverse order | confirmed |
+| I-17 | `SccDecomposition.scc` throws NPE for a state in no component; documented IAE unreachable | confirmed |
+| I-18 | `Transition.isValid` decides the acceptance flag by any edge from the base state | confirmed |
+| I-19 | `ForwardDirectLookaheadSimulation` never uses its `knownPairs` argument | open (read) |
+| I-20 | `History.stepHistory` rejects the 64th atomic proposition, crashing delag on 64-AP formulas | confirmed |
+| I-21 | constant-guard of the round-robin breakpoint state factories is a tautology | open (tautology) |
+| I-22 | `ImmutableBitSet.higher(Integer.MAX_VALUE)` returns the first element | confirmed |
+| I-23 | `Collections3.add(Set, E)` returns the argument itself when it contains the element | confirmed |
+| I-24 | varargs `union`/`intersection` overloads of the jbdd sets skip the factory check | confirmed |
+| I-25 | DNF distinctness re-check of `StateFeatures` reads the CNF map | confirmed |
+| I-26 | `UnmanagedMemory.realloc*Pointer(ptr, 0)` returns a non-null pointer outside a native image | confirmed |
+| I-27 | `CAutomaton.parse` dies on `StringIndexOutOfBoundsException` for input ending inside an `AP:` line | open (read) |
+| I-28 | `aut-inspect --format` promises a `%M` escape the command does not implement | confirmed |
+| I-29 | `aut-inspect` consumes one automaton per *escape* of the format string, not per line | confirmed |
+| I-30 | `OinkGameSolver.toOinkInstance` prints successor indices with an inverted duplicate check | confirmed |
+| I-31 | `GameFactory.copyOf` drops all but the last of parallel edges | confirmed |
+| I-32 | `GameFactory.copyOf` re-reads colourless edges as acceptance set `Integer.MAX_VALUE` | confirmed |
+| I-33 | `AigFactory.cube` conjoins `BitSet.size() + 1` literals over the capacity | confirmed |
+| I-34 | `Game.feedTo` conflates atomic-proposition indices with circuit-variable positions | confirmed |
+
+Of the 25 confirmed issues, the ones with the widest blast radius for a library consumer:
+I-16 (language membership decides the wrong word), I-9 (every automaton shares the throwing
+default), I-10 (silent wrong-language union), I-20 (delag crashes on 64-AP formulas),
+I-29 and I-30 (the `aut-inspect` output loop and the oink export are broken at the core).
+The three build/code-blocked completeness items the owner should decide on before merging
+are I-2, I-3, and I-4; the per-unit WORKLOG entries below additionally carry owner notes
+that are *not* in `ISSUES.md` because no behaviour is wrong (dead public API, inert view
+wrappers, a javadoc comment that cannot attach to its declaration) — see the ends of the
+unit 19 and unit 20 entries.
+
+---
+
 ## 2026-11-25 14:30 — Claude (glm-5.3) — closing sweep (infra)
 
 **Claim:** infra — the closing sweep of `PLAN.md` §"When all units are done"
