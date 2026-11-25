@@ -23,6 +23,13 @@ Commit the claim/summary entries together with the work they describe.
 
 ---
 
+## 2026-11-25 14:30 — Claude (glm-5.3) — closing sweep (infra)
+
+**Claim:** infra — the closing sweep of `PLAN.md` §"When all units are done"
+(no `src/main/java/owl` files touched, only this log)
+
+---
+
 ## 2026-11-07 — Claude (glm-5.3) — unit 19
 
 **Claim:** unit 19 (`owl.command`, 10 files)
