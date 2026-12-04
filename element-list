@@ -19,7 +19,6 @@ owl.command
 owl.game
 owl.game.algorithms
 owl.game.output
-owl.grammar
 owl.logic.propositional
 owl.logic.propositional.sat
 owl.ltl
